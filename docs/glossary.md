@@ -7,3 +7,7 @@ RTech is a tech mod for Minecraft 26.3 built on NeoForge, written in Kotlin.
 **RTech**:
 A Kotlin NeoForge tech mod for Minecraft 26.3.
 _Avoid_: minecraft-mod-rflow-test, create-minecraft-mod
+
+**KotlinForForge**:
+The Kotlin provider and library mod for NeoForge that registers `kotlinforforge`, supplies the Kotlin runtime, and provides Kotlin `@Mod` handling; RTech uses `modLoader="kotlinforforge"`, not NeoForge `javafml`.
+_Avoid_: `net.neoforged.moddev.kotlin`, official NeoForge Kotlin provider, plain Kotlin `javafml`, `net.neoforged` Kotlin
