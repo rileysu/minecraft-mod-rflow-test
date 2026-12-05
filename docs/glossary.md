@@ -15,3 +15,7 @@ _Avoid_: `net.neoforged.moddev.kotlin`, official NeoForge Kotlin provider, plain
 **Test layer**:
 One of RTech's four testing environments: pure Kotlin/JUnit, NeoForge-loaded JUnit, optional NeoForge testframework with an ephemeral server, and in-world GameTest.
 _Avoid_: test level, test type
+
+**GameTest**:
+An automated in-world Minecraft test registered as a `GameTestInstance` and run by `GameTestServer`, through `RegisterGameTestsEvent` or optional NeoForge testframework annotations.
+_Avoid_: gametest, game test, vanilla `@GameTest`
