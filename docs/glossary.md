@@ -19,3 +19,7 @@ _Avoid_: test level, test type
 **GameTest**:
 An automated in-world Minecraft test registered as a `GameTestInstance` and run by `GameTestServer`, through `RegisterGameTestsEvent` or optional NeoForge testframework annotations.
 _Avoid_: gametest, game test, vanilla `@GameTest`
+
+**Ephemeral test server**:
+A `net.neoforged:testframework` `MinecraftServer` that loads datapack data without a usable world, used only for server-context JUnit tests.
+_Avoid_: test server, JUnit server
