@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "rtech:bronze_casing",
+    "minecraft:furnace",
+    "#c:ingots/copper",
+    "#c:ingots/copper",
+    "#c:ingots/tin"
+  ],
+  "result": {
+    "id": "rtech:electric_furnace"
+  }
+}

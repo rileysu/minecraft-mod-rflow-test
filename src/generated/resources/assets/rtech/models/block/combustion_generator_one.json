@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "rtech:block/bronze_casing",
+    "east": "rtech:block/bronze_casing",
+    "north": "rtech:block/bronze_combustion_generator_front",
+    "particle": "rtech:block/bronze_casing",
+    "south": "rtech:block/bronze_casing",
+    "up": "rtech:block/bronze_casing",
+    "west": "rtech:block/bronze_casing"
+  }
+}

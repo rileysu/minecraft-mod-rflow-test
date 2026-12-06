@@ -5,8 +5,20 @@ import com.rileysu.rtech.material.Tier
 /** An RTech machine type, eg `crusher`, placed at any tier in [tiers] (ADR 0014). */
 data class Machine(val id: String, val tiers: ClosedRange<Tier>) {
 
+    /** Whether a placed machine of this type may sit at [tier]; its tier lives in the `tier` blockstate. */
+    fun allows(tier: Tier): Boolean = tier in tiers
+
+    /** The tier a freshly crafted or placed machine starts at; always [Tier.ONE], the machine's first tier. */
+    val firstTier: Tier get() = tiers.start
+
     companion object {
+        /** The tier-1 Combustion Generator, spanning tiers 1 to 2 (ADR 0011); burns fuel into FE. */
+        val COMBUSTION_GENERATOR = Machine("combustion_generator", Tier.ONE..Tier.TWO)
+
+        /** The tier-1 Electric Furnace, spanning tiers 1 to 5 (ADR 0014, ADR 0026); smelts on FE. */
+        val ELECTRIC_FURNACE = Machine("electric_furnace", Tier.ONE..Tier.FIVE)
+
         /** Every RTech machine. Tier content adds each machine here, and datagen makes its front textures. */
-        val ALL: List<Machine> = emptyList()
+        val ALL: List<Machine> = listOf(COMBUSTION_GENERATOR, ELECTRIC_FURNACE)
     }
 }
