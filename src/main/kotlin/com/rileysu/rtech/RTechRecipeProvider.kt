@@ -65,6 +65,20 @@ class RTechRecipeProvider private constructor(
             .requires(tag(TIN_INGOT), 1)
             .unlockedBy("has_bronze_casing", has(RTech.BRONZE_CASING.get()))
             .save(output, key(com.rileysu.rtech.machine.Machine.ELECTRIC_FURNACE.id))
+
+        // Bronze Cable ×6: 3 Bronze Ingots in a row (ADR 0028)
+        shaped(RecipeCategory.REDSTONE, RTech.BRONZE_CABLE_ITEM.get(), 6)
+            .define('B', BRONZE_INGOT)
+            .pattern("BBB")
+            .unlockedBy("has_bronze_ingot", has(BRONZE_INGOT))
+            .save(output, key(com.rileysu.rtech.cable.CableTier.BRONZE.id))
+
+        // Steel Cable ×6: 3 Steel Ingots in a row (ADR 0028)
+        shaped(RecipeCategory.REDSTONE, RTech.STEEL_CABLE_ITEM.get(), 6)
+            .define('S', STEEL_INGOT)
+            .pattern("SSS")
+            .unlockedBy("has_steel_ingot", has(STEEL_INGOT))
+            .save(output, key(com.rileysu.rtech.cable.CableTier.STEEL.id))
     }
 
     private fun key(id: String): ResourceKey<Recipe<*>> =
@@ -79,6 +93,9 @@ class RTechRecipeProvider private constructor(
 
         /** `c:ingots/tin`. */
         val TIN_INGOT: TagKey<Item> = TagKey.create(Registries.ITEM, Identifier.parse("c:ingots/tin"))
+
+        /** `c:ingots/steel`. */
+        val STEEL_INGOT: TagKey<Item> = TagKey.create(Registries.ITEM, Identifier.parse("c:ingots/steel"))
 
         /** Registers recipes + unlock advancements in the reloadable layer (ADR 0005). */
         fun create(): MultiRegistryBootstrap = object : MultiRegistryBootstrap {

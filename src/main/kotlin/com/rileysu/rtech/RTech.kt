@@ -1,5 +1,9 @@
 package com.rileysu.rtech
 
+import com.rileysu.rtech.cable.CableBlock
+import com.rileysu.rtech.cable.CableEnergy
+import com.rileysu.rtech.cable.CableNetworks
+import com.rileysu.rtech.cable.CableTier
 import com.rileysu.rtech.machine.CombustionGeneratorBlock
 import com.rileysu.rtech.machine.CombustionGeneratorBlockEntity
 import com.rileysu.rtech.machine.ElectricFurnaceBlock
@@ -13,6 +17,7 @@ import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.util.ExtraCodecs
+import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.SoundType
@@ -107,12 +112,33 @@ object RTech {
     /** Tin Ingot material item (`c:ingots/tin`, ADR 0008, ADR 0010); electric-furnace input. */
     val TIN_INGOT: DeferredItem<Item> = ITEMS.registerSimpleItem("tin_ingot")
 
+    /** Steel Ingot material item (`c:ingots/steel`, ADR 0008, ADR 0010); Steel Cable + tier-2 input. */
+    val STEEL_INGOT: DeferredItem<Item> = ITEMS.registerSimpleItem("steel_ingot")
+
+    // ---- cable blocks + items (ADR 0028) ----------------------------------------
+
+    /** Bronze Cable block: 128 FE/t per connection; plain block, no block entity. */
+    val BRONZE_CABLE_BLOCK: DeferredBlock<CableBlock> =
+        BLOCKS.registerBlock(CableTier.BRONZE.id, { props -> CableBlock(props, CableTier.BRONZE) }, java.util.function.UnaryOperator { cableProps() })
+
+    /** Steel Cable block: 512 FE/t per connection; plain block, no block entity. */
+    val STEEL_CABLE_BLOCK: DeferredBlock<CableBlock> =
+        BLOCKS.registerBlock(CableTier.STEEL.id, { props -> CableBlock(props, CableTier.STEEL) }, java.util.function.UnaryOperator { cableProps() })
+
+    /** Bronze Cable item; places [BRONZE_CABLE_BLOCK], named "Bronze Cable". */
+    val BRONZE_CABLE_ITEM: DeferredItem<Item> = cableItem(CableTier.BRONZE, BRONZE_CABLE_BLOCK)
+
+    /** Steel Cable item; places [STEEL_CABLE_BLOCK], named "Steel Cable". */
+    val STEEL_CABLE_ITEM: DeferredItem<Item> = cableItem(CableTier.STEEL, STEEL_CABLE_BLOCK)
+
     init {
         BLOCKS.register(eventBus)
         ITEMS.register(eventBus)
         BLOCK_ENTITIES.register(eventBus)
         DATA_COMPONENTS.register(eventBus)
         eventBus.addListener(::registerCapabilities)
+        // per-level Energy network manager: level tick + chunk listeners on the game bus (ADR 0028)
+        CableNetworks.init()
     }
 
     /** Registers `Capabilities.Energy.BLOCK` + `Capabilities.Item.BLOCK` for both machines. */
@@ -121,6 +147,15 @@ object RTech {
         for (type in machineTypes) {
             event.registerBlockEntity(Capabilities.Energy.BLOCK, type.get()) { be: MachineBlockEntity, _ -> be.energy }
             event.registerBlockEntity(Capabilities.Item.BLOCK, type.get()) { be: MachineBlockEntity, side -> be.itemHandlerFor(side) }
+        }
+        // every cable face exposes an EnergyHandler that feeds its network (ADR 0028)
+        for (tier in CableTier.entries) {
+            val block = if (tier == CableTier.BRONZE) BRONZE_CABLE_BLOCK.get() else STEEL_CABLE_BLOCK.get()
+            event.registerBlock(
+                Capabilities.Energy.BLOCK,
+                { level, pos, _, _, _ -> CableEnergy(level, pos, tier.connectionLimit) },
+                block,
+            )
         }
     }
 
@@ -136,4 +171,13 @@ object RTech {
         ITEMS.registerItem(machine.id) { props ->
             MachineBlockItem(block.get(), props.component(TIER.get(), machine.firstTier), machine)
         }
+
+    private fun cableProps(): BlockBehaviour.Properties =
+        BlockBehaviour.Properties.of()
+            .strength(2.0f)
+            .sound(SoundType.METAL)
+            .requiresCorrectToolForDrops()
+
+    private fun cableItem(tier: CableTier, block: Supplier<out Block>): DeferredItem<Item> =
+        ITEMS.registerItem(tier.id) { props -> BlockItem(block.get(), props) }
 }
