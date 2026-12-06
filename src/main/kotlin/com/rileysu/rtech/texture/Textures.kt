@@ -28,30 +28,32 @@ object Textures {
         val folder = TemplateFolder(templates)
         val forms = Material.entries.flatMap { material ->
             material.forms.map { form ->
-                TexturePath(form.kind, material.textureName(form)) to folder[form.template].colour(material.palette)
+                RenderedTexture(TexturePath(form.kind, material.textureName(form)), folder[form.template].colour(material.palette))
             }
         }
         val tiers = Tier.entries.flatMap { tier ->
             listOf(
-                TexturePath(Form.Kind.BLOCK, "${tier.id}_casing") to folder[CASING].colour(tier.palette),
-                TexturePath(Form.Kind.BLOCK, "${tier.id}_cable") to folder[CABLE].colour(tier.palette),
+                RenderedTexture(TexturePath(Form.Kind.BLOCK, "${tier.id}_casing"), folder[CASING].colour(tier.palette)),
+                RenderedTexture(TexturePath(Form.Kind.BLOCK, "${tier.id}_cable"), folder[CABLE].colour(tier.palette)),
                 folder.front(PLACEHOLDER, tier),
             )
         }
         val fronts = machines.flatMap { machine ->
             Tier.entries.filter { it in machine.tiers }.map { folder.front(machine.id, it) }
         }
-        return (forms + tiers + fronts).toMap()
+        return (forms + tiers + fronts).associateBy(RenderedTexture::path, RenderedTexture::image)
     }
 
     /**
      * The machine front rule: `fronts/<machine>` when drawn, else `fronts/placeholder`, laid over
      * [tier]'s casing and coloured with its signature Palette.
      */
-    private fun TemplateFolder.front(machine: String, tier: Tier): Pair<TexturePath, BufferedImage> {
+    private fun TemplateFolder.front(machine: String, tier: Tier): RenderedTexture {
         val front = "$FRONTS/$machine".takeIf { has(it) } ?: "$FRONTS/$PLACEHOLDER"
-        return TexturePath(Form.Kind.BLOCK, "${tier.id}_${machine}_front") to
-            (this[CASING] under this[front]).colour(tier.palette)
+        return RenderedTexture(
+            TexturePath(Form.Kind.BLOCK, "${tier.id}_${machine}_front"),
+            (this[CASING] under this[front]).colour(tier.palette),
+        )
     }
 
     private val Tier.id get() = signature.id
@@ -62,6 +64,9 @@ object Textures {
     private const val FRONTS = "fronts"
     private const val PLACEHOLDER = "placeholder"
 }
+
+/** One coloured texture and where it goes. */
+private data class RenderedTexture(val path: TexturePath, val image: BufferedImage)
 
 /** The templates folder, reading each template once by its path without `.png`. */
 private class TemplateFolder(private val root: Path) {
