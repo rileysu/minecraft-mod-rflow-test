@@ -60,6 +60,38 @@ Notes:
   path. To redraw a placeholder after changing its shapes, delete its PNG and run the task. The `art`
   source set is not in the jar; it joins the `rtech` mod in dev runs so the NeoForge-loaded tests see it.
 
+## Textures
+
+`runData` colours each Texture template in `src/art/templates` with a Palette into
+`src/generated/resources/assets/rtech/textures/` (ADR 0021). The `data` run and the `test` task pass the
+folder as the `rtech.templates` system property. `Textures.render` in `com.rileysu.rtech.texture` makes
+every texture, and `TextureProvider` only writes what it returns. `CommittedTexturesTest` in `check`
+renders the templates again and fails when any committed PNG differs, so run `runData` and commit the
+diff after changing a template, a Palette or a machine.
+
+ADR 0021 holds the template rules. The 5 template grays map to Palette shades as follows.
+
+| Gray | Palette shade |
+| --- | --- |
+| `#333333` | darkest |
+| `#666666` | dark |
+| `#999999` | mid |
+| `#CCCCCC` | light |
+| `#FFFFFF` | lightest |
+
+- **Add a template:** add a `Template` entry and its placeholder sprite in
+  `src/art/kotlin/com/rileysu/rtech/art/PlaceholderTemplates.kt`, which `drawPlaceholderTemplates` and
+  the `TexturesTest` fixtures read, then run `drawPlaceholderTemplates` or draw it at
+  `src/art/templates/<template>.png`. Add a `Form` entry in `com.rileysu.rtech.material.Material.kt`
+  with that template, its item or block kind and its texture name pattern, add the form to each
+  `Material` that has it, then run `runData`.
+- **Add a Palette:** add a `Material` entry with its 5 shades, darkest to lightest, and its forms, then
+  run `runData`. A material with no forms, such as Invar, colours only its `Tier`'s textures.
+- **Add a machine front:** add a `Machine` with its id and tier range to `Machine.ALL`, then run
+  `runData`. It gets `textures/block/<signature material>_<machine>_front.png` for each tier in its range,
+  from `src/art/templates/fronts/<machine>.png` laid over the tier casing, or from
+  `fronts/placeholder.png` until that front is drawn.
+
 ## Verifying a change
 
 The full local gate is exactly what CI runs:

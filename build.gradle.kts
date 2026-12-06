@@ -15,6 +15,10 @@ val minecraftVersion = providers.gradleProperty("minecraft_version").get()
 val minecraftVersionRange = providers.gradleProperty("minecraft_version_range").get()
 val neoVersion = providers.gradleProperty("neo_version").get()
 
+// Texture templates (ADR 0021) and the committed datagen output (ADR 0005).
+val templatesFolder = file("src/art/templates")
+val generatedResources = file("src/generated/resources")
+
 group = providers.gradleProperty("mod_group_id").get()
 version = modVersion
 
@@ -87,13 +91,14 @@ neoForge {
             systemProperty("neoforge.enabledGameTestNamespaces", modId)
         }
 
-        // Datagen; named `data`, type `clientData`, yields `runData`. No providers registered yet.
+        // Datagen; named `data`, type `clientData`, yields `runData`. Texture templates stay out of the jar (ADR 0021).
         create("data") {
             clientData()
+            systemProperty("rtech.templates", templatesFolder.absolutePath)
             programArguments.addAll(
                 "--mod", modId,
                 "--all",
-                "--output", file("src/generated/resources").absolutePath,
+                "--output", generatedResources.absolutePath,
                 "--existing", file("src/main/resources").absolutePath,
             )
         }
@@ -149,6 +154,11 @@ dependencies {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    // The committed texture test renders the real templates and compares the committed PNGs.
+    inputs.dir(templatesFolder).withPropertyName("textureTemplates").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(generatedResources).withPropertyName("generatedResources").withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("rtech.templates", templatesFolder.absolutePath)
+    systemProperty("rtech.generated", generatedResources.absolutePath)
 }
 
 // Placeholder Texture templates (ADR 0021): pure JDK code under src/art/kotlin, never in the jar.
@@ -169,5 +179,5 @@ tasks.register<JavaExec>("drawPlaceholderTemplates") {
     classpath = art.runtimeClasspath
     mainClass = "com.rileysu.rtech.art.DrawPlaceholderTemplatesKt"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
-    args(file("src/art/templates").absolutePath)
+    args(templatesFolder.absolutePath)
 }
