@@ -2,7 +2,7 @@
 
 RTech's energy system needs one rule for how energy moves and one rule for how its numbers grow, so that every generator, cable and storage block across five tiers (ADR 0010) can be sized without a separate balance pass. Energy moves through cables with no loss and no failure, each cable tier caps the rate per connection, and each tier multiplies generator output, cable limit and storage capacity by 4 over the tier before it.
 
-| Tier | Combustion generator | Cable limit per connection | Storage block |
+| Tier | Main generator output | Cable limit per connection | Battery |
 | --- | --- | --- | --- |
 | 1 Bronze | 20 FE/t | 128 FE/t | 100,000 FE |
 | 2 Steel | 80 FE/t | 512 FE/t | 400,000 FE |

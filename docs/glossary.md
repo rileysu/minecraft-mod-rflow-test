@@ -39,3 +39,15 @@ _Avoid_: gate item, milestone, vanilla requirement
 **Battery**:
 A tiered RTech block that stores energy, one per tier, crafted from the previous tier's battery plus the tier's signature material, and keeping its stored energy when broken or crafted up.
 _Avoid_: energy cell, accumulator, energy cube, capacitor
+
+**Boiler**:
+An RTech block that burns fuel to heat water into steam, either the single-block tier 3 Boiler or the tier 4 Large Boiler multiblock, whose steam rate is the lowest of its heat, water supply and size.
+_Avoid_: furnace, firebox, steam generator
+
+**Steam Engine**:
+The tier 3 single-block generator that turns steam into energy.
+_Avoid_: steam generator, steam dynamo, small turbine
+
+**Steam Turbine**:
+The tier 4 generator that turns steam into energy at tier 4 output, raised to tier 5 output by an Endsteel upgrade.
+_Avoid_: large steam engine, turbine generator, dynamo
