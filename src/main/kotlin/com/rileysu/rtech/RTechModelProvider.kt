@@ -22,6 +22,13 @@ class RTechModelProvider(private val output: PackOutput) : DataProvider {
     override fun run(cache: CachedOutput): CompletableFuture<*> {
         val futures = mutableListOf<CompletableFuture<*>>()
         for (machine in Machine.ALL) futures += generateMachine(cache, machine)
+        // Bronze + Steel Battery: tier blockstate + model + item + self-drop loot keeping energy (ADR 0011)
+        futures += generateBattery(cache, "bronze_battery", com.rileysu.rtech.material.Tier.ONE)
+        futures += generateBattery(cache, "steel_battery", com.rileysu.rtech.material.Tier.TWO)
+        // the charge-slot test item: a simple generated item on the steel ingot texture
+        val testTex = Identifier.fromNamespaceAndPath(RTech.MOD_ID, "item/steel_ingot")
+        futures += save(cache, RESOURCE_PACK, "items", id("test_energy"), modelItem(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "item/test_energy")))
+        futures += save(cache, RESOURCE_PACK, "models/item", id("test_energy"), generatedItem(testTex))
         // Bronze Casing simple item on the bronze casing texture
         val casingTex = Identifier.fromNamespaceAndPath(RTech.MOD_ID, "block/bronze_casing")
         futures += save(cache, RESOURCE_PACK, "items", id("bronze_casing"), modelItem(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "item/bronze_casing")))
@@ -45,7 +52,28 @@ class RTechModelProvider(private val output: PackOutput) : DataProvider {
         futures += save(cache, DATA_PACK, "tags/item", Identifier.fromNamespaceAndPath("c", "ingots/steel"), tag("${RTech.MOD_ID}:steel_ingot"))
         // Bronze + Steel Cable: multipart centre + arm per connected face, tier cable texture (ADR 0028)
         for (tier in com.rileysu.rtech.cable.CableTier.entries) futures += generateCable(cache, tier)
+        // Steel Battery craft-up: Bronze Battery + 4 Steel Ingots + 4 Redstone Dust, keeping energy
+        // (custom `rtech:battery_upgrade` serializer, ADR 0011)
+        futures += save(cache, DATA_PACK, "recipe", id("steel_battery"), steelBatteryRecipe())
         return CompletableFuture.allOf(*futures.toTypedArray())
+    }
+
+    /** The Steel Battery craft-up recipe JSON (shapeless, `rtech:battery_upgrade` serializer). */
+    private fun steelBatteryRecipe(): JsonObject = JsonObject().apply {
+        addProperty("type", "${RTech.MOD_ID}:battery_upgrade")
+        addProperty("category", "redstone")
+        add("ingredients", JsonArray().apply {
+            add("${RTech.MOD_ID}:bronze_battery")
+            add("#c:ingots/steel")
+            add("#c:ingots/steel")
+            add("#c:ingots/steel")
+            add("#c:ingots/steel")
+            add("minecraft:redstone")
+            add("minecraft:redstone")
+            add("minecraft:redstone")
+            add("minecraft:redstone")
+        })
+        add("result", JsonObject().apply { addProperty("id", "${RTech.MOD_ID}:steel_battery") })
     }
 
     override fun getName(): String = "RTech machine models + loot"
@@ -125,6 +153,54 @@ class RTechModelProvider(private val output: PackOutput) : DataProvider {
     }
 
     private fun modelApply(model: Identifier): JsonObject = JsonObject().apply { addProperty("model", model.toString()) }
+
+    /**
+     * One Battery tier (ADR 0011, ADR 0014): a `tier` × `facing` blockstate with the tier's casing
+     * on 5 faces and the tier's Battery front on the facing side; a per-tier model; an item model;
+     * and a self-drop loot table copying `rtech:tier` + `rtech:energy` (keeps charge on break).
+     */
+    private fun generateBattery(cache: CachedOutput, blockName: String, tier: Tier): List<CompletableFuture<*>> {
+        val futures = mutableListOf<CompletableFuture<*>>()
+        val blockId = id(blockName)
+        val modelName = "${blockName}_${tier.key}"
+        val casing = Identifier.fromNamespaceAndPath(RTech.MOD_ID, "block/${tier.signature.id}_casing")
+        val front = Identifier.fromNamespaceAndPath(RTech.MOD_ID, "block/${tier.signature.id}_battery_front")
+
+        // per-tier block model: tier casing on 5 faces + battery front on the facing side
+        futures += save(cache, RESOURCE_PACK, "models/block", id(modelName), machineModel(casing, front))
+        // per-tier item model sharing the block model
+        futures += save(cache, RESOURCE_PACK, "models/item", id(modelName), modelParent(id("block/$modelName")))
+
+        // blockstate: variants keyed `tier=...,facing=...`, front rotates with `facing`
+        val variants = JsonObject()
+        for (facing in FACINGS) {
+            val variant = JsonObject().apply {
+                addProperty("model", id("block/$modelName").toString())
+                if (facing.second != 0) addProperty("y", facing.second)
+            }
+            variants.add("tier=${tier.key},facing=${facing.first}", variant)
+        }
+        futures += save(cache, RESOURCE_PACK, "blockstates", blockId, JsonObject().apply { add("variants", variants) })
+
+        // item model `minecraft:select` on `rtech:tier` (single tier -> one case + fallback)
+        val itemModel = JsonObject().apply {
+            addProperty("type", "minecraft:select")
+            addProperty("property", "minecraft:component")
+            addProperty("component", "${RTech.MOD_ID}:tier")
+            add("cases", JsonArray().apply {
+                add(JsonObject().apply {
+                    add("when", JsonArray().apply { add(tier.key) })
+                    add("model", JsonObject().apply { addProperty("type", "minecraft:model"); addProperty("model", id("item/$modelName").toString()) })
+                })
+            })
+            add("fallback", JsonObject().apply { addProperty("type", "minecraft:model"); addProperty("model", id("item/$modelName").toString()) })
+        }
+        futures += save(cache, RESOURCE_PACK, "items", blockId, itemModel)
+
+        // loot: self-drop + copy `rtech:tier` + `rtech:energy` (keeps stored charge)
+        futures += save(cache, DATA_PACK, "loot_table/blocks", blockId, lootTable(blockName))
+        return futures
+    }
 
     private fun generateMachine(cache: CachedOutput, machine: Machine): List<CompletableFuture<*>> {
         val futures = mutableListOf<CompletableFuture<*>>()

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "tier=one,facing=east": {
+      "model": "rtech:block/bronze_battery_one",
+      "y": 90
+    },
+    "tier=one,facing=north": {
+      "model": "rtech:block/bronze_battery_one"
+    },
+    "tier=one,facing=south": {
+      "model": "rtech:block/bronze_battery_one",
+      "y": 180
+    },
+    "tier=one,facing=west": {
+      "model": "rtech:block/bronze_battery_one",
+      "y": 270
+    }
+  }
+}

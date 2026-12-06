@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "rtech:block/steel_casing",
+    "east": "rtech:block/steel_casing",
+    "north": "rtech:block/steel_battery_front",
+    "particle": "rtech:block/steel_casing",
+    "south": "rtech:block/steel_casing",
+    "up": "rtech:block/steel_casing",
+    "west": "rtech:block/steel_casing"
+  }
+}

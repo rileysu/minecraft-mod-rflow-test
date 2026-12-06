@@ -24,7 +24,7 @@ object Textures {
      * [machines]' fronts. Throws a [TemplateException] naming the file when a template is missing
      * or breaks a template rule.
      */
-    fun render(templates: Path, machines: List<Machine> = Machine.ALL): Map<TexturePath, BufferedImage> {
+    fun render(templates: Path, machines: List<Machine> = Machine.ALL + Machine.BATTERY): Map<TexturePath, BufferedImage> {
         val folder = TemplateFolder(templates)
         val forms = Material.entries.flatMap { material ->
             material.forms.map { form ->

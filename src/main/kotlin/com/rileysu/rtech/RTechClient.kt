@@ -13,5 +13,6 @@ object RTechClient {
     fun registerScreens(event: RegisterMenuScreensEvent) {
         event.register(RTech.COMBUSTION_GENERATOR_MENU.get()) { menu, inventory, title -> MachineScreen(menu, inventory, title) }
         event.register(RTech.ELECTRIC_FURNACE_MENU.get()) { menu, inventory, title -> MachineScreen(menu, inventory, title) }
+        event.register(RTech.BATTERY_MENU.get()) { menu, inventory, title -> MachineScreen(menu, inventory, title) }
     }
 }

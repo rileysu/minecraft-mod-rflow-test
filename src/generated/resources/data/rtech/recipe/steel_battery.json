@@ -1,0 +1,18 @@
+{
+  "type": "rtech:battery_upgrade",
+  "category": "redstone",
+  "ingredients": [
+    "rtech:bronze_battery",
+    "#c:ingots/steel",
+    "#c:ingots/steel",
+    "#c:ingots/steel",
+    "#c:ingots/steel",
+    "minecraft:redstone",
+    "minecraft:redstone",
+    "minecraft:redstone",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "rtech:steel_battery"
+  }
+}

@@ -28,6 +28,10 @@ class RTechLanguageProvider(output: PackOutput) : LanguageProvider(output, RTech
         add("item.${RTech.MOD_ID}.steel_ingot", "Steel Ingot")
         add("item.${RTech.MOD_ID}.steel_casing", "Steel Casing")
         add("item.${RTech.MOD_ID}.steel_upgrade_kit", "Steel Upgrade Kit")
+        // Battery names (ADR 0011, Battery): "<signature material> Battery" per tier
+        add("block.${RTech.MOD_ID}.battery.tier.one", "Bronze Battery")
+        add("block.${RTech.MOD_ID}.battery.tier.two", "Steel Battery")
+        add("item.${RTech.MOD_ID}.test_energy", "Test Energy Item")
         for (tier in com.rileysu.rtech.cable.CableTier.entries) {
             add("block.${RTech.MOD_ID}.${tier.id}", tier.displayName)
         }
