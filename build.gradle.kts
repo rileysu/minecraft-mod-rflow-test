@@ -1,0 +1,126 @@
+import net.neoforged.nfrtgradle.NeoFormRuntimeTask
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+    // ModDevGradle 2.0.149 is already on the classpath via net.neoforged.moddev.repositories (settings).
+    id("net.neoforged.moddev")
+}
+
+val modId = providers.gradleProperty("mod_id").get()
+val modName = providers.gradleProperty("mod_name").get()
+val modLicense = providers.gradleProperty("mod_license").get()
+val modVersion = providers.gradleProperty("mod_version").get()
+val minecraftVersion = providers.gradleProperty("minecraft_version").get()
+val minecraftVersionRange = providers.gradleProperty("minecraft_version_range").get()
+val neoVersion = providers.gradleProperty("neo_version").get()
+
+group = providers.gradleProperty("mod_group_id").get()
+version = modVersion
+
+base {
+    archivesName = modId
+}
+
+// Strict dependency locking: resolved versions are pinned in committed gradle.lockfile.
+dependencyLocking {
+    lockAllConfigurations()
+    lockMode = LockMode.STRICT
+}
+
+// No project-level repositories; repositories are declared in settings.gradle.kts.
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+kotlin {
+    jvmToolchain(25)
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_25
+    }
+}
+
+sourceSets.named("main") {
+    // Datagen output is committed under src/generated/resources; read it as main resources.
+    resources.srcDir("src/generated/resources")
+    // NeoForm/NeoForge datagen caches are never packaged.
+    resources.exclude("**/.cache", "**/.cache/**", "src/generated/**/.cache", "src/generated/**/.cache/**")
+}
+
+// NeoFormRuntime launches on the JDK 25 toolchain; no JDK 21 is installed or downloaded.
+tasks.withType<NeoFormRuntimeTask>().configureEach {
+    javaExecutable.set(
+        javaToolchains
+            .launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+            .map { it.executablePath.asFile.absolutePath }
+    )
+}
+
+neoForge {
+    version = neoVersion
+
+    mods {
+        create(modId) {
+            sourceSet(sourceSets.main.get())
+        }
+    }
+
+    runs {
+        create("client") {
+            client()
+            systemProperty("neoforge.enabledGameTestNamespaces", modId)
+        }
+
+        // Datagen; named `data`, type `clientData`, yields `runData`. No providers registered yet.
+        create("data") {
+            clientData()
+            programArguments.addAll(
+                "--mod", modId,
+                "--all",
+                "--output", file("src/generated/resources").absolutePath,
+                "--existing", file("src/main/resources").absolutePath,
+            )
+        }
+
+        create("gameTestServer") {
+            type.set("gameTestServer")
+            systemProperty("neoforge.enabledGameTestNamespaces", modId)
+        }
+    }
+}
+
+// Expand mod metadata from a template; the mod version comes from gradle.properties.
+val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
+    val replaceProperties =
+        mapOf(
+            "minecraft_version" to minecraftVersion,
+            "minecraft_version_range" to minecraftVersionRange,
+            "neo_version" to neoVersion,
+            "mod_id" to modId,
+            "mod_name" to modName,
+            "mod_license" to modLicense,
+            "mod_version" to modVersion,
+        )
+    inputs.properties(replaceProperties)
+    expand(replaceProperties)
+    from("src/main/templates")
+    into(layout.buildDirectory.dir("generated/sources/modMetadata"))
+}
+
+sourceSets.named("main") {
+    resources.srcDir(generateModMetadata)
+}
+
+neoForge.ideSyncTask(generateModMetadata)
+
+tasks.named<Jar>("jar") {
+    // Keep NeoForm/NeoForge datagen caches out of the artifact.
+    exclude("**/.cache", "**/.cache/**", "src/generated/**/.cache", "src/generated/**/.cache/**")
+}
+
+dependencies {
+    implementation(libs.kotlinforforge)
+}
