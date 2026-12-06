@@ -1,8 +1,11 @@
 package com.rileysu.rtech.texture
 
 import com.rileysu.rtech.art.PlaceholderTemplates
+import com.rileysu.rtech.machine.Machine
+import com.rileysu.rtech.material.Form.Kind.BLOCK
 import com.rileysu.rtech.material.Form.Kind.ITEM
 import com.rileysu.rtech.material.Material
+import com.rileysu.rtech.material.Tier
 import java.awt.Transparency
 import java.awt.color.ColorSpace
 import java.awt.image.BufferedImage
@@ -123,10 +126,49 @@ class TexturesTest {
         assertContains(error.message!!, "nugget.png")
     }
 
+    @Test
+    fun `a drawn machine front lies over the casing once per tier in its range`() {
+        drawFrontFixtures()
+
+        val fronts = Textures.render(templates, listOf(Machine("crusher", Tier.ONE..Tier.TWO)))
+
+        val expected = listOf(Material.BRONZE, Material.STEEL).map { (it.palette.lightest to it.palette.mid).opaque() }
+        val actual = listOf("bronze", "steel").map { tier ->
+            val front = fronts.getValue(TexturePath(BLOCK, "${tier}_crusher_front"))
+            front.getRGB(0, 0) to front.getRGB(1, 1)
+        }
+        assertEquals(expected, actual)
+        assertEquals(listOf("bronze_crusher_front", "steel_crusher_front"), fronts.keys.map { it.name }.filter { "crusher" in it })
+    }
+
+    @Test
+    fun `a machine without a drawn front gets the placeholder front over the casing`() {
+        drawFrontFixtures()
+
+        val fronts = Textures.render(templates, listOf(Machine("smelter", Tier.THREE..Tier.THREE)))
+
+        val front = fronts.getValue(TexturePath(BLOCK, "invar_smelter_front"))
+        val palette = Material.INVAR.palette
+        assertEquals((palette.mid to palette.darkest).opaque(), front.getRGB(0, 0) to front.getRGB(1, 1))
+    }
+
+    /**
+     * A casing of `MID` gray, a crusher front with one `LIGHTEST` pixel at (0, 0) and a placeholder
+     * front with one `DARKEST` pixel at (1, 1), so each front pixel shows which template drew it.
+     */
+    private fun drawFrontFixtures() {
+        write("casing") { for (y in 0 until 16) for (x in 0 until 16) setRGB(x, y, OPAQUE or 0x999999) }
+        write("fronts/crusher") { setRGB(0, 0, OPAQUE or 0xFFFFFF) }
+        write("fronts/placeholder") { setRGB(1, 1, OPAQUE or 0x333333) }
+    }
+
     /** Writes a template whose first row starts with [rgb] as ARGB values, and is transparent elsewhere. */
-    private fun write(template: String, rgb: List<Int>) {
-        val image = BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB)
-        rgb.forEachIndexed { x, argb -> image.setRGB(x, 0, argb) }
+    private fun write(template: String, rgb: List<Int>) =
+        write(template) { rgb.forEachIndexed { x, argb -> setRGB(x, 0, argb) } }
+
+    /** Writes a 16×16 template that [draw] paints onto a transparent ARGB image. */
+    private fun write(template: String, draw: BufferedImage.() -> Unit) {
+        val image = BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB).apply(draw)
         val file = templates.resolve("$template.png")
         file.parent.createDirectories()
         ImageIO.write(image, "png", file.toFile())
@@ -135,6 +177,8 @@ class TexturesTest {
     private fun IntArray.opaque(): List<Int> = toList().opaque()
 
     private fun List<Int>.opaque(): List<Int> = map { OPAQUE or it }
+
+    private fun Pair<Int, Int>.opaque(): Pair<Int, Int> = (OPAQUE or first) to (OPAQUE or second)
 
     private companion object {
         const val OPAQUE = 0xFF shl 24

@@ -1,11 +1,13 @@
 package com.rileysu.rtech.texture
 
 import com.rileysu.rtech.RTech
+import com.rileysu.rtech.machine.Machine
 import com.rileysu.rtech.material.Form
 import com.rileysu.rtech.material.Material
 import com.rileysu.rtech.material.Tier
 import java.awt.image.BufferedImage
 import java.nio.file.Path
+import kotlin.io.path.exists
 
 /** Where a generated texture goes, eg `TexturePath(ITEM, "tin_ingot")`. */
 data class TexturePath(val kind: Form.Kind, val name: String) {
@@ -18,10 +20,11 @@ object Textures {
 
     /**
      * Colours the templates in [templates] into each texture, keyed by where it goes: each
-     * [Material]'s forms, and each [Tier]'s casing, cable and placeholder front. Throws a
-     * [TemplateException] naming the file when a template is missing or breaks a template rule.
+     * [Material]'s forms, each [Tier]'s casing, cable and placeholder front, and each of
+     * [machines]' fronts. Throws a [TemplateException] naming the file when a template is missing
+     * or breaks a template rule.
      */
-    fun render(templates: Path): Map<TexturePath, BufferedImage> {
+    fun render(templates: Path, machines: List<Machine> = Machine.ALL): Map<TexturePath, BufferedImage> {
         val folder = TemplateFolder(templates)
         val forms = Material.entries.flatMap { material ->
             material.forms.map { form ->
@@ -29,27 +32,44 @@ object Textures {
             }
         }
         val tiers = Tier.entries.flatMap { tier ->
-            val palette = tier.signature.palette
-            val id = tier.signature.id
             listOf(
-                TexturePath(Form.Kind.BLOCK, "${id}_casing") to folder[CASING].colour(palette),
-                TexturePath(Form.Kind.BLOCK, "${id}_cable") to folder[CABLE].colour(palette),
-                TexturePath(Form.Kind.BLOCK, "${id}_placeholder_front") to
-                    (folder[CASING] under folder[PLACEHOLDER_FRONT]).colour(palette),
+                TexturePath(Form.Kind.BLOCK, "${tier.id}_casing") to folder[CASING].colour(tier.palette),
+                TexturePath(Form.Kind.BLOCK, "${tier.id}_cable") to folder[CABLE].colour(tier.palette),
+                folder.front(PLACEHOLDER, tier),
             )
         }
-        return (forms + tiers).toMap()
+        val fronts = machines.flatMap { machine ->
+            Tier.entries.filter { it in machine.tiers }.map { folder.front(machine.id, it) }
+        }
+        return (forms + tiers + fronts).toMap()
     }
+
+    /**
+     * The machine front rule: `fronts/<machine>` when drawn, else `fronts/placeholder`, laid over
+     * [tier]'s casing and coloured with its signature Palette.
+     */
+    private fun TemplateFolder.front(machine: String, tier: Tier): Pair<TexturePath, BufferedImage> {
+        val front = "$FRONTS/$machine".takeIf { has(it) } ?: "$FRONTS/$PLACEHOLDER"
+        return TexturePath(Form.Kind.BLOCK, "${tier.id}_${machine}_front") to
+            (this[CASING] under this[front]).colour(tier.palette)
+    }
+
+    private val Tier.id get() = signature.id
+    private val Tier.palette get() = signature.palette
 
     private const val CASING = "casing"
     private const val CABLE = "cable"
-    private const val PLACEHOLDER_FRONT = "fronts/placeholder"
+    private const val FRONTS = "fronts"
+    private const val PLACEHOLDER = "placeholder"
 }
 
 /** The templates folder, reading each template once by its path without `.png`. */
 private class TemplateFolder(private val root: Path) {
     private val read = mutableMapOf<String, TextureTemplate>()
 
-    operator fun get(template: String): TextureTemplate =
-        read.getOrPut(template) { TextureTemplate.read(root.resolve("$template.png")) }
+    fun has(template: String): Boolean = file(template).exists()
+
+    operator fun get(template: String): TextureTemplate = read.getOrPut(template) { TextureTemplate.read(file(template)) }
+
+    private fun file(template: String): Path = root.resolve("$template.png")
 }
