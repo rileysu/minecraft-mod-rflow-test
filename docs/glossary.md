@@ -100,6 +100,14 @@ _Avoid_: secondary output, bonus output, side product
 The unpowered tier 2 multiblock that turns coal into Coke and logs into charcoal, each with Creosote.
 _Avoid_: pyrolyzer, coking oven, charcoal pit
 
+**Material**:
+A substance RTech makes forms of, such as tin, Bronze or Coke, with exactly one Palette.
+_Avoid_: metal, resource, element
+
+**Form**:
+The shape a material takes as one item or block, such as dust, ingot, nugget, raw ore, raw block, storage block or ore, with one Texture template.
+_Avoid_: shape, variant, item type
+
 **Texture template**:
 A hand-drawn grayscale RTech texture for one form, such as ingot, dust or ore overlay, that datagen colours with each material's Palette to make that form's texture for every material.
 _Avoid_: base texture, mask, greyscale sprite
