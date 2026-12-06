@@ -11,7 +11,7 @@ RTech uses Gradle with NeoForge ModDevGradle `net.neoforged.moddev` plus Kotlin 
 - Kotlin convention plugins in `buildSrc` or `build-logic`: rejected for current single-module simplicity; `K+C` is not chosen over `K`.
 - Multi-module or `allprojects`/`subprojects`: rejected for foundation simplicity.
 - Groovy DSL or hybrid DSL: rejected; pure Kotlin DSL is chosen.
-- Kotlin `object` `@Mod` under stock `javafml`: rejected; Kotlin `class` is used.
+- Kotlin `object` `@Mod` under stock `javafml`: rejected there, because stock `javafml` has no Kotlin handling; superseded on the Kotlin provider by ADR-0006, where KotlinForForge `kotlinforforge` instantiates a Kotlin `object` `@Mod`. Kotlin `class` stays the choice for plain Kotlin under `javafml`.
 
 ## Consequences
 
