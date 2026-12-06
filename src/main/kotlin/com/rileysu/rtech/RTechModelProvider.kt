@@ -39,14 +39,92 @@ class RTechModelProvider(private val output: PackOutput) : DataProvider {
         // Steel Upgrade Kit simple item on the steel casing texture (ADR 0014, Upgrade Kit)
         futures += save(cache, RESOURCE_PACK, "items", id("steel_upgrade_kit"), modelItem(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "item/steel_upgrade_kit")))
         futures += save(cache, RESOURCE_PACK, "models/item", id("steel_upgrade_kit"), generatedItem(steelCasingTex))
-        // `c:ingots/bronze` + `c:ingots/tin` + `c:ingots/steel` tags feed the casing + kit recipes (ADR 0008)
+        // `c:ingots/bronze` + `c:ingots/tin` + `c:ingots/steel` tags feed the casing + machine + cable recipes (ADR 0008)
         futures += save(cache, DATA_PACK, "tags/item", Identifier.fromNamespaceAndPath("c", "ingots/bronze"), tag("${RTech.MOD_ID}:bronze_ingot"))
         futures += save(cache, DATA_PACK, "tags/item", Identifier.fromNamespaceAndPath("c", "ingots/tin"), tag("${RTech.MOD_ID}:tin_ingot"))
         futures += save(cache, DATA_PACK, "tags/item", Identifier.fromNamespaceAndPath("c", "ingots/steel"), tag("${RTech.MOD_ID}:steel_ingot"))
+        // Bronze + Steel Cable: multipart centre + arm per connected face, tier cable texture (ADR 0028)
+        for (tier in com.rileysu.rtech.cable.CableTier.entries) futures += generateCable(cache, tier)
         return CompletableFuture.allOf(*futures.toTypedArray())
     }
 
     override fun getName(): String = "RTech machine models + loot"
+
+    // ---- cables (ADR 0028) ------------------------------------------------------
+
+    /**
+     * One cable tier: a multipart blockstate (centre always, an arm per connected face), a centre
+     * model and an arm model in the tier's `block/<id>` cable texture, an item model on the centre,
+     * and a self-drop loot table. Connected = `cable` or `endpoint`; `none`/`disabled` show no arm.
+     */
+    private fun generateCable(cache: CachedOutput, tier: com.rileysu.rtech.cable.CableTier): List<CompletableFuture<*>> {
+        val futures = mutableListOf<CompletableFuture<*>>()
+        val texture = Identifier.fromNamespaceAndPath(RTech.MOD_ID, "block/${tier.texture}")
+        val centre = id("block/${tier.id}")
+        val arm = id("block/${tier.id}_arm")
+
+        // centre: a small cube at the block centre in the cable texture
+        futures += save(cache, RESOURCE_PACK, "models/block", id(tier.id), cableElement(listOf(6, 6, 6, 10, 10, 10), texture))
+        // arm: a bar from the centre to the north edge; rotated per face by the blockstate
+        futures += save(cache, RESOURCE_PACK, "models/block", id("${tier.id}_arm"), cableElement(listOf(6, 6, 0, 10, 10, 8), texture))
+        // item model shows the centre
+        futures += save(cache, RESOURCE_PACK, "models/item", id(tier.id), modelParent(centre))
+        futures += save(cache, RESOURCE_PACK, "items", id(tier.id), modelItem(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "item/${tier.id}")))
+
+        // multipart blockstate: centre + one arm per connected face
+        val multipart = JsonArray()
+        multipart.add(JsonObject().apply { add("apply", modelApply(centre)) })
+        for (face in CABLE_FACES) {
+            val apply = modelApply(arm).apply {
+                face.second.forEach { (axis, degrees) -> addProperty(axis, degrees) }
+            }
+            multipart.add(JsonObject().apply {
+                add("when", JsonObject().apply { add(face.first, JsonArray().apply { add("cable"); add("endpoint") }) })
+                add("apply", apply)
+            })
+        }
+        futures += save(cache, RESOURCE_PACK, "blockstates", id(tier.id), JsonObject().apply { add("multipart", multipart) })
+
+        // loot: self-drop (no block entity, so no component copy)
+        futures += save(cache, DATA_PACK, "loot_table/blocks", id(tier.id), cableLootTable(tier.id))
+        return futures
+    }
+
+    /** A cable's loot table: drops itself, survives an explosion. */
+    private fun cableLootTable(blockName: String): JsonObject = JsonObject().apply {
+        addProperty("type", "minecraft:block")
+        addProperty("random_sequence", id("blocks/$blockName").toString())
+        add("pools", JsonArray().apply {
+            add(JsonObject().apply {
+                add("condition", JsonObject().apply { addProperty("type", "minecraft:survives_explosion") })
+                addProperty("rolls", 1)
+                add("entries", JsonArray().apply {
+                    add(JsonObject().apply {
+                        addProperty("type", "minecraft:item")
+                        addProperty("name", id(blockName).toString())
+                    })
+                })
+            })
+        })
+    }
+
+    /** A one-element model with [from]/[to] box and every face on [texture]. */
+    private fun cableElement(box: List<Int>, texture: Identifier): JsonObject = JsonObject().apply {
+        add("textures", JsonObject().apply { addProperty("0", texture.toString()); addProperty("particle", texture.toString()) })
+        add("elements", JsonArray().apply {
+            add(JsonObject().apply {
+                add("from", JsonArray().apply { box.take(3).forEach { add(it) } })
+                add("to", JsonArray().apply { box.drop(3).forEach { add(it) } })
+                add("faces", JsonObject().apply {
+                    for (face in listOf("north", "south", "east", "west", "up", "down")) {
+                        add(face, JsonObject().apply { addProperty("texture", "#0") })
+                    }
+                })
+            })
+        })
+    }
+
+    private fun modelApply(model: Identifier): JsonObject = JsonObject().apply { addProperty("model", model.toString()) }
 
     private fun generateMachine(cache: CachedOutput, machine: Machine): List<CompletableFuture<*>> {
         val futures = mutableListOf<CompletableFuture<*>>()
@@ -172,5 +250,15 @@ class RTechModelProvider(private val output: PackOutput) : DataProvider {
 
         /** `facing` serialized name -> `y` rotation degrees, for blockstate variants. */
         private val FACINGS = listOf("north" to 0, "east" to 90, "south" to 180, "west" to 270)
+
+        /** Cable face -> blockstate model rotations `(axis, degrees)`; arm model points north by default. */
+        private val CABLE_FACES: List<Pair<String, List<Pair<String, Int>>>> = listOf(
+            "north" to listOf("y" to 0),
+            "east" to listOf("y" to 90),
+            "south" to listOf("y" to 180),
+            "west" to listOf("y" to 270),
+            "up" to listOf("x" to 90),
+            "down" to listOf("x" to 270),
+        )
     }
 }

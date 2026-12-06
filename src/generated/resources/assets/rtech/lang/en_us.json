@@ -1,4 +1,5 @@
 {
+  "block.rtech.bronze_cable": "Bronze Cable",
   "block.rtech.combustion_generator": "Bronze Combustion Generator",
   "block.rtech.combustion_generator.tier.one": "Bronze Combustion Generator",
   "block.rtech.combustion_generator.tier.two": "Steel Combustion Generator",
@@ -8,6 +9,7 @@
   "block.rtech.electric_furnace.tier.one": "Bronze Electric Furnace",
   "block.rtech.electric_furnace.tier.three": "Invar Electric Furnace",
   "block.rtech.electric_furnace.tier.two": "Steel Electric Furnace",
+  "block.rtech.steel_cable": "Steel Cable",
   "gui.rtech.energy": "%s / %s FE",
   "item.rtech.bronze_casing": "Bronze Casing",
   "item.rtech.bronze_ingot": "Bronze Ingot",

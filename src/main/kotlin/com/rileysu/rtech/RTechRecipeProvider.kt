@@ -81,6 +81,20 @@ class RTechRecipeProvider private constructor(
             .requires(tag(STEEL_INGOT), 4)
             .unlockedBy("has_steel_casing", has(RTech.STEEL_CASING.get()))
             .save(output, key("steel_upgrade_kit"))
+
+        // Bronze Cable ×6: 3 Bronze Ingots in a row (ADR 0028)
+        shaped(RecipeCategory.REDSTONE, RTech.BRONZE_CABLE_ITEM.get(), 6)
+            .define('B', BRONZE_INGOT)
+            .pattern("BBB")
+            .unlockedBy("has_bronze_ingot", has(BRONZE_INGOT))
+            .save(output, key(com.rileysu.rtech.cable.CableTier.BRONZE.id))
+
+        // Steel Cable ×6: 3 Steel Ingots in a row (ADR 0028)
+        shaped(RecipeCategory.REDSTONE, RTech.STEEL_CABLE_ITEM.get(), 6)
+            .define('S', STEEL_INGOT)
+            .pattern("SSS")
+            .unlockedBy("has_steel_ingot", has(STEEL_INGOT))
+            .save(output, key(com.rileysu.rtech.cable.CableTier.STEEL.id))
     }
 
     private fun key(id: String): ResourceKey<Recipe<*>> =

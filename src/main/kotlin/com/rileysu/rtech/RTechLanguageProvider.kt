@@ -28,5 +28,8 @@ class RTechLanguageProvider(output: PackOutput) : LanguageProvider(output, RTech
         add("item.${RTech.MOD_ID}.steel_ingot", "Steel Ingot")
         add("item.${RTech.MOD_ID}.steel_casing", "Steel Casing")
         add("item.${RTech.MOD_ID}.steel_upgrade_kit", "Steel Upgrade Kit")
+        for (tier in com.rileysu.rtech.cable.CableTier.entries) {
+            add("block.${RTech.MOD_ID}.${tier.id}", tier.displayName)
+        }
     }
 }
