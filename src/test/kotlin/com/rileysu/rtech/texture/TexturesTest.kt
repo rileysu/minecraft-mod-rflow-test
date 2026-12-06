@@ -90,7 +90,7 @@ class TexturesTest {
 
         val error = assertFailsWith<TemplateException> { Textures.render(templates) }
 
-        assertContains(error.message!!, "fronts/placeholder.png")
+        assertContains(error.message!!, Path.of("fronts", "placeholder.png").toString())
         assertContains(error.message!!, "pixel (1, 0)")
         assertContains(error.message!!, "#343434")
     }
