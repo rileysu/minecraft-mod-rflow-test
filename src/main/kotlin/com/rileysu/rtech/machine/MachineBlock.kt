@@ -2,6 +2,8 @@ package com.rileysu.rtech.machine
 
 import com.rileysu.rtech.RTech
 import com.rileysu.rtech.material.Tier
+import com.rileysu.rtech.wrench.Wrench
+import com.rileysu.rtech.wrench.WrenchItem
 import java.util.function.Supplier
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -64,9 +66,6 @@ abstract class MachineBlock(
         return InteractionResult.SUCCESS
     }
 
-    /** Rotates `facing` one step clockwise; used by the Wrench (ADR 0015). */
-    fun rotated(state: BlockState): BlockState = state.setValue(FACING, state.getValue(FACING).clockWise)
-
     /** Sets the block's `tier`, clamped to [Machine.tiers]; tier changes keep contents and energy. */
     fun withTier(state: BlockState, tier: Tier): BlockState =
         state.setValue(TIER, if (machine.allows(tier)) tier else state.getValue(TIER))
@@ -87,6 +86,13 @@ abstract class MachineBlock(
         hand: InteractionHand,
         hitResult: BlockHitResult,
     ): InteractionResult {
+        // the Wrench rotates the machine's `facing` one step clockwise on the server (ADR 0015, Wrench)
+        if (stack.item is WrenchItem) {
+            if (level.isClientSide) return InteractionResult.CONSUME
+            level.setBlock(pos, Wrench.rotateMachine(state), Block.UPDATE_ALL)
+            (level.getBlockEntity(pos) as? MachineBlockEntity)?.setChanged()
+            return InteractionResult.CONSUME
+        }
         val kit = stack.item as? UpgradeKitItem ?: return InteractionResult.PASS
         if (!machine.canRaise(state.getValue(TIER), kit.tier)) return InteractionResult.FAIL
         // prediction on the client mirrors the server; the mutation itself runs only on the server
