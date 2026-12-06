@@ -38,7 +38,7 @@ _Avoid_: gate item, milestone, vanilla requirement
 
 
 **Machine**:
-An RTech block that processes materials or generates energy and stores its own tier, which an Upgrade Kit raises in place up to the machine's top tier. A machine whose tier range is one tier, such as the Bloomery, Blast Furnace or Solar Panel, accepts no Upgrade Kit.
+An RTech block that processes materials, generates energy or pumps water and stores its own tier, which an Upgrade Kit raises in place up to the machine's top tier. A machine whose tier range is one tier, such as the Bloomery, Blast Furnace or Solar Panel, accepts no Upgrade Kit.
 _Avoid_: device, block entity, tile
 
 **Upgrade Kit**:
@@ -123,3 +123,15 @@ _Avoid_: omnitool, combined tool, paxel
 **Charging Pad**:
 The tier 4 block that charges the powered tools of a player standing on it.
 _Avoid_: charger, charging station, wireless charger, Battery charge slot
+
+**Item Pipe**:
+The tier 2 RTech block that carries items instantly from a sender, such as a machine's Auto-output or a hopper, to the connected blocks that accept them, and never pulls or holds items.
+_Avoid_: conduit, duct, transporter, cable
+
+**Fluid Pipe**:
+The tier 3 RTech block that carries fluids instantly from a sender to the connected blocks that accept them, and never pulls or holds fluid.
+_Avoid_: fluid conduit, fluiduct, mechanical pipe, cable
+
+**Pump**:
+The unpowered tier 3 machine that pushes water at a fixed rate from 2 or more adjacent infinite water sources without removing them.
+_Avoid_: water generator, aqueous accumulator, fluid collector
