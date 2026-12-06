@@ -1,0 +1,11 @@
+[versions]
+kotlin = "2.4.21"
+moddev = "2.0.149"
+kotlinforforge = "6.5.0"
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+moddev = { id = "net.neoforged.moddev", version.ref = "moddev" }
+
+[libraries]
+kotlinforforge = { group = "thedarkcolour", name = "kotlinforforge-neoforge", version.ref = "kotlinforforge" }
