@@ -26,6 +26,12 @@ base {
 dependencyLocking {
     lockAllConfigurations()
     lockMode = LockMode.STRICT
+    // Netty's native transport resolves per OS (epoll on Linux, kqueue on macOS), so locking
+    // either module would make the committed lockfile single-platform and fail CI.
+    ignoredDependencies.addAll(
+        "io.netty:netty-transport-native-epoll",
+        "io.netty:netty-transport-native-kqueue",
+    )
 }
 
 // No project-level repositories; repositories are declared in settings.gradle.kts.

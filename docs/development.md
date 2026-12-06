@@ -75,7 +75,10 @@ versions live in `gradle/libs.versions.toml`, resolved lock state is committed `
 (plus settings-plugin `settings-gradle.lockfile`), no dynamic versions / `-SNAPSHOT` / `mavenLocal`,
 project repositories are forbidden (`RepositoriesMode.FAIL_ON_PROJECT_REPOS`; repositories in
 `settings.gradle.kts`, `net.neoforged.moddev.repositories`, `mavenCentral`, KotlinForForge repo),
-and no `gradle.lockfile` means **strict locking fails the build** (ADR-0003).
+and no `gradle.lockfile` means **strict locking fails the build** (ADR-0003). Netty's
+platform-specific native transports (`netty-transport-native-epoll` on Linux,
+`netty-transport-native-kqueue` on macOS) are in `ignoredDependencies`, because locking one OS's
+module would make the committed lockfile single-platform and break the other OS.
 
 ## CI
 
