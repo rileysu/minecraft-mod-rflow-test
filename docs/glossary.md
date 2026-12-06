@@ -35,3 +35,7 @@ _Avoid_: tier material, gate alloy, key material
 **Vanilla gate**:
 The vanilla material that a tier's signature material recipe requires, so that a player reaches each tier only after the matching vanilla milestone.
 _Avoid_: gate item, milestone, vanilla requirement
+
+**Battery**:
+A tiered RTech block that stores energy, one per tier, crafted from the previous tier's battery plus the tier's signature material, and keeping its stored energy when broken or crafted up.
+_Avoid_: energy cell, accumulator, energy cube, capacitor
