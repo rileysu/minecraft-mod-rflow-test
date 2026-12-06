@@ -82,8 +82,9 @@ ADR 0021 holds the template rules. The 5 template grays map to Palette shades as
 - **Add a template:** add a `Template` entry and its placeholder sprite in
   `src/art/kotlin/com/rileysu/rtech/art/PlaceholderTemplates.kt`, which `drawPlaceholderTemplates` and
   the `TexturesTest` fixtures read, then run `drawPlaceholderTemplates` or draw it at
-  `src/art/templates/<template>.png`. Add a `Form` entry in `com.rileysu.rtech.material.Material.kt` with that template, its item or block kind and its texture
-  name pattern, add the form to each `Material` that has it, then run `runData`.
+  `src/art/templates/<template>.png`. Add a `Form` entry in `com.rileysu.rtech.material.Material.kt`
+  with that template, its item or block kind and its texture name pattern, add the form to each
+  `Material` that has it, then run `runData`.
 - **Add a Palette:** add a `Material` entry with its 5 shades, darkest to lightest, and its forms, then
   run `runData`. A material with no forms, such as Invar, colours only its `Tier`'s textures.
 - **Add a machine front:** add a `Machine` with its id and tier range to `Machine.ALL`, then run
