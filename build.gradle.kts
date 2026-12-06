@@ -68,6 +68,13 @@ neoForge {
         }
     }
 
+    // NeoForge-loaded JUnit layer (ADR 0007): test classes join the `rtech` mod; `rtech` is loaded in tests.
+    unitTest {
+        enable()
+        testedMod.set(mods.named(modId))
+        loadedMods.set(mods.named(modId).map { setOf(it) })
+    }
+
     runs {
         create("client") {
             client()
@@ -123,4 +130,15 @@ tasks.named<Jar>("jar") {
 
 dependencies {
     implementation(libs.kotlinforforge)
+
+    // JUnit 5 (ADR 0007): Jupiter + kotlin.test on test classpath, platform launcher runtime-only.
+    testImplementation(libs.kotlin.test.junit5)
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+    // TOML reading for the expanded mod metadata asserted by the pure layer; no loader required.
+    testImplementation(libs.nightconfig.toml)
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
 }
