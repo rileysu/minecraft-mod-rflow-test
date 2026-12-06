@@ -23,3 +23,15 @@ _Avoid_: gametest, game test, vanilla `@GameTest`
 **Ephemeral test server**:
 A `net.neoforged:testframework` `MinecraftServer` that loads datapack data without a usable world, used only for server-context JUnit tests.
 _Avoid_: test server, JUnit server
+
+**Tier**:
+A stage of RTech's progression, entered by making its signature material in the previous tier's machines from an input that includes a vanilla gate material. Every RTech block, item and recipe belongs to exactly one tier.
+_Avoid_: level, age, era, stage
+
+**Signature material**:
+The one alloy whose recipe gates a tier, made in the previous tier's machines, or in the bloomery for tier 1, which has no previous tier.
+_Avoid_: tier material, gate alloy, key material
+
+**Vanilla gate**:
+The vanilla material that a tier's signature material recipe requires, so that a player reaches each tier only after the matching vanilla milestone.
+_Avoid_: gate item, milestone, vanilla requirement
