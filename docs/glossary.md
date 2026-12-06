@@ -25,7 +25,7 @@ A `net.neoforged:testframework` `MinecraftServer` that loads datapack data witho
 _Avoid_: test server, JUnit server
 
 **Tier**:
-A stage of RTech's progression, entered by making its signature material in the previous tier's machines from an input that includes a vanilla gate material. Every RTech block, item and recipe belongs to exactly one tier.
+A stage of RTech's progression, entered by making its signature material in the previous tier's machines from an input that includes a vanilla gate material. Every RTech block, item and recipe belongs to the tier it first appears in, and a placed machine also has a current tier, which an Upgrade Kit raises.
 _Avoid_: level, age, era, stage
 
 **Signature material**:
@@ -35,6 +35,35 @@ _Avoid_: tier material, gate alloy, key material
 **Vanilla gate**:
 The vanilla material that a tier's signature material recipe requires, so that a player reaches each tier only after the matching vanilla milestone.
 _Avoid_: gate item, milestone, vanilla requirement
+
+
+**Machine**:
+An RTech block that processes materials or generates energy and stores its own tier, which an Upgrade Kit raises in place up to the machine's top tier. A machine whose tier range is one tier, such as the Bloomery, Blast Furnace or Solar Panel, accepts no Upgrade Kit.
+_Avoid_: device, block entity, tile
+
+**Upgrade Kit**:
+An item made from a tier's signature material that raises a placed machine one tier to that tier, keeping its contents, upgrades, side configuration and energy.
+_Avoid_: tier upgrade, installer, frame, Upgrade
+
+**Upgrade**:
+A Speed Upgrade or Efficiency Upgrade item placed in a machine's upgrade slot, where a machine has one slot per tier above tier 1.
+_Avoid_: augment, module, addon, card, Upgrade Kit
+
+**Side configuration**:
+The per-face setting of a tier 2 or higher machine that marks each face as None, Input, Output or Input and Output for each slot group or tank.
+_Avoid_: side config, face config, IO config, reconfigurable sides
+
+**Auto-output**:
+The side configuration toggle that makes a machine push its outputs into the neighbour on each Output face.
+_Avoid_: auto-eject, auto-push, ejector
+
+**Redstone Control**:
+The tier 2 or higher machine setting that makes a machine ignore redstone, run only with a redstone signal, or run only without one.
+_Avoid_: redstone mode, redstone config
+
+**Wrench**:
+The RTech tool that toggles a single cable connection and rotates a machine.
+_Avoid_: configurator, screwdriver, hammer
 
 **Battery**:
 A tiered RTech block that stores energy, one per tier, crafted from the previous tier's battery plus the tier's signature material, and keeping its stored energy when broken or crafted up.
