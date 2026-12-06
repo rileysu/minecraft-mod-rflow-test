@@ -6,7 +6,6 @@ import java.util.function.Supplier
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerLevel
-import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
@@ -79,9 +78,6 @@ abstract class MachineBlock(
             (level.getBlockEntity(pos) as? MachineBlockEntity)?.reclampEnergy()
         }
     }
-
-    /** Places back with `tier` + stored energy from the item's components; vanilla applies them. */
-    fun restoredItem(state: BlockState): ItemStack = ItemStack(asItem()).also { it.set(RTech.TIER, state.getValue(TIER)) }
 
     companion object {
         /** `tier` blockstate; the current tier (ADR 0014). */

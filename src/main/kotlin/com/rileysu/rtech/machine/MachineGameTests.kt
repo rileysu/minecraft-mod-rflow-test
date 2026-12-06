@@ -47,6 +47,7 @@ class MachineGameTests {
             MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "combustion_generator_pauses_full_buffer"), Consumer(::combustionGeneratorPausesFullBuffer)),
             MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "electric_furnace_smelts"), Consumer(::electricFurnaceSmelts)),
             MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "machine_drop_keeps_tier_and_energy"), Consumer(::machineDropKeepsTierAndEnergy)),
+            MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "machine_registration"), Consumer(::machineRegistration)),
         )
 
         @JvmStatic
@@ -193,6 +194,21 @@ class MachineGameTests {
                 helper.assertTrue(storedFe(helper, pos) == 4_321L, "placed back keeps energy, got ${storedFe(helper, pos)}")
                 helper.succeed()
             }
+        }
+
+        /** Registered machine: `tier` + `facing` blockstates, `rtech:tier` item component, tier name. */
+        fun machineRegistration(helper: GameTestHelper) {
+            val pos = BlockPos(1, 1, 1)
+            helper.setBlock(pos, RTech.ELECTRIC_FURNACE_BLOCK.get().defaultBlockState())
+            val state = helper.getBlockState(pos)
+            helper.assertTrue(state.getProperties().any { it.getName() == "tier" }, "tier blockstate present")
+            helper.assertTrue(state.getProperties().any { it.getName() == "facing" }, "facing blockstate present")
+            helper.assertTrue(state.getValue(MachineBlock.TIER) == Tier.ONE, "tier one default")
+            val item = RTech.ELECTRIC_FURNACE_ITEM.get().defaultInstance
+            helper.assertTrue(item.get(RTech.TIER.get()) == Tier.ONE, "rtech:tier component present + default")
+            helper.assertTrue(item.hoverName.string == "Bronze Electric Furnace", "name ${item.hoverName.string}")
+            helper.assertTrue(RTech.ELECTRIC_FURNACE_BLOCK.get().machine.id == "electric_furnace", "machine catalogue id")
+            helper.succeed()
         }
 
         // ---- capability helpers -------------------------------------------------

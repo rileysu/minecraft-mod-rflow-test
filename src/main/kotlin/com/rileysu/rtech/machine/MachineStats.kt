@@ -19,9 +19,6 @@ object MachineStats {
     /** Combustion Generator tier-1 output FE/t; ×4 per tier. */
     const val GENERATOR_OUTPUT_TIER_ONE = 20
 
-    /** FE a coal-equivalent unit yields; any fuel yields burnTime × output FE/t (ADR 0011). */
-    const val FUEL_FE_PER_TICK_MULTIPLIER = 1
-
     /** Tier-1 buffer; tier-N buffer = tier-1 × 4^(N-1) (ADR 0026). */
     fun buffer(tier: Tier): Int = scaleFour(TIER_ONE_BUFFER, tier)
 
