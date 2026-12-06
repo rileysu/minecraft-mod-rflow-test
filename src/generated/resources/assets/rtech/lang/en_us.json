@@ -1,0 +1,14 @@
+{
+  "block.rtech.combustion_generator": "Bronze Combustion Generator",
+  "block.rtech.combustion_generator.tier.one": "Bronze Combustion Generator",
+  "block.rtech.combustion_generator.tier.two": "Steel Combustion Generator",
+  "block.rtech.electric_furnace": "Bronze Electric Furnace",
+  "block.rtech.electric_furnace.tier.five": "Endsteel Electric Furnace",
+  "block.rtech.electric_furnace.tier.four": "Titanium Electric Furnace",
+  "block.rtech.electric_furnace.tier.one": "Bronze Electric Furnace",
+  "block.rtech.electric_furnace.tier.three": "Invar Electric Furnace",
+  "block.rtech.electric_furnace.tier.two": "Steel Electric Furnace",
+  "item.rtech.bronze_casing": "Bronze Casing",
+  "item.rtech.bronze_ingot": "Bronze Ingot",
+  "item.rtech.tin_ingot": "Tin Ingot"
+}

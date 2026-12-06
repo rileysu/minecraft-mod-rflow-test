@@ -1,0 +1,56 @@
+{
+  "type": "minecraft:select",
+  "cases": [
+    {
+      "model": {
+        "type": "minecraft:model",
+        "model": "rtech:item/electric_furnace_one"
+      },
+      "when": [
+        "one"
+      ]
+    },
+    {
+      "model": {
+        "type": "minecraft:model",
+        "model": "rtech:item/electric_furnace_two"
+      },
+      "when": [
+        "two"
+      ]
+    },
+    {
+      "model": {
+        "type": "minecraft:model",
+        "model": "rtech:item/electric_furnace_three"
+      },
+      "when": [
+        "three"
+      ]
+    },
+    {
+      "model": {
+        "type": "minecraft:model",
+        "model": "rtech:item/electric_furnace_four"
+      },
+      "when": [
+        "four"
+      ]
+    },
+    {
+      "model": {
+        "type": "minecraft:model",
+        "model": "rtech:item/electric_furnace_five"
+      },
+      "when": [
+        "five"
+      ]
+    }
+  ],
+  "component": "rtech:tier",
+  "fallback": {
+    "type": "minecraft:model",
+    "model": "rtech:item/electric_furnace_one"
+  },
+  "property": "minecraft:component"
+}

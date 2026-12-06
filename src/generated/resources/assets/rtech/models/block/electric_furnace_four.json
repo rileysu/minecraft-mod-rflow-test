@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "rtech:block/titanium_casing",
+    "east": "rtech:block/titanium_casing",
+    "north": "rtech:block/titanium_electric_furnace_front",
+    "particle": "rtech:block/titanium_casing",
+    "south": "rtech:block/titanium_casing",
+    "up": "rtech:block/titanium_casing",
+    "west": "rtech:block/titanium_casing"
+  }
+}

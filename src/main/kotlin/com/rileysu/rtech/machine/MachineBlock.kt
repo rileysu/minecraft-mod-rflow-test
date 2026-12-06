@@ -1,0 +1,89 @@
+package com.rileysu.rtech.machine
+
+import com.rileysu.rtech.RTech
+import com.rileysu.rtech.material.Tier
+import java.util.function.Supplier
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.item.context.BlockPlaceContext
+import net.minecraft.world.level.BlockGetter
+import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.BaseEntityBlock
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.entity.BlockEntity
+import net.minecraft.world.level.block.entity.BlockEntityTicker
+import net.minecraft.world.level.block.entity.BlockEntityType
+import net.minecraft.world.level.block.state.BlockBehaviour
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.block.state.StateDefinition
+import net.minecraft.world.level.block.state.properties.BlockStateProperties
+import net.minecraft.world.level.block.state.properties.EnumProperty
+
+/**
+ * Shared machine block (ADR 0014, ADR 0015): one block per [machine]; current tier in [TIER]
+ * `tier` blockstate, front side in [FACING] `facing`. `tier` is restored from the `rtech:tier`
+ * item component on placement; `facing` is set to the placer's horizontal direction, opposite.
+ */
+abstract class MachineBlock(
+    properties: BlockBehaviour.Properties,
+    val machine: Machine,
+    private val blockEntityType: Supplier<BlockEntityType<out MachineBlockEntity>>,
+) : BaseEntityBlock(properties) {
+
+    init {
+        registerDefaultState(
+            stateDefinition.any()
+                .setValue(TIER, machine.firstTier)
+                .setValue(FACING, Direction.NORTH),
+        )
+    }
+
+    override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+        builder.add(TIER, FACING)
+    }
+
+    override fun getStateForPlacement(context: BlockPlaceContext): BlockState {
+        val tier = context.itemInHand.get(RTech.TIER) ?: machine.firstTier
+        val clamped = if (machine.allows(tier)) tier else machine.firstTier
+        return defaultBlockState()
+            .setValue(TIER, clamped)
+            .setValue(FACING, context.horizontalDirection.opposite)
+    }
+
+    /** Rotates `facing` one step clockwise; used by the Wrench (ADR 0015). */
+    fun rotated(state: BlockState): BlockState = state.setValue(FACING, state.getValue(FACING).clockWise)
+
+    /** Sets the block's `tier`, clamped to [Machine.tiers]; tier changes keep contents and energy. */
+    fun withTier(state: BlockState, tier: Tier): BlockState =
+        state.setValue(TIER, if (machine.allows(tier)) tier else state.getValue(TIER))
+
+    override fun newBlockEntity(pos: BlockPos, state: BlockState): BlockEntity? =
+        blockEntityType.get().create(pos, state)
+
+    override fun <T : BlockEntity> getTicker(
+        level: Level,
+        state: BlockState,
+        type: BlockEntityType<T>,
+    ): BlockEntityTicker<T>? =
+        if (level.isClientSide) null
+        else createTickerHelper(type, blockEntityType.get()) { lvl, pos, st, be ->
+            if (lvl is ServerLevel) be.serverTick(lvl, pos, st)
+        }
+
+    /** Reclaims energy headroom etc. after any blockstate change. */
+    protected override fun onPlace(state: BlockState, level: Level, pos: BlockPos, oldState: BlockState, movedByPiston: Boolean) {
+        super.onPlace(state, level, pos, oldState, movedByPiston)
+        if (level is ServerLevel && oldState.block == this && oldState != state) {
+            (level.getBlockEntity(pos) as? MachineBlockEntity)?.reclampEnergy()
+        }
+    }
+
+    companion object {
+        /** `tier` blockstate; the current tier (ADR 0014). */
+        val TIER: EnumProperty<Tier> = EnumProperty.create("tier", Tier::class.java)
+
+        /** `facing` blockstate; horizontal front side (ADR 0015). */
+        val FACING: EnumProperty<Direction> = BlockStateProperties.HORIZONTAL_FACING
+    }
+}

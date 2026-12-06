@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "rtech:block/endsteel_casing",
+    "east": "rtech:block/endsteel_casing",
+    "north": "rtech:block/endsteel_electric_furnace_front",
+    "particle": "rtech:block/endsteel_casing",
+    "south": "rtech:block/endsteel_casing",
+    "up": "rtech:block/endsteel_casing",
+    "west": "rtech:block/endsteel_casing"
+  }
+}

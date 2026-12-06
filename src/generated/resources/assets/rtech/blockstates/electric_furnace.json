@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "tier=five,facing=east": {
+      "model": "rtech:block/electric_furnace_five",
+      "y": 90
+    },
+    "tier=five,facing=north": {
+      "model": "rtech:block/electric_furnace_five"
+    },
+    "tier=five,facing=south": {
+      "model": "rtech:block/electric_furnace_five",
+      "y": 180
+    },
+    "tier=five,facing=west": {
+      "model": "rtech:block/electric_furnace_five",
+      "y": 270
+    },
+    "tier=four,facing=east": {
+      "model": "rtech:block/electric_furnace_four",
+      "y": 90
+    },
+    "tier=four,facing=north": {
+      "model": "rtech:block/electric_furnace_four"
+    },
+    "tier=four,facing=south": {
+      "model": "rtech:block/electric_furnace_four",
+      "y": 180
+    },
+    "tier=four,facing=west": {
+      "model": "rtech:block/electric_furnace_four",
+      "y": 270
+    },
+    "tier=one,facing=east": {
+      "model": "rtech:block/electric_furnace_one",
+      "y": 90
+    },
+    "tier=one,facing=north": {
+      "model": "rtech:block/electric_furnace_one"
+    },
+    "tier=one,facing=south": {
+      "model": "rtech:block/electric_furnace_one",
+      "y": 180
+    },
+    "tier=one,facing=west": {
+      "model": "rtech:block/electric_furnace_one",
+      "y": 270
+    },
+    "tier=three,facing=east": {
+      "model": "rtech:block/electric_furnace_three",
+      "y": 90
+    },
+    "tier=three,facing=north": {
+      "model": "rtech:block/electric_furnace_three"
+    },
+    "tier=three,facing=south": {
+      "model": "rtech:block/electric_furnace_three",
+      "y": 180
+    },
+    "tier=three,facing=west": {
+      "model": "rtech:block/electric_furnace_three",
+      "y": 270
+    },
+    "tier=two,facing=east": {
+      "model": "rtech:block/electric_furnace_two",
+      "y": 90
+    },
+    "tier=two,facing=north": {
+      "model": "rtech:block/electric_furnace_two"
+    },
+    "tier=two,facing=south": {
+      "model": "rtech:block/electric_furnace_two",
+      "y": 180
+    },
+    "tier=two,facing=west": {
+      "model": "rtech:block/electric_furnace_two",
+      "y": 270
+    }
+  }
+}

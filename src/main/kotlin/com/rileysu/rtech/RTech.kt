@@ -1,10 +1,139 @@
 package com.rileysu.rtech
 
+import com.rileysu.rtech.machine.CombustionGeneratorBlock
+import com.rileysu.rtech.machine.CombustionGeneratorBlockEntity
+import com.rileysu.rtech.machine.ElectricFurnaceBlock
+import com.rileysu.rtech.machine.ElectricFurnaceBlockEntity
+import com.rileysu.rtech.machine.Machine
+import com.rileysu.rtech.machine.MachineBlockEntity
+import com.rileysu.rtech.machine.MachineBlockItem
+import com.rileysu.rtech.material.Tier
+import java.util.function.Supplier
+import net.minecraft.core.component.DataComponentType
+import net.minecraft.core.registries.Registries
+import net.minecraft.network.codec.ByteBufCodecs
+import net.minecraft.util.ExtraCodecs
+import net.minecraft.world.item.Item
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.SoundType
+import net.minecraft.world.level.block.entity.BlockEntityType
+import net.minecraft.world.level.block.state.BlockBehaviour
+import net.neoforged.bus.api.IEventBus
 import net.neoforged.fml.common.Mod
+import net.neoforged.neoforge.capabilities.Capabilities
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
+import net.neoforged.neoforge.registries.DeferredBlock
+import net.neoforged.neoforge.registries.DeferredHolder
+import net.neoforged.neoforge.registries.DeferredItem
+import net.neoforged.neoforge.registries.DeferredRegister
+import thedarkcolour.kotlinforforge.neoforge.KotlinModLoadingContext
 
 /** RTech mod entry point. KotlinForForge instantiates this Kotlin `object`. */
 @Mod(RTech.MOD_ID)
 object RTech {
     /** The single source of the mod id; metadata and runs read `rtech`. */
     const val MOD_ID = "rtech"
+
+    private val eventBus: IEventBus = KotlinModLoadingContext.get().getKEventBus()
+
+    // ---- registries -------------------------------------------------------------
+
+    /** Blocks (machines + parts). */
+    val BLOCKS: DeferredRegister.Blocks = DeferredRegister.createBlocks(MOD_ID)
+
+    /** Items (machine items + parts). */
+    val ITEMS: DeferredRegister.Items = DeferredRegister.createItems(MOD_ID)
+
+    /** Block entities (machines). */
+    val BLOCK_ENTITIES: DeferredRegister<BlockEntityType<*>> =
+        DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID)
+
+    /** Data component types; `rtech:tier`, `rtech:energy`, ... (ADR 0014, ADR 0008). */
+    val DATA_COMPONENTS: DeferredRegister.DataComponents =
+        DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MOD_ID)
+
+    // ---- data components --------------------------------------------------------
+
+    /** `rtech:tier`: a machine's current tier on the item + blockentity, `Tier`, persistent + synced. */
+    val TIER: DeferredHolder<DataComponentType<*>, DataComponentType<Tier>> = DATA_COMPONENTS.registerComponentType("tier") { builder ->
+        builder.persistent(Tier.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(Tier.CODEC))
+    }
+
+    /** `rtech:energy`: stored FE carried on a dropped machine item / blockentity, persistent + synced. */
+    val ENERGY: DeferredHolder<DataComponentType<*>, DataComponentType<Int>> = DATA_COMPONENTS.registerComponentType("energy") { builder ->
+        builder.persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT)
+    }
+
+    // ---- machine blocks + items + block entities --------------------------------
+
+    /** The tier-1 Combustion Generator block. */
+    val COMBUSTION_GENERATOR_BLOCK: DeferredBlock<CombustionGeneratorBlock> =
+        BLOCKS.registerBlock(Machine.COMBUSTION_GENERATOR.id, { props -> CombustionGeneratorBlock(props, { COMBUSTION_GENERATOR_ENTITY.get() }) }, java.util.function.UnaryOperator { machineProps() })
+
+    /** The tier-1 Electric Furnace block. */
+    val ELECTRIC_FURNACE_BLOCK: DeferredBlock<ElectricFurnaceBlock> =
+        BLOCKS.registerBlock(Machine.ELECTRIC_FURNACE.id, { props -> ElectricFurnaceBlock(props, { ELECTRIC_FURNACE_ENTITY.get() }) }, java.util.function.UnaryOperator { machineProps() })
+
+    /** Combustion Generator block entity. */
+    val COMBUSTION_GENERATOR_ENTITY: DeferredHolder<BlockEntityType<*>, BlockEntityType<CombustionGeneratorBlockEntity>> =
+        BLOCK_ENTITIES.register(Machine.COMBUSTION_GENERATOR.id, java.util.function.Supplier {
+            BlockEntityType(
+                { pos, state -> CombustionGeneratorBlockEntity(COMBUSTION_GENERATOR_ENTITY.get(), pos, state) },
+                COMBUSTION_GENERATOR_BLOCK.get(),
+            )
+        })
+
+    /** Electric Furnace block entity. */
+    val ELECTRIC_FURNACE_ENTITY: DeferredHolder<BlockEntityType<*>, BlockEntityType<ElectricFurnaceBlockEntity>> =
+        BLOCK_ENTITIES.register(Machine.ELECTRIC_FURNACE.id, java.util.function.Supplier {
+            BlockEntityType(
+                { pos, state -> ElectricFurnaceBlockEntity(ELECTRIC_FURNACE_ENTITY.get(), pos, state) },
+                ELECTRIC_FURNACE_BLOCK.get(),
+            )
+        })
+
+    /** Combustion Generator item; `rtech:tier` component, "<signature> Combustion Generator". */
+    val COMBUSTION_GENERATOR_ITEM: DeferredItem<MachineBlockItem> = machineItem(COMBUSTION_GENERATOR_BLOCK, Machine.COMBUSTION_GENERATOR)
+
+    /** Electric Furnace item; `rtech:tier` component, "<signature> Electric Furnace". */
+    val ELECTRIC_FURNACE_ITEM: DeferredItem<MachineBlockItem> = machineItem(ELECTRIC_FURNACE_BLOCK, Machine.ELECTRIC_FURNACE)
+
+    /** Bronze Casing crafting part, made from 8 Bronze Ingots in a ring (ADR 0027). */
+    val BRONZE_CASING: DeferredItem<Item> = ITEMS.registerSimpleItem("bronze_casing")
+
+    /** Bronze Ingot material item (`c:ingots/bronze`, ADR 0008, ADR 0010); casing + machine input. */
+    val BRONZE_INGOT: DeferredItem<Item> = ITEMS.registerSimpleItem("bronze_ingot")
+
+    /** Tin Ingot material item (`c:ingots/tin`, ADR 0008, ADR 0010); electric-furnace input. */
+    val TIN_INGOT: DeferredItem<Item> = ITEMS.registerSimpleItem("tin_ingot")
+
+    init {
+        BLOCKS.register(eventBus)
+        ITEMS.register(eventBus)
+        BLOCK_ENTITIES.register(eventBus)
+        DATA_COMPONENTS.register(eventBus)
+        eventBus.addListener(::registerCapabilities)
+    }
+
+    /** Registers `Capabilities.Energy.BLOCK` + `Capabilities.Item.BLOCK` for both machines. */
+    fun registerCapabilities(event: RegisterCapabilitiesEvent) {
+        val machineTypes = listOf(COMBUSTION_GENERATOR_ENTITY, ELECTRIC_FURNACE_ENTITY)
+        for (type in machineTypes) {
+            event.registerBlockEntity(Capabilities.Energy.BLOCK, type.get()) { be: MachineBlockEntity, _ -> be.energy }
+            event.registerBlockEntity(Capabilities.Item.BLOCK, type.get()) { be: MachineBlockEntity, side -> be.itemHandlerFor(side) }
+        }
+    }
+
+    // ---- helpers ----------------------------------------------------------------
+
+    private fun machineProps(): BlockBehaviour.Properties =
+        BlockBehaviour.Properties.of()
+            .strength(3.5f)
+            .sound(SoundType.METAL)
+            .requiresCorrectToolForDrops()
+
+    private fun machineItem(block: Supplier<out Block>, machine: Machine): DeferredItem<MachineBlockItem> =
+        ITEMS.registerItem(machine.id) { props ->
+            MachineBlockItem(block.get(), props.component(TIER.get(), machine.firstTier), machine)
+        }
 }
