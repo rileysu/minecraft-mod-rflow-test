@@ -107,3 +107,19 @@ _Avoid_: base texture, mask, greyscale sprite
 **Palette**:
 The five shades, darkest to lightest, defined once in code for one RTech material, and the only colours any texture of that material uses.
 _Avoid_: colour scheme, tint, colour ramp
+
+**Powered tool**:
+An RTech tool that stores energy and spends a fixed amount per block or mob it acts on, and goes weak rather than breaking when empty, being the Drill, Chainsaw, Power Shovel, Tiller, Chainblade or Multitool.
+_Avoid_: electric tool, energy tool, flux tool, the Wrench
+
+**Area mode**:
+A powered tool setting, unlocked by the tool's tier and cycled with sneak and use, that makes one action hit every block or mob in a pattern such as 3×3, 5×5 or a vein.
+_Avoid_: AoE, mining mode, Efficiency, sweep
+
+**Multitool**:
+The tier 5 powered tool crafted from all five Endsteel powered tools, which does the job of each of them.
+_Avoid_: omnitool, combined tool, paxel
+
+**Charging Pad**:
+The tier 4 block that charges the powered tools of a player standing on it.
+_Avoid_: charger, charging station, wireless charger, Battery charge slot
