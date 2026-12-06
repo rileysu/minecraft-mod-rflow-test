@@ -36,6 +36,7 @@ and no second JVM/Node package manager.
 | Run NeoForge datagen into `src/generated/resources` | `./gradlew runData` | `just data` |
 | Run in-world GameTests on a GameTest server | `./gradlew runGameTestServer` | `just gametest` |
 | Launch a development Minecraft client | `./gradlew runClient` | `just client` |
+| Draw a placeholder for each missing Texture template | `./gradlew drawPlaceholderTemplates` | `just placeholders` |
 
 Notes:
 
@@ -53,6 +54,11 @@ Notes:
 - **Client** (`runClient`, `client` run, `neoforge.enabledGameTestNamespaces=rtech`) launches a
   development Minecraft client; it needs a display and a full asset download; it is not run in CI and is
   not part of `check`.
+- **Placeholder templates** (`drawPlaceholderTemplates`, `art` source set under `src/art/kotlin`)
+  write a placeholder PNG for each Texture template missing from `src/art/templates` and keep every
+  existing file (ADR 0021). To replace a placeholder, save the hand-drawn 16x16 PNG over it at the same
+  path. To redraw a placeholder after changing its shapes, delete its PNG and run the task. The `art`
+  source set is not in the jar; it joins the `rtech` mod in dev runs so the NeoForge-loaded tests see it.
 
 ## Verifying a change
 

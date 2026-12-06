@@ -150,3 +150,24 @@ dependencies {
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
 }
+
+// Placeholder Texture templates (ADR 0021): pure JDK code under src/art/kotlin, never in the jar.
+val art = sourceSets.create("art")
+
+dependencies {
+    testImplementation(art.output)
+}
+
+// The NeoForge-loaded test layer loads test classes inside `rtech`, so art classes join the mod in dev runs only.
+neoForge.mods.named(modId) {
+    sourceSet(art)
+}
+
+tasks.register<JavaExec>("drawPlaceholderTemplates") {
+    group = "rtech"
+    description = "Draws a placeholder for each Texture template missing from src/art/templates."
+    classpath = art.runtimeClasspath
+    mainClass = "com.rileysu.rtech.art.DrawPlaceholderTemplatesKt"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    args(file("src/art/templates").absolutePath)
+}
