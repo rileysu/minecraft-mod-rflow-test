@@ -95,6 +95,8 @@ neoForge {
         create("gameTestServer") {
             type.set("gameTestServer")
             systemProperty("neoforge.enabledGameTestNamespaces", modId)
+            // MC 26.3 selects tests by `--tests`. Restrict to this mod's namespace, excluding `minecraft:always_pass`.
+            programArguments.addAll("--tests", "$modId:*")
         }
     }
 }
