@@ -8,6 +8,12 @@ data class Machine(val id: String, val tiers: ClosedRange<Tier>) {
     /** Whether a placed machine of this type may sit at [tier]; its tier lives in the `tier` blockstate. */
     fun allows(tier: Tier): Boolean = tier in tiers
 
+    /**
+     * Whether an Upgrade Kit at [kitTier] raises a machine at [current] one tier (ADR 0014):
+     * the kit's tier is exactly one above the machine's and within this machine's tier range.
+     */
+    fun canRaise(current: Tier, kitTier: Tier): Boolean = kitTier.number == current.number + 1 && allows(kitTier)
+
     /** The tier a freshly crafted or placed machine starts at; always [Tier.ONE], the machine's first tier. */
     val firstTier: Tier get() = tiers.start
 

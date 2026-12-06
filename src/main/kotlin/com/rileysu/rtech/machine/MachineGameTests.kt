@@ -15,6 +15,8 @@ import net.minecraft.resources.ResourceKey
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.item.crafting.CraftingInput
+import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.level.block.Blocks
 import net.neoforged.bus.api.SubscribeEvent
 import net.neoforged.fml.common.EventBusSubscriber
@@ -50,6 +52,12 @@ class MachineGameTests {
             MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "machine_registration"), Consumer(::machineRegistration)),
             MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "combustion_generator_never_accepts_energy"), Consumer(::combustionGeneratorNeverAcceptsEnergy)),
             MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "electric_furnace_keeps_experience"), Consumer(::electricFurnaceKeepsExperience)),
+            MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "kit_raises_furnace_mid_operation_keeping_items_and_energy"), Consumer(::kitRaisesFurnaceMidOperationKeepingItemsAndEnergy)),
+            MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "kit_refused_on_machine_already_at_tier_2"), Consumer(::kitRefusedOnMachineAlreadyAtTier2)),
+            MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "tier_two_furnace_finishes_operation_in_100_ticks"), Consumer(::tierTwoFurnaceFinishesOperationIn100Ticks)),
+            MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "tier_two_combustion_generator_stats"), Consumer(::tierTwoCombustionGeneratorStats)),
+            MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "steel_casing_and_kit_recipes_craft"), Consumer(::steelCasingAndKitRecipesCraft)),
+            MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "raised_machine_named_steel_and_drops_keep_tier_two"), Consumer(::raisedMachineNamedSteelAndDropsKeepTierTwo)),
         )
 
         @JvmStatic
@@ -243,7 +251,179 @@ class MachineGameTests {
             }
         }
 
+        /** Steel Upgrade Kit raises a tier-1 furnace mid-operation to tier 2, keeping items + energy; kit used up. */
+        fun kitRaisesFurnaceMidOperationKeepingItemsAndEnergy(helper: GameTestHelper) {
+            val furnace = BlockPos(1, 1, 1)
+            helper.setBlock(furnace, RTech.ELECTRIC_FURNACE_BLOCK.get().defaultBlockState()) // tier one
+            val abs = helper.absolutePos(furnace)
+            val level = helper.level
+            // power it and start smelting a Raw Iron
+            energy(helper, furnace, Direction.NORTH)!!.let { e -> Transaction.openRoot().use { tx -> e.insert(5_000, tx); tx.commit() } }
+            insertItem(helper, furnace, Direction.UP, Items.RAW_IRON, 1)
+            helper.runAfterDelay(50) {
+                // mid-operation: tier-1 furnace is partway through smelting
+                val energyBefore = storedFe(helper, furnace)
+                val inputBefore = inputItem(helper, furnace)
+                val outputBefore = outputItem(helper, furnace)
+                helper.assertTrue(inputBefore.`is`(Items.RAW_IRON) && inputBefore.count == 1, "mid-operation input kept before raise, got $inputBefore")
+                val kit = ItemStack(RTech.STEEL_UPGRADE_KIT.get(), 1)
+                applyKit(helper, furnace, kit)
+                // kit used up
+                helper.assertTrue(kit.isEmpty, "kit is used up, got $kit")
+                // tier raised
+                helper.assertTrue(helper.getBlockState(furnace).getValue(MachineBlock.TIER) == Tier.TWO, "tier raised to two, got ${helper.getBlockState(furnace).getValue(MachineBlock.TIER)}")
+                // items kept
+                val inputAfter = inputItem(helper, furnace)
+                val outputAfter = outputItem(helper, furnace)
+                helper.assertTrue(sameStack(inputAfter, inputBefore), "input kept across raise, got $inputAfter")
+                helper.assertTrue(sameStack(outputAfter, outputBefore), "output kept across raise, got $outputAfter")
+                // energy kept
+                helper.assertTrue(storedFe(helper, furnace) == energyBefore, "energy kept across raise: was $energyBefore now ${storedFe(helper, furnace)}")
+                // still smelts to completion after the raise
+                helper.runAfterDelay(150) {
+                    helper.assertTrue(outputItem(helper, furnace).`is`(Items.IRON_INGOT), "smelts after raise, got ${outputItem(helper, furnace)}")
+                    helper.succeed()
+                }
+            }
+        }
+
+        /** Steel Upgrade Kit is refused on a machine already at tier 2: no consume, no change. */
+        fun kitRefusedOnMachineAlreadyAtTier2(helper: GameTestHelper) {
+            val furnace = BlockPos(1, 1, 1)
+            helper.setBlock(furnace, RTech.ELECTRIC_FURNACE_BLOCK.get().defaultBlockState().setValue(MachineBlock.TIER, Tier.TWO))
+            val energyBefore = storedFe(helper, furnace)
+            val kit = ItemStack(RTech.STEEL_UPGRADE_KIT.get(), 1)
+            applyKit(helper, furnace, kit)
+            helper.assertTrue(!kit.isEmpty && kit.count == 1, "kit not consumed when refused, got $kit")
+            helper.assertTrue(helper.getBlockState(furnace).getValue(MachineBlock.TIER) == Tier.TWO, "tier stays two, got ${helper.getBlockState(furnace).getValue(MachineBlock.TIER)}")
+            helper.assertTrue(storedFe(helper, furnace) == energyBefore, "energy unchanged when refused")
+            helper.succeed()
+        }
+
+        /** A tier-2 Electric Furnace smelts in 100 ticks at 40 FE/t with a 40,000 FE buffer, keeping fixed faces. */
+        fun tierTwoFurnaceFinishesOperationIn100Ticks(helper: GameTestHelper) {
+            val furnace = BlockPos(1, 1, 1)
+            helper.setBlock(furnace, RTech.ELECTRIC_FURNACE_BLOCK.get().defaultBlockState().setValue(MachineBlock.TIER, Tier.TWO))
+            val be = helper.getBlockEntity(furnace, ElectricFurnaceBlockEntity::class.java)
+            // tier-2 stats
+            helper.assertTrue(be.tier == Tier.TWO, "tier two")
+            helper.assertTrue(be.energyPerTick == 40, "tier-2 furnace 40 FE/t, got ${be.energyPerTick}")
+            helper.assertTrue(be.ticksPerOperation == 100, "tier-2 furnace 100 ticks per operation, got ${be.ticksPerOperation}")
+            helper.assertTrue(storedFe(helper, furnace) == 0L, "starts empty")
+            val energy = energy(helper, furnace, Direction.NORTH)!!
+            // buffer is 40,000 FE
+            Transaction.openRoot().use { tx -> energy.insert(Int.MAX_VALUE, tx); tx.commit() }
+            helper.assertTrue(storedFe(helper, furnace) == 40_000L, "tier-2 furnace 40,000 FE buffer, got ${storedFe(helper, furnace)}")
+            insertItem(helper, furnace, Direction.UP, Items.RAW_IRON, 1)
+            // fixed faces kept at tier 2: input on top, output on bottom, energy on any face
+            helper.assertTrue(be.slotsForFace(Direction.UP).contentEquals(intArrayOf(ElectricFurnaceBlockEntity.INPUT_SLOT)), "input on top")
+            helper.assertTrue(be.slotsForFace(Direction.DOWN).contentEquals(intArrayOf(ElectricFurnaceBlockEntity.OUTPUT_SLOT)), "output on bottom")
+            // finishes in 100 ticks: not done at 99, done at 100
+            helper.runAfterDelay(99) {
+                helper.assertTrue(!outputItem(helper, furnace).`is`(Items.IRON_INGOT), "tier-2 furnace not finished at 99 ticks, got ${outputItem(helper, furnace)}")
+                helper.runAfterDelay(1) {
+                    helper.assertTrue(outputItem(helper, furnace).`is`(Items.IRON_INGOT), "tier-2 furnace smelts in 100 ticks, got ${outputItem(helper, furnace)}")
+                    helper.succeed()
+                }
+            }
+        }
+
+        /** Tier-2 Combustion Generator: 80 FE/t, 32,000 FE per coal burning 4× faster, 40,000 FE buffer. */
+        fun tierTwoCombustionGeneratorStats(helper: GameTestHelper) {
+            val generator = BlockPos(1, 1, 1)
+            helper.setBlock(generator, RTech.COMBUSTION_GENERATOR_BLOCK.get().defaultBlockState().setValue(MachineBlock.TIER, Tier.TWO))
+            val be = helper.getBlockEntity(generator, CombustionGeneratorBlockEntity::class.java)
+            helper.assertTrue(be.outputRate == 80, "tier-2 generator 80 FE/t, got ${be.outputRate}")
+            helper.assertTrue(be.burnSpeed == 4, "tier-2 generator burns 4× faster, got ${be.burnSpeed}")
+            // 40,000 FE buffer
+            helper.assertTrue(be.energy.buffer == 40_000, "tier-2 generator 40,000 FE buffer, got ${be.energy.buffer}")
+            insertItem(helper, generator, Direction.UP, Items.COAL, 1)
+            val total = intArrayOf(0)
+            helper.onEachTick {
+                val handler = energy(helper, generator, Direction.UP) ?: return@onEachTick
+                total[0] += Transaction.openRoot().use { tx -> val n = handler.extract(Int.MAX_VALUE, tx); tx.commit(); n }
+            }
+            helper.runAfterDelay(500) {
+                helper.assertTrue(total[0] == 32_000, "tier-2 one coal = 32,000 FE, got ${total[0]}")
+                helper.succeed()
+            }
+        }
+
+        /** A raised machine is named "Steel ...", shows tier 2, and its drop keeps tier 2. */
+        fun raisedMachineNamedSteelAndDropsKeepTierTwo(helper: GameTestHelper) {
+            // raised tier-2 machine name (lang `block...tier.two`) for both machines
+            val steelFurnace = MachineBlockItem.of(RTech.ELECTRIC_FURNACE_ITEM.get(), Machine.ELECTRIC_FURNACE, Tier.TWO)
+            helper.assertTrue(steelFurnace.hoverName.string == "Steel Electric Furnace", "name ${steelFurnace.hoverName.string}")
+            val steelGenerator = MachineBlockItem.of(RTech.COMBUSTION_GENERATOR_ITEM.get(), Machine.COMBUSTION_GENERATOR, Tier.TWO)
+            helper.assertTrue(steelGenerator.hoverName.string == "Steel Combustion Generator", "name ${steelGenerator.hoverName.string}")
+            // raise in place, then break: drop keeps tier 2
+            val pos = BlockPos(1, 1, 1)
+            helper.setBlock(pos, RTech.ELECTRIC_FURNACE_BLOCK.get().defaultBlockState().setValue(MachineBlock.TIER, Tier.TWO))
+            val abs = helper.absolutePos(pos)
+            val level = helper.level
+            helper.assertTrue(helper.getBlockState(pos).getValue(MachineBlock.TIER) == Tier.TWO, "placed at tier two")
+            level.destroyBlock(abs, true)
+            helper.runAfterDelay(2) {
+                val drop = findDrop(helper, pos, RTech.ELECTRIC_FURNACE_ITEM.get())
+                helper.assertTrue(drop != null, "machine drops")
+                helper.assertTrue(drop!!.get(RTech.TIER.get()) == Tier.TWO, "drop keeps tier two, got ${drop.get(RTech.TIER.get())}")
+                helper.succeed()
+            }
+        }
+
         // ---- capability helpers -------------------------------------------------
+
+        /**
+         * Steel Casing ×2 is crafted from 8 Steel Ingots in a ring, and the Steel Upgrade Kit from
+         * Steel Casing + 4 Steel Ingots (C1): both datagen recipes resolve and assemble in-world.
+         */
+        fun steelCasingAndKitRecipesCraft(helper: GameTestHelper) {
+            val level = helper.level
+            val recipes = level.recipeAccess()
+            val steel = ItemStack(RTech.STEEL_INGOT.get(), 1)
+            // Steel Casing: 8 Steel Ingots in a ring (3x3, centre empty)
+            val casingInput = CraftingInput.of(
+                3, 3,
+                listOf(steel, steel, steel, steel, ItemStack.EMPTY, steel, steel, steel, steel),
+            )
+            val casing = recipes.getRecipeFor(RecipeType.CRAFTING, casingInput, level)
+            helper.assertTrue(casing.isPresent, "Steel Casing recipe present")
+            val casingResult = casing.get().value.assemble(casingInput)
+            helper.assertTrue(
+                casingResult.`is`(RTech.STEEL_CASING.get()) && casingResult.count == 2,
+                "Steel Casing ×2 from a ring of 8, got $casingResult",
+            )
+            // Steel Upgrade Kit: Steel Casing + 4 Steel Ingots (shapeless)
+            val kitInput = CraftingInput.of(
+                3, 3,
+                listOf(RTech.STEEL_CASING.get().defaultInstance, steel, steel, steel, steel) + List(4) { ItemStack.EMPTY },
+            )
+            val kit = recipes.getRecipeFor(RecipeType.CRAFTING, kitInput, level)
+            helper.assertTrue(kit.isPresent, "Steel Upgrade Kit recipe present")
+            val kitResult = kit.get().value.assemble(kitInput)
+            helper.assertTrue(kitResult.`is`(RTech.STEEL_UPGRADE_KIT.get()), "Steel Upgrade Kit from casing + 4 ingots, got $kitResult")
+            helper.succeed()
+        }
+
+        /** Applies a Steel Upgrade Kit to [pos] as a survival player would; runs on the server. */
+        private fun applyKit(helper: GameTestHelper, pos: BlockPos, kit: ItemStack) {
+            val abs = helper.absolutePos(pos)
+            val player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL)
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, kit)
+            val hit = net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(abs), Direction.NORTH, abs, false)
+            helper.useBlock(pos, player, hit)
+        }
+
+        /** Item currently in the machine's input slot. */
+        private fun inputItem(helper: GameTestHelper, pos: BlockPos): ItemStack {
+            val handler = helper.level.getCapability(Capabilities.Item.BLOCK, helper.absolutePos(pos), Direction.UP) ?: return ItemStack.EMPTY
+            if (handler.size() == 0) return ItemStack.EMPTY
+            return handler.getResource(0).toStack(handler.getAmountAsInt(0))
+        }
+
+        /** Same item + components + count (ItemStack uses identity equality). */
+        private fun sameStack(a: ItemStack, b: ItemStack): Boolean =
+            a.count == b.count && a.isEmpty == b.isEmpty && (a.isEmpty || ItemStack.isSameItemSameComponents(a, b))
 
         private fun insertItem(helper: GameTestHelper, pos: BlockPos, face: Direction, item: Item, count: Int) {
             val handler = helper.level.getCapability(Capabilities.Item.BLOCK, helper.absolutePos(pos), face)

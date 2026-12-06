@@ -25,5 +25,8 @@ class RTechLanguageProvider(output: PackOutput) : LanguageProvider(output, RTech
         add("item.${RTech.MOD_ID}.tin_ingot", "Tin Ingot")
         // shared machine screen (spec #48): exact FE tooltip
         add("gui.${RTech.MOD_ID}.energy", "%s / %s FE")
+        add("item.${RTech.MOD_ID}.steel_ingot", "Steel Ingot")
+        add("item.${RTech.MOD_ID}.steel_casing", "Steel Casing")
+        add("item.${RTech.MOD_ID}.steel_upgrade_kit", "Steel Upgrade Kit")
     }
 }

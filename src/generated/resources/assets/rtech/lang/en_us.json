@@ -11,5 +11,8 @@
   "gui.rtech.energy": "%s / %s FE",
   "item.rtech.bronze_casing": "Bronze Casing",
   "item.rtech.bronze_ingot": "Bronze Ingot",
+  "item.rtech.steel_casing": "Steel Casing",
+  "item.rtech.steel_ingot": "Steel Ingot",
+  "item.rtech.steel_upgrade_kit": "Steel Upgrade Kit",
   "item.rtech.tin_ingot": "Tin Ingot"
 }

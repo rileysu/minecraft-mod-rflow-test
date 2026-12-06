@@ -9,6 +9,7 @@ import com.rileysu.rtech.machine.ElectricFurnaceBlockEntity
 import com.rileysu.rtech.machine.Machine
 import com.rileysu.rtech.machine.MachineBlockEntity
 import com.rileysu.rtech.machine.MachineBlockItem
+import com.rileysu.rtech.machine.UpgradeKitItem
 import com.rileysu.rtech.material.Tier
 import java.util.function.Supplier
 import net.minecraft.core.component.DataComponentType
@@ -114,7 +115,6 @@ object RTech {
     /** Tin Ingot material item (`c:ingots/tin`, ADR 0008, ADR 0010); electric-furnace input. */
     val TIN_INGOT: DeferredItem<Item> = ITEMS.registerSimpleItem("tin_ingot")
 
-
     /** Shared Combustion Generator menu. */
     val COMBUSTION_GENERATOR_MENU: DeferredHolder<MenuType<*>, MenuType<CombustionGeneratorMenu>> =
         MENUS.register(Machine.COMBUSTION_GENERATOR.id, Supplier {
@@ -126,6 +126,16 @@ object RTech {
         MENUS.register(Machine.ELECTRIC_FURNACE.id, Supplier {
             IMenuTypeExtension.create { containerId, inventory, _ -> ElectricFurnaceMenu(containerId, inventory) }
         })
+
+    /** Steel Ingot material item (`c:ingots/steel`, ADR 0008, ADR 0010); tier-2 casing + kit input. */
+    val STEEL_INGOT: DeferredItem<Item> = ITEMS.registerSimpleItem("steel_ingot")
+
+    /** Steel Casing crafting part, made from 8 Steel Ingots in a ring (ADR 0027, tier 2). */
+    val STEEL_CASING: DeferredItem<Item> = ITEMS.registerSimpleItem("steel_casing")
+
+    /** Steel Upgrade Kit; raises a placed machine one tier to tier 2 on the server (ADR 0014, Upgrade Kit). */
+    val STEEL_UPGRADE_KIT: DeferredItem<UpgradeKitItem> =
+        ITEMS.registerItem("steel_upgrade_kit") { props -> UpgradeKitItem(props, Tier.TWO) }
 
     init {
         BLOCKS.register(eventBus)
