@@ -33,6 +33,13 @@ class MachineItemHandler(
         return slots[index]
     }
 
+    /** Like [slotOf] but `null` for out-of-range (transfers then no-op instead of throwing). */
+    private fun slotOfOrNull(index: Int): Int? {
+        if (index < 0) return null
+        val slots = visibleSlots()
+        return if (index < slots.size) slots[index] else null
+    }
+
     override fun size(): Int = visibleSlots().size
 
     override fun getResource(index: Int): ItemResource = ItemResource.of(machine.getItem(slotOf(index)))
@@ -60,7 +67,7 @@ class MachineItemHandler(
     override fun insert(index: Int, resource: ItemResource, amount: Int, transaction: TransactionContext): Int {
         TransferPreconditions.checkNonNegative(amount)
         if (amount == 0 || resource.isEmpty) return 0
-        val slot = slotOf(index)
+        val slot = slotOfOrNull(index) ?: return 0
         if (!machine.canPlaceItemThroughFace(slot, resource.toStack(1), side ?: Direction.UP)) return 0
 
         val existing = machine.getItem(slot)
@@ -82,7 +89,7 @@ class MachineItemHandler(
     override fun extract(index: Int, resource: ItemResource, amount: Int, transaction: TransactionContext): Int {
         TransferPreconditions.checkNonNegative(amount)
         if (amount == 0 || resource.isEmpty) return 0
-        val slot = slotOf(index)
+        val slot = slotOfOrNull(index) ?: return 0
         val existing = machine.getItem(slot)
         if (existing.isEmpty || !ItemStack.isSameItemSameComponents(existing, resource.toStack(1))) return 0
         if (!machine.canTakeItemThroughFace(slot, existing, side ?: Direction.DOWN)) return 0
