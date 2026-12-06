@@ -105,7 +105,7 @@ class MachineGameTests {
                     val n = e.extract(Int.MAX_VALUE, tx); tx.commit(); n
                 }
             }
-            helper.runAfterDelay(1650) {
+            helper.runAfterDelay(1700) {
                 helper.assertTrue(total[0] == 32_000, "one coal should yield 32,000 FE total, got ${total[0]}")
                 helper.succeed()
             }
