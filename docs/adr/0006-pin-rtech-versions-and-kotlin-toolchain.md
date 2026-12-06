@@ -13,6 +13,7 @@ RTech pins, for Minecraft 26.3, newest-stable verified mutually compatible versi
 - NeoGradle `net.neoforged.gradle.userdev`: rejected per ticket #6; `net.neoforged.moddev` chosen.
 - Kotlin `languageVersion`/`apiVersion` separate pin: not chosen; compiler default.
 - JDK 17 / 21: rejected; Minecraft 26.3 + NeoForge require Java 25; Kotlin/JDK 25 supported.
+- JDK 27: rejected; JDK 27 is not an LTS release (Oracle's LTS line is 8, 11, 17, 21 and 25, with 29 next), Kotlin 2.4.21 tops out at `jvmTarget` `JVM_26` so it cannot emit Java 27 bytecode, `jvmToolchain(27)` fails `kotlin.jvm.target.validation.mode=error` against Java 27, and nothing in Minecraft 26.3, NeoForge 26.3.0.119, Gradle 9.9.3 or KotlinForForge 6.5.0 targets it. Gradle 9.9.3 running on JDK 27 is not a reason, since running Gradle on a JDK is not the same as the project targeting it.
 - `kotlin.stdlib.default.dependency=false`: rejected per ticket #6; KotlinForForge sets it internally, not for RTech.
 - `kotlin-stdlib` manual pin: rejected per ticket #6.
 - `kotlin-dsl` for app build logic, `kotlin("multiplatform")`, `mavenLocal`, pnpm/Node: rejected per ticket #6.
