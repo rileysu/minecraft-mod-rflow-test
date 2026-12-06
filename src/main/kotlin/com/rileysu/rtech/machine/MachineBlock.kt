@@ -6,7 +6,12 @@ import java.util.function.Supplier
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.InteractionResult
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.BlockPlaceContext
+import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.BaseEntityBlock
@@ -57,6 +62,32 @@ abstract class MachineBlock(
     /** Sets the block's `tier`, clamped to [Machine.tiers]; tier changes keep contents and energy. */
     fun withTier(state: BlockState, tier: Tier): BlockState =
         state.setValue(TIER, if (machine.allows(tier)) tier else state.getValue(TIER))
+
+    /**
+     * Using an [UpgradeKitItem] on the machine (ADR 0014): **runs on the server**, and only when
+     * the kit's tier is exactly one above the machine's and within its tier range
+     * ([Machine.canRaise]); it **uses up the kit**, **raises the `tier` blockstate**, and keeps
+     * the machine's contents and energy (the block entity is untouched; energy re-clamps to the
+     * new buffer in [onPlace]). Refused kits change nothing.
+     */
+    protected override fun useItemOn(
+        stack: ItemStack,
+        state: BlockState,
+        level: Level,
+        pos: BlockPos,
+        player: Player,
+        hand: InteractionHand,
+        hitResult: BlockHitResult,
+    ): InteractionResult {
+        val kit = stack.item as? UpgradeKitItem ?: return InteractionResult.PASS
+        if (!machine.canRaise(state.getValue(TIER), kit.tier)) return InteractionResult.FAIL
+        // prediction on the client mirrors the server; the mutation itself runs only on the server
+        if (level.isClientSide) return InteractionResult.CONSUME
+        level.setBlock(pos, withTier(state, kit.tier), Block.UPDATE_ALL)
+        (level.getBlockEntity(pos) as? MachineBlockEntity)?.setChanged()
+        stack.shrink(1)
+        return InteractionResult.CONSUME
+    }
 
     override fun newBlockEntity(pos: BlockPos, state: BlockState): BlockEntity? =
         blockEntityType.get().create(pos, state)

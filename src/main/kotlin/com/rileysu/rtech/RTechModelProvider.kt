@@ -26,15 +26,23 @@ class RTechModelProvider(private val output: PackOutput) : DataProvider {
         val casingTex = Identifier.fromNamespaceAndPath(RTech.MOD_ID, "block/bronze_casing")
         futures += save(cache, RESOURCE_PACK, "items", id("bronze_casing"), modelItem(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "item/bronze_casing")))
         futures += save(cache, RESOURCE_PACK, "models/item", id("bronze_casing"), generatedItem(casingTex))
-        // Bronze / Tin Ingot material items on their generated item textures (c:ingots/* tagged, ADR 0008)
-        for (ingot in listOf("bronze_ingot", "tin_ingot")) {
+        // Bronze / Tin / Steel Ingot material items on their generated item textures (c:ingots/* tagged, ADR 0008)
+        for (ingot in listOf("bronze_ingot", "tin_ingot", "steel_ingot")) {
             val ingotTex = Identifier.fromNamespaceAndPath(RTech.MOD_ID, "item/$ingot")
             futures += save(cache, RESOURCE_PACK, "items", id(ingot), modelItem(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "item/$ingot")))
             futures += save(cache, RESOURCE_PACK, "models/item", id(ingot), generatedItem(ingotTex))
         }
-        // `c:ingots/bronze` + `c:ingots/tin` tags feed the casing + machine recipes (ADR 0008)
+        // Steel Casing simple item on the steel casing texture (ADR 0027, tier 2)
+        val steelCasingTex = Identifier.fromNamespaceAndPath(RTech.MOD_ID, "block/steel_casing")
+        futures += save(cache, RESOURCE_PACK, "items", id("steel_casing"), modelItem(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "item/steel_casing")))
+        futures += save(cache, RESOURCE_PACK, "models/item", id("steel_casing"), generatedItem(steelCasingTex))
+        // Steel Upgrade Kit simple item on the steel casing texture (ADR 0014, Upgrade Kit)
+        futures += save(cache, RESOURCE_PACK, "items", id("steel_upgrade_kit"), modelItem(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "item/steel_upgrade_kit")))
+        futures += save(cache, RESOURCE_PACK, "models/item", id("steel_upgrade_kit"), generatedItem(steelCasingTex))
+        // `c:ingots/bronze` + `c:ingots/tin` + `c:ingots/steel` tags feed the casing + kit recipes (ADR 0008)
         futures += save(cache, DATA_PACK, "tags/item", Identifier.fromNamespaceAndPath("c", "ingots/bronze"), tag("${RTech.MOD_ID}:bronze_ingot"))
         futures += save(cache, DATA_PACK, "tags/item", Identifier.fromNamespaceAndPath("c", "ingots/tin"), tag("${RTech.MOD_ID}:tin_ingot"))
+        futures += save(cache, DATA_PACK, "tags/item", Identifier.fromNamespaceAndPath("c", "ingots/steel"), tag("${RTech.MOD_ID}:steel_ingot"))
         return CompletableFuture.allOf(*futures.toTypedArray())
     }
 
