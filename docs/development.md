@@ -1,3 +1,100 @@
 # Development
 
-The repository holds no code yet. `docs/glossary.md` holds what project terms mean; `docs/adr/` holds why hard decisions went the way they did. There is no build system, package manager, test suite, linter, formatter, or CI, so no commands can be listed and no automated check verifies a change.
+RTech is a NeoForge **26.3** mod for Minecraft **26.3** written in Kotlin, built with the committed
+Gradle **9.9.3** wrapper. `just` is optional thin glue over Gradle; it is not a build system and never
+replaces `gradlew` (ADR-0004). `docs/glossary.md` holds what project terms mean; `docs/adr/` holds why
+hard decisions went the way they did. There is **no linter, formatter, publishing or release workflow**,
+and no second JVM/Node package manager.
+
+## Requirements
+
+- **JDK 25.** One JDK builds, runs and tests the project. Minecraft 26.3 + NeoForge 26.3.0.119 require
+  Java 25. Gradle itself runs on JDK 25 (`org.gradle.jvm.version=25`); the project targets a Java 25
+  toolchain (`java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }`); Kotlin
+  `kotlin { jvmToolchain(25) }` with `jvmTarget = JVM_25` and `kotlin.jvm.target.validation.mode=error`;
+  and ModDevGradle `NeoFormRuntime` tasks are pointed at the JDK 25 toolchain through `javaExecutable`.
+  Install **Eclipse Temurin 25** and expose it via `JAVA_HOME`/`PATH`. **JDK 21 is not needed**; no
+  second JDK is required, installed or downloaded for NeoForm/NeoForge (ADR-0006). The committed
+  `org.gradle.toolchains.foojay-resolver-convention` settings plugin only lets Gradle provision a
+  matching JDK 25 toolchain when one is missing; it is not a second package manager.
+- **Gradle** comes from the committed wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`), pinned to
+  Gradle 9.9.3 `bin` with `distributionSha256Sum`, `networkTimeout`, `validateDistributionUrl=true`;
+  no system Gradle is required (ADR-0002). Run every command from the repository root; on Windows use
+  `gradlew.bat`.
+- **`just`** is optional and not vendored; install it separately to use the `just` recipes. Recipes
+  call `gradlew` and add nothing (ADR-0004). The named Gradle tasks remain the contract.
+
+## Commands
+
+`just` recipes match `justfile` names exactly; the `just` equivalents below are `just <recipe>`.
+
+| Goal | Gradle command | `just` equivalent |
+| --- | --- | --- |
+| Build the mod jar and run all checks | `./gradlew build` | `just build` |
+| Run JUnit tests | `./gradlew test` | `just test` |
+| Run the verification gate | `./gradlew check` | `just check` |
+| Run NeoForge datagen into `src/generated/resources` | `./gradlew runData` | `just data` |
+| Run in-world GameTests on a GameTest server | `./gradlew runGameTestServer` | `just gametest` |
+| Launch a development Minecraft client | `./gradlew runClient` | `just client` |
+
+Notes:
+
+- `check` runs `test` as its verification gate; `check` does **not** run `runGameTestServer`
+  (ADR-0007). `test` runs the JUnit layers (`kotlin.test`/`kotlin-test-junit5` + JUnit 5, pure Kotlin
+  and NeoForge-loaded `unitTest`); in-world GameTests are separate.
+- `build` runs `assemble` + `check`. `build` does **not** run `runData`.
+- **Datagen** (`runData`, `data` run `clientData`, mod `rtech`, `--all`, output `src/generated/resources`,
+  existing `src/main/resources`) writes committed, reproducible generated resources; don't hand-edit
+  generated files; `src/generated/**/.cache` is ignored and excluded; `runData` is separate from
+  `build`; run `runData` before `build` when generated inputs change and review the diff (ADR-0005).
+- **GameTests** (`runGameTestServer`, `gameTestServer` run, `neoforge.enabledGameTestNamespaces=rtech`,
+  `--tests rtech:*`, `minecraft:empty` template) run in-world on a GameTest server and print
+  `All 1 required tests passed :)`; separate from `check`. `net.neoforged:testframework` is not added.
+- **Client** (`runClient`, `client` run, `neoforge.enabledGameTestNamespaces=rtech`) launches a
+  development Minecraft client; it needs a display and a full asset download; it is not run in CI and is
+  not part of `check`.
+
+## Verifying a change
+
+The full local gate is exactly what CI runs:
+
+```sh
+./gradlew check                # just check
+./gradlew runGameTestServer    # just gametest
+```
+
+If you changed datagen inputs, run `./gradlew runData` (`just data`) first and commit any
+`src/generated/resources` diff. If you intentionally changed dependencies, regenerate strict lock
+state with `./gradlew dependencies --write-locks` and commit `gradle.lockfile` (and
+`settings-gradle.lockfile`); nothing in `check`/`runGameTestServer` or CI writes lock state.
+
+## Dependency locking
+
+Strict dependency locking is on: `dependencyLocking { lockAllConfigurations(); lockMode = LockMode.STRICT }`,
+versions live in `gradle/libs.versions.toml`, resolved lock state is committed `gradle.lockfile`
+(plus settings-plugin `settings-gradle.lockfile`), no dynamic versions / `-SNAPSHOT` / `mavenLocal`,
+project repositories are forbidden (`RepositoriesMode.FAIL_ON_PROJECT_REPOS`; repositories in
+`settings.gradle.kts`, `net.neoforged.moddev.repositories`, `mavenCentral`, KotlinForForge repo),
+and no `gradle.lockfile` means **strict locking fails the build** (ADR-0003).
+
+## CI
+
+`.github/workflows/ci.yml` (`RTech CI`) runs on **pushes to `master`** and on **pull requests**, on
+**`ubuntu-latest`**, one job `verify`.
+
+- **Permissions:** `permissions: contents: read`, read-only repository access; nothing writes back.
+- **Concurrency:** group `${{ github.workflow }}-${{ github.ref }}` with `cancel-in-progress: true`,
+  so superseded runs on the same ref are cancelled.
+- **JDK:** `actions/setup-java@v6`, `distribution: temurin`, `java-version: '25'`, Eclipse Temurin 25;
+  JDK 21 is not needed.
+- **Checkout:** `actions/checkout@v7`.
+- **Gradle:** `gradle/actions/setup-gradle@v6`, Gradle setup with caching and wrapper validation
+  (`validate-wrappers: true`; every `gradle-wrapper.jar` checked against known checksums; snapshot
+  wrappers not allowed). Caching affects Gradle User Home only; it does not write lock state.
+
+**What CI enforces:** both `./gradlew check` and `./gradlew runGameTestServer` must pass on JDK 25;
+Gradle **wrapper validation**; **strict dependency locking** against the committed lockfile; and
+**CI never writes lock state** (no `--write-locks`/`--update-locks`, no lock regeneration step). `just`
+is not used in CI. A deliberately broken test fails the `check` step. There is no linter, formatter,
+publishing or release workflow, no branch protection / required status checks, no `runData` in CI
+(generated output is committed), and no `runClient` verification in CI.
