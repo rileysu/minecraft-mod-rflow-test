@@ -25,3 +25,7 @@ gametest:
 # Launch the Minecraft client in a development run.
 client:
     {{gradlew}} runClient
+
+# Draw a placeholder for each Texture template missing from src/art/templates.
+placeholders:
+    {{gradlew}} drawPlaceholderTemplates

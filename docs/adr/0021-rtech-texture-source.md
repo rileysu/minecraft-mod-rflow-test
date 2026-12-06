@@ -10,6 +10,7 @@ RTech needs a dust, ingot, nugget, storage block and often an ore for every meta
 - An adapted CC-BY or CC0 texture pack: rejected; it adds attribution upkeep, and its style and palettes would not match RTech's tiers.
 - Runtime tinting through item model `tints` and a `RegisterColorHandlersEvent.Block` handler: rejected; it adds client colour code, the textures cannot be reviewed as diffs, and resource packs cannot override a single material's texture.
 - Mapping template luminance to shades in 5 bands: rejected; any gray value would pass, so off-Palette shading would go unnoticed.
+- Waiting for every hand-drawn template before the pipeline and content land: rejected; it blocks all RTech textures on the maintainer's drawing time. Placeholder templates drawn by code stand in instead.
 
 ## Consequences
 
@@ -22,3 +23,4 @@ RTech needs a dust, ingot, nugget, storage block and often an ore for every meta
 - Ore blocks overlay vanilla stone or deepslate through a two-element model that references the vanilla texture by resource location, as vanilla `grass_block` does, so no Mojang pixels are copied.
 - Models are cube or multipart models from datagen, with no custom geometry in the first playable version.
 - Fluids such as Creosote and Sulfuric Acid tint the vanilla water textures through their fluid type, so they need no art.
+- Until the maintainer draws a template, a placeholder built from plain geometric shapes in code under `src/art/kotlin` stands in at its path under `src/art/templates`. It copies no image, so its provenance is the code's, and a hand-drawn PNG replaces it at the same path with no pipeline change.
