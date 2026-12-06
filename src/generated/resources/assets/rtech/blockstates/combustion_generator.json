@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "tier=one,facing=east": {
+      "model": "rtech:block/combustion_generator_one",
+      "y": 90
+    },
+    "tier=one,facing=north": {
+      "model": "rtech:block/combustion_generator_one"
+    },
+    "tier=one,facing=south": {
+      "model": "rtech:block/combustion_generator_one",
+      "y": 180
+    },
+    "tier=one,facing=west": {
+      "model": "rtech:block/combustion_generator_one",
+      "y": 270
+    },
+    "tier=two,facing=east": {
+      "model": "rtech:block/combustion_generator_two",
+      "y": 90
+    },
+    "tier=two,facing=north": {
+      "model": "rtech:block/combustion_generator_two"
+    },
+    "tier=two,facing=south": {
+      "model": "rtech:block/combustion_generator_two",
+      "y": 180
+    },
+    "tier=two,facing=west": {
+      "model": "rtech:block/combustion_generator_two",
+      "y": 270
+    }
+  }
+}

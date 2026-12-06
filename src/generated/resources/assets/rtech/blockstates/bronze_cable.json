@@ -1,0 +1,81 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "rtech:block/bronze_cable"
+      }
+    },
+    {
+      "apply": {
+        "model": "rtech:block/bronze_cable_arm",
+        "y": 0
+      },
+      "when": {
+        "north": [
+          "cable",
+          "endpoint"
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "rtech:block/bronze_cable_arm",
+        "y": 90
+      },
+      "when": {
+        "east": [
+          "cable",
+          "endpoint"
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "rtech:block/bronze_cable_arm",
+        "y": 180
+      },
+      "when": {
+        "south": [
+          "cable",
+          "endpoint"
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "rtech:block/bronze_cable_arm",
+        "y": 270
+      },
+      "when": {
+        "west": [
+          "cable",
+          "endpoint"
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "rtech:block/bronze_cable_arm",
+        "x": 90
+      },
+      "when": {
+        "up": [
+          "cable",
+          "endpoint"
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "rtech:block/bronze_cable_arm",
+        "x": 270
+      },
+      "when": {
+        "down": [
+          "cable",
+          "endpoint"
+        ]
+      }
+    }
+  ]
+}

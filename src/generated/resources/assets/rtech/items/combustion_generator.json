@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:select",
+  "cases": [
+    {
+      "model": {
+        "type": "minecraft:model",
+        "model": "rtech:item/combustion_generator_one"
+      },
+      "when": [
+        "one"
+      ]
+    },
+    {
+      "model": {
+        "type": "minecraft:model",
+        "model": "rtech:item/combustion_generator_two"
+      },
+      "when": [
+        "two"
+      ]
+    }
+  ],
+  "component": "rtech:tier",
+  "fallback": {
+    "type": "minecraft:model",
+    "model": "rtech:item/combustion_generator_one"
+  },
+  "property": "minecraft:component"
+}
