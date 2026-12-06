@@ -80,3 +80,22 @@ _Avoid_: steam generator, steam dynamo, small turbine
 **Steam Turbine**:
 The tier 4 generator that turns steam into energy at tier 4 output, raised to tier 5 output by an Endsteel upgrade.
 _Avoid_: large steam engine, turbine generator, dynamo
+**Crusher**:
+The tier 1 machine that grinds raw ore or an ore block into dust, the first stage of ore processing.
+_Avoid_: pulverizer, macerator, grinder, SAG mill
+
+**Ore Washer**:
+The tier 3 machine that turns raw ore or an ore block into more dust than the Crusher by consuming a reagent, and from tier 4 also makes Sulfuric Acid.
+_Avoid_: ore purifier, chemical bath, leaching vat, ore refinery
+
+**Reagent**:
+An input that an ore processing recipe consumes to raise its yield, without becoming part of the output, such as water or Sulfuric Acid in the Ore Washer.
+_Avoid_: catalyst, additive, chemical
+
+**Byproduct**:
+A secondary output that an ore processing recipe gives only at a chance, usually another metal's dust.
+_Avoid_: secondary output, bonus output, side product
+
+**Coke Oven**:
+The unpowered tier 2 multiblock that turns coal into Coke and logs into charcoal, each with Creosote.
+_Avoid_: pyrolyzer, coking oven, charcoal pit
