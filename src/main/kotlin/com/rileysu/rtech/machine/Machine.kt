@@ -24,6 +24,13 @@ data class Machine(val id: String, val tiers: ClosedRange<Tier>) {
         /** The tier-1 Electric Furnace, spanning tiers 1 to 5 (ADR 0014, ADR 0026); smelts on FE. */
         val ELECTRIC_FURNACE = Machine("electric_furnace", Tier.ONE..Tier.FIVE)
 
+        /**
+         * The Battery's shared-menu descriptor (ADR 0011, Battery). Not a [MachineBlock] and not in
+         * [ALL]: it carries no machine front/datagen, but reuses [com.rileysu.rtech.machine.MachineMenu]
+         * and the shared screen, which key off a [Machine] for naming and tier. Spans tiers 1 to 2.
+         */
+        val BATTERY = Machine("battery", Tier.ONE..Tier.TWO)
+
         /** Every RTech machine. Tier content adds each machine here, and datagen makes its front textures. */
         val ALL: List<Machine> = listOf(COMBUSTION_GENERATOR, ELECTRIC_FURNACE)
     }

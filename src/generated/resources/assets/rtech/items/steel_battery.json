@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:select",
+  "cases": [
+    {
+      "model": {
+        "type": "minecraft:model",
+        "model": "rtech:item/steel_battery_two"
+      },
+      "when": [
+        "two"
+      ]
+    }
+  ],
+  "component": "rtech:tier",
+  "fallback": {
+    "type": "minecraft:model",
+    "model": "rtech:item/steel_battery_two"
+  },
+  "property": "minecraft:component"
+}

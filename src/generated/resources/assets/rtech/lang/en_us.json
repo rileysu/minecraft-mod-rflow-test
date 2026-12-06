@@ -1,4 +1,6 @@
 {
+  "block.rtech.battery.tier.one": "Bronze Battery",
+  "block.rtech.battery.tier.two": "Steel Battery",
   "block.rtech.bronze_cable": "Bronze Cable",
   "block.rtech.combustion_generator": "Bronze Combustion Generator",
   "block.rtech.combustion_generator.tier.one": "Bronze Combustion Generator",
@@ -16,6 +18,7 @@
   "item.rtech.steel_casing": "Steel Casing",
   "item.rtech.steel_ingot": "Steel Ingot",
   "item.rtech.steel_upgrade_kit": "Steel Upgrade Kit",
+  "item.rtech.test_energy": "Test Energy Item",
   "item.rtech.tin_ingot": "Tin Ingot",
   "item.rtech.wrench": "Wrench"
 }

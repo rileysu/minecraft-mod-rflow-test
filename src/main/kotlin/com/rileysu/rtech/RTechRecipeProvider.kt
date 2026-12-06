@@ -104,6 +104,17 @@ class RTechRecipeProvider private constructor(
             .pattern("B ")
             .unlockedBy("has_bronze_ingot", has(BRONZE_INGOT))
             .save(output, key("wrench"))
+
+        // Bronze Battery: Bronze Casing + 4 Copper Ingots + 4 Tin Ingots (ADR 0011, Battery)
+        shapeless(RecipeCategory.REDSTONE, RTech.BRONZE_BATTERY_ITEM.get(), 1)
+            .requires(RTech.BRONZE_CASING.get())
+            .requires(tag(COPPER_INGOT), 4)
+            .requires(tag(TIN_INGOT), 4)
+            .unlockedBy("has_bronze_casing", has(RTech.BRONZE_CASING.get()))
+            .save(output, key("bronze_battery"))
+
+        // Steel Battery (Bronze Battery + 4 Steel Ingots + 4 Redstone Dust, keeping energy) uses the
+        // custom `rtech:battery_upgrade` serializer; its JSON is written by RTechModelProvider.
     }
 
     private fun key(id: String): ResourceKey<Recipe<*>> =
