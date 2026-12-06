@@ -69,9 +69,7 @@ every texture, and `TextureProvider` only writes what it returns. `CommittedText
 renders the templates again and fails when any committed PNG differs, so run `runData` and commit the
 diff after changing a template, a Palette or a machine.
 
-A template is a 16x16 PNG where each pixel has alpha 0, or alpha 255 and one of 5 grays. Any other
-value fails `runData` naming the file and pixel, and a missing template or a size other than 16x16 fails
-it naming the file.
+ADR 0021 holds the template rules. The 5 template grays map to Palette shades as follows.
 
 | Gray | Palette shade |
 | --- | --- |
@@ -81,13 +79,15 @@ it naming the file.
 | `#CCCCCC` | light |
 | `#FFFFFF` | lightest |
 
-- **Add a template:** draw it at `src/art/templates/<template>.png`, add a `Form` entry in
-  `com.rileysu.rtech.material.Material.kt` with that template, its item or block kind and its texture
+- **Add a template:** add a `Template` entry and its placeholder sprite in
+  `src/art/kotlin/com/rileysu/rtech/art/PlaceholderTemplates.kt`, which `drawPlaceholderTemplates` and
+  the `TexturesTest` fixtures read, then run `drawPlaceholderTemplates` or draw it at
+  `src/art/templates/<template>.png`. Add a `Form` entry in `com.rileysu.rtech.material.Material.kt` with that template, its item or block kind and its texture
   name pattern, add the form to each `Material` that has it, then run `runData`.
 - **Add a Palette:** add a `Material` entry with its 5 shades, darkest to lightest, and its forms, then
   run `runData`. A material with no forms, such as Invar, colours only its `Tier`'s textures.
 - **Add a machine front:** add a `Machine` with its id and tier range to `Machine.ALL`, then run
-  `runData`. It gets `textures/block/<tier material>_<machine>_front.png` for each tier in its range,
+  `runData`. It gets `textures/block/<signature material>_<machine>_front.png` for each tier in its range,
   from `src/art/templates/fronts/<machine>.png` laid over the tier casing, or from
   `fronts/placeholder.png` until that front is drawn.
 
