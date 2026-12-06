@@ -99,3 +99,11 @@ _Avoid_: secondary output, bonus output, side product
 **Coke Oven**:
 The unpowered tier 2 multiblock that turns coal into Coke and logs into charcoal, each with Creosote.
 _Avoid_: pyrolyzer, coking oven, charcoal pit
+
+**Texture template**:
+A hand-drawn grayscale RTech texture for one form, such as ingot, dust or ore overlay, that datagen colours with each material's Palette to make that form's texture for every material.
+_Avoid_: base texture, mask, greyscale sprite
+
+**Palette**:
+The five shades, darkest to lightest, defined once in code for one RTech material, and the only colours any texture of that material uses.
+_Avoid_: colour scheme, tint, colour ramp
