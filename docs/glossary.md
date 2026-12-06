@@ -135,3 +135,7 @@ _Avoid_: fluid conduit, fluiduct, mechanical pipe, cable
 **Pump**:
 The unpowered tier 3 machine that pushes water at a fixed rate from 2 or more adjacent infinite water sources without removing them.
 _Avoid_: water generator, aqueous accumulator, fluid collector
+
+**Casing**:
+The crafting part made from a tier's signature material that every machine and Upgrade Kit of that tier is crafted around, such as the Bronze Casing or Steel Casing.
+_Avoid_: machine frame, hull, chassis, the casing texture of a machine's art
