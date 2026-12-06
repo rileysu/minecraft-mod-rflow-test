@@ -7,6 +7,9 @@ import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.entity.player.Inventory
+import net.minecraft.world.inventory.AbstractContainerMenu
+import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.AbstractCookingRecipe
 import net.minecraft.world.item.crafting.Recipe
@@ -50,6 +53,12 @@ class ElectricFurnaceBlockEntity(
 
     /** FE/t while smelting at this tier (ADR 0026: tier-1 10, ×4 per tier). */
     val energyPerTick: Int get() = MachineStats.scaleFour(MachineStats.FURNACE_FE_PER_TICK_TIER_ONE, tier)
+
+    // ---- shared machine screen sync (spec #48) -----------------------------------
+
+    /** Smelting progress on the current operation; the shared progress arrow reads this. */
+    override val progress: Int get() = cookingTicks
+    override val maxProgress: Int get() = ticksPerOperation
 
     /** Ticks per operation at this tier (ADR 0026: tier-1 200, halves per tier). */
     val ticksPerOperation: Int get() = MachineStats.scaleTwo(MachineStats.FURNACE_TICKS_TIER_ONE, tier)
@@ -137,6 +146,15 @@ class ElectricFurnaceBlockEntity(
         output.putInt("cooking_ticks", cookingTicks)
         output.store("RecipesUsed", RECIPES_USED_CODEC, recipesUsed)
     }
+
+    override fun createMachineMenu(containerId: Int, playerInventory: Inventory): AbstractContainerMenu =
+        ElectricFurnaceMenu(
+            containerId,
+            playerInventory,
+            this,
+            MachineContainerData(this),
+            level?.let { ContainerLevelAccess.create(it, blockPos) } ?: ContainerLevelAccess.NULL,
+        )
 
     companion object {
         const val INPUT_SLOT = 0

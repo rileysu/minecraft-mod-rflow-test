@@ -1,6 +1,8 @@
 package com.rileysu.rtech
 
 import com.rileysu.rtech.machine.CombustionGeneratorBlock
+import com.rileysu.rtech.machine.CombustionGeneratorMenu
+import com.rileysu.rtech.machine.ElectricFurnaceMenu
 import com.rileysu.rtech.machine.CombustionGeneratorBlockEntity
 import com.rileysu.rtech.machine.ElectricFurnaceBlock
 import com.rileysu.rtech.machine.ElectricFurnaceBlockEntity
@@ -13,6 +15,7 @@ import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.util.ExtraCodecs
+import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.SoundType
@@ -22,6 +25,7 @@ import net.neoforged.bus.api.IEventBus
 import net.neoforged.fml.common.Mod
 import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension
 import net.neoforged.neoforge.registries.DeferredBlock
 import net.neoforged.neoforge.registries.DeferredHolder
 import net.neoforged.neoforge.registries.DeferredItem
@@ -47,6 +51,9 @@ object RTech {
     /** Block entities (machines). */
     val BLOCK_ENTITIES: DeferredRegister<BlockEntityType<*>> =
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID)
+
+    /** Menu types for server-authoritative machine screens (spec #48). */
+    val MENUS: DeferredRegister<MenuType<*>> = DeferredRegister.create(Registries.MENU, MOD_ID)
 
     /** Data component types; `rtech:tier`, `rtech:energy`, ... (ADR 0014, ADR 0008). */
     val DATA_COMPONENTS: DeferredRegister.DataComponents =
@@ -107,8 +114,22 @@ object RTech {
     /** Tin Ingot material item (`c:ingots/tin`, ADR 0008, ADR 0010); electric-furnace input. */
     val TIN_INGOT: DeferredItem<Item> = ITEMS.registerSimpleItem("tin_ingot")
 
+
+    /** Shared Combustion Generator menu. */
+    val COMBUSTION_GENERATOR_MENU: DeferredHolder<MenuType<*>, MenuType<CombustionGeneratorMenu>> =
+        MENUS.register(Machine.COMBUSTION_GENERATOR.id, Supplier {
+            IMenuTypeExtension.create { containerId, inventory, _ -> CombustionGeneratorMenu(containerId, inventory) }
+        })
+
+    /** Shared Electric Furnace menu. */
+    val ELECTRIC_FURNACE_MENU: DeferredHolder<MenuType<*>, MenuType<ElectricFurnaceMenu>> =
+        MENUS.register(Machine.ELECTRIC_FURNACE.id, Supplier {
+            IMenuTypeExtension.create { containerId, inventory, _ -> ElectricFurnaceMenu(containerId, inventory) }
+        })
+
     init {
         BLOCKS.register(eventBus)
+        MENUS.register(eventBus)
         ITEMS.register(eventBus)
         BLOCK_ENTITIES.register(eventBus)
         DATA_COMPONENTS.register(eventBus)

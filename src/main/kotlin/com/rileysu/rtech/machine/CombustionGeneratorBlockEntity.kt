@@ -1,6 +1,9 @@
 package com.rileysu.rtech.machine
 
 import net.minecraft.core.BlockPos
+import net.minecraft.world.entity.player.Inventory
+import net.minecraft.world.inventory.AbstractContainerMenu
+import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.core.component.DataComponents
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.Containers
@@ -45,6 +48,15 @@ class CombustionGeneratorBlockEntity(
 
     /** Whether fuel is currently burning. */
     val isBurning: Boolean get() = burnRemaining > 0
+
+    // ---- shared machine screen sync (spec #48) -----------------------------------
+
+    /** Burn progress of the current fuel item; the shared progress arrow + flame read this. */
+    override val progress: Int get() = burnTotal - burnRemaining
+    override val maxProgress: Int get() = burnTotal
+    override val litProgress: Int get() = burnRemaining
+    override val litTotal: Int get() = burnTotal
+    override val isLit: Boolean get() = isBurning
 
     override fun energyCapacity(): Int = MachineStats.buffer(tier)
 
@@ -125,6 +137,15 @@ class CombustionGeneratorBlockEntity(
         output.putInt("burn_remaining", burnRemaining)
         output.putInt("burn_total", burnTotal)
     }
+
+    override fun createMachineMenu(containerId: Int, playerInventory: Inventory): AbstractContainerMenu =
+        CombustionGeneratorMenu(
+            containerId,
+            playerInventory,
+            this,
+            MachineContainerData(this),
+            level?.let { ContainerLevelAccess.create(it, blockPos) } ?: ContainerLevelAccess.NULL,
+        )
 
     companion object {
         const val INPUT_SLOT = 0

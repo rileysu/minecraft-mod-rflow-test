@@ -6,7 +6,10 @@ import java.util.function.Supplier
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.InteractionResult
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.context.BlockPlaceContext
+import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.BaseEntityBlock
@@ -49,6 +52,14 @@ abstract class MachineBlock(
         return defaultBlockState()
             .setValue(TIER, clamped)
             .setValue(FACING, context.horizontalDirection.opposite)
+    }
+
+    /** Opens the shared server-authoritative machine menu on the server (spec #48). */
+    protected override fun useWithoutItem(state: BlockState, level: Level, pos: BlockPos, player: Player, hitResult: BlockHitResult): InteractionResult {
+        if (!level.isClientSide) {
+            (level.getBlockEntity(pos) as? MachineBlockEntity)?.let { player.openMenu(it) }
+        }
+        return InteractionResult.SUCCESS
     }
 
     /** Rotates `facing` one step clockwise; used by the Wrench (ADR 0015). */
