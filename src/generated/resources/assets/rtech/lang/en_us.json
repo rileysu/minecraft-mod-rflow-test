@@ -8,6 +8,7 @@
   "block.rtech.electric_furnace.tier.one": "Bronze Electric Furnace",
   "block.rtech.electric_furnace.tier.three": "Invar Electric Furnace",
   "block.rtech.electric_furnace.tier.two": "Steel Electric Furnace",
+  "gui.rtech.energy": "%s / %s FE",
   "item.rtech.bronze_casing": "Bronze Casing",
   "item.rtech.bronze_ingot": "Bronze Ingot",
   "item.rtech.tin_ingot": "Tin Ingot"

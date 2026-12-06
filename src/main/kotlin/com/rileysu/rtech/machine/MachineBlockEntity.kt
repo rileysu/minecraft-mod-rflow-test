@@ -11,10 +11,14 @@ import net.minecraft.core.component.DataComponents
 import net.minecraft.resources.ResourceKey
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.Mth
+import net.minecraft.network.chat.Component
 import net.minecraft.world.Container
 import net.minecraft.world.ContainerHelper
+import net.minecraft.world.MenuProvider
 import net.minecraft.world.entity.ExperienceOrb
+import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
+import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.ItemContainerContents
 import net.minecraft.world.item.crafting.AbstractCookingRecipe
@@ -50,7 +54,7 @@ abstract class MachineBlockEntity(
     val inputSlot: Int,
     /** The item slot giving output from the bottom face. */
     val outputSlot: Int,
-) : BlockEntity(type, pos, state), Container {
+) : BlockEntity(type, pos, state), Container, MenuProvider {
 
     /** Fixed slots; [inputSlot] inserted from top, [outputSlot] extracted from bottom. */
     val items: NonNullList<ItemStack> = NonNullList.withSize(slotCount, ItemStack.EMPTY)
@@ -139,6 +143,39 @@ abstract class MachineBlockEntity(
     }
 
     override fun stillValid(player: Player): Boolean = Container.stillValidBlockEntity(this, player)
+
+    // ---- shared machine screen (spec #48, server-authoritative menu) ------------
+
+    /** Current operation progress synced to the shared menu; tier-1 progress units. */
+    open val progress: Int get() = 0
+
+    /** Total progress for one operation; `0` when no operation can run. */
+    open val maxProgress: Int get() = 0
+
+    /** Fuel-burning progress on the lit flame; `0` when not burning. */
+    open val litProgress: Int get() = 0
+
+    /** Total lit progress for the current fuel item; `0` when not burning. */
+    open val litTotal: Int get() = 0
+
+    /** Whether the machine is currently running (e.g. burning fuel); drives the flame. */
+    open val isLit: Boolean get() = false
+
+    /** Public hook firing the output-taken callback (e.g. vanilla XP) once from the menu. */
+    fun notifyOutputTaken() = onOutputTaken()
+
+    /** The shared screen title: "<signature material> <machine>" with its tier (ADR 0014). */
+    fun menuTitle(): Component =
+        Component.translatable("block.${RTech.MOD_ID}.${machine.id}.tier.${tier.key}")
+
+    override fun getDisplayName(): Component = menuTitle()
+
+    /** Opens this machine's shared server-authoritative menu. */
+    override fun createMenu(containerId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu =
+        createMachineMenu(containerId, playerInventory)
+
+    /** Concrete machine builds its shared menu; [playerInventory] adds the standard player slots. */
+    protected abstract fun createMachineMenu(containerId: Int, playerInventory: Inventory): AbstractContainerMenu
 
     /** Only [inputSlot] accepts items; output can't be placed. Overrides restrict per machine. */
     override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean = slot == inputSlot
