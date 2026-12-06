@@ -39,6 +39,9 @@ class RTechModelProvider(private val output: PackOutput) : DataProvider {
         // Steel Upgrade Kit simple item on the steel casing texture (ADR 0014, Upgrade Kit)
         futures += save(cache, RESOURCE_PACK, "items", id("steel_upgrade_kit"), modelItem(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "item/steel_upgrade_kit")))
         futures += save(cache, RESOURCE_PACK, "models/item", id("steel_upgrade_kit"), generatedItem(steelCasingTex))
+        // Wrench simple item (spec #48); reuses the vanilla shears texture as a tool stand-in until it gets its own art
+        futures += save(cache, RESOURCE_PACK, "items", id("wrench"), modelItem(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "item/wrench")))
+        futures += save(cache, RESOURCE_PACK, "models/item", id("wrench"), generatedItem(Identifier.withDefaultNamespace("item/shears")))
         // `c:ingots/bronze` + `c:ingots/tin` + `c:ingots/steel` tags feed the casing + machine + cable recipes (ADR 0008)
         futures += save(cache, DATA_PACK, "tags/item", Identifier.fromNamespaceAndPath("c", "ingots/bronze"), tag("${RTech.MOD_ID}:bronze_ingot"))
         futures += save(cache, DATA_PACK, "tags/item", Identifier.fromNamespaceAndPath("c", "ingots/tin"), tag("${RTech.MOD_ID}:tin_ingot"))

@@ -95,6 +95,15 @@ class RTechRecipeProvider private constructor(
             .pattern("SSS")
             .unlockedBy("has_steel_ingot", has(STEEL_INGOT))
             .save(output, key(com.rileysu.rtech.cable.CableTier.STEEL.id))
+
+        // Wrench: 3 Bronze Ingots in a Y (spec #48, ADR 0027)
+        shaped(RecipeCategory.TOOLS, RTech.WRENCH.get(), 1)
+            .define('B', BRONZE_INGOT)
+            .pattern("B ")
+            .pattern("BB")
+            .pattern("B ")
+            .unlockedBy("has_bronze_ingot", has(BRONZE_INGOT))
+            .save(output, key("wrench"))
     }
 
     private fun key(id: String): ResourceKey<Recipe<*>> =

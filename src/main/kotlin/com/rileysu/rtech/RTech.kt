@@ -15,6 +15,7 @@ import com.rileysu.rtech.machine.MachineBlockEntity
 import com.rileysu.rtech.machine.MachineBlockItem
 import com.rileysu.rtech.machine.UpgradeKitItem
 import com.rileysu.rtech.material.Tier
+import com.rileysu.rtech.wrench.WrenchItem
 import java.util.function.Supplier
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.registries.Registries
@@ -157,6 +158,12 @@ object RTech {
 
     /** Steel Cable item; places [STEEL_CABLE_BLOCK], named "Steel Cable". */
     val STEEL_CABLE_ITEM: DeferredItem<Item> = cableItem(CableTier.STEEL, STEEL_CABLE_BLOCK)
+
+    // ---- Wrench (spec #48, glossary) --------------------------------------------
+
+    /** The Wrench: toggles a cable connection and rotates a machine on the server (ADR 0028, Wrench). */
+    val WRENCH: DeferredItem<WrenchItem> =
+        ITEMS.registerItem("wrench") { props -> WrenchItem(props.stacksTo(1)) }
 
     init {
         BLOCKS.register(eventBus)
