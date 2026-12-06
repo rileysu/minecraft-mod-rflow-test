@@ -69,6 +69,14 @@ _Avoid_: configurator, screwdriver, hammer
 A tiered RTech block that stores energy, one per tier, crafted from the previous tier's battery plus the tier's signature material, and keeping its stored energy when broken or crafted up.
 _Avoid_: energy cell, accumulator, energy cube, capacitor
 
+**Energy network**:
+A set of connected RTech cables of any tier, with the blocks they touch, that moves energy from providers to consumers and holds none.
+_Avoid_: grid, power net, cable network, Item Pipe
+
+**Generator**:
+An RTech machine that makes energy and pushes it into adjacent blocks, such as the Combustion Generator or Solar Panel.
+_Avoid_: dynamo, engine, datagen generator, `DataProvider`
+
 **Boiler**:
 An RTech block that burns fuel to heat water into steam, either the single-block tier 3 Boiler or the tier 4 Large Boiler multiblock, whose steam rate is the lowest of its heat, water supply and size.
 _Avoid_: furnace, firebox, steam generator
