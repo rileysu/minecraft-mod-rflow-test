@@ -48,6 +48,8 @@ class MachineGameTests {
             MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "electric_furnace_smelts"), Consumer(::electricFurnaceSmelts)),
             MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "machine_drop_keeps_tier_and_energy"), Consumer(::machineDropKeepsTierAndEnergy)),
             MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "machine_registration"), Consumer(::machineRegistration)),
+            MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "combustion_generator_never_accepts_energy"), Consumer(::combustionGeneratorNeverAcceptsEnergy)),
+            MachineTest(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "electric_furnace_keeps_experience"), Consumer(::electricFurnaceKeepsExperience)),
         )
 
         @JvmStatic
@@ -209,6 +211,36 @@ class MachineGameTests {
             helper.assertTrue(item.hoverName.string == "Bronze Electric Furnace", "name ${item.hoverName.string}")
             helper.assertTrue(RTech.ELECTRIC_FURNACE_BLOCK.get().machine.id == "electric_furnace", "machine catalogue id")
             helper.succeed()
+        }
+
+        /** A generator never accepts energy: insert returns 0 on every face. */
+        fun combustionGeneratorNeverAcceptsEnergy(helper: GameTestHelper) {
+            val generator = BlockPos(1, 1, 1)
+            helper.setBlock(generator, RTech.COMBUSTION_GENERATOR_BLOCK.get().defaultBlockState())
+            for (face in Direction.entries) {
+                val e = energy(helper, generator, face) ?: continue
+                val accepted = Transaction.openRoot().use { tx -> val n = e.insert(100, tx); tx.commit(); n }
+                helper.assertTrue(accepted == 0, "generator must not accept energy on $face, accepted $accepted")
+            }
+            helper.assertTrue(storedFe(helper, generator) == 0L, "generator FE unchanged")
+            helper.succeed()
+        }
+
+        /** Electric furnace keeps recipe experience until output is taken, then pops it. */
+        fun electricFurnaceKeepsExperience(helper: GameTestHelper) {
+            val furnace = BlockPos(1, 1, 1)
+            helper.setBlock(furnace, RTech.ELECTRIC_FURNACE_BLOCK.get().defaultBlockState())
+            val be = helper.getBlockEntity(furnace, ElectricFurnaceBlockEntity::class.java)
+            energy(helper, furnace, Direction.NORTH)!!.let { e -> Transaction.openRoot().use { tx -> e.insert(10_000, tx); tx.commit() } }
+            insertItem(helper, furnace, Direction.UP, Items.RAW_IRON, 1)
+            helper.runAfterDelay(220) {
+                helper.assertTrue(be.recipesUsed.isNotEmpty(), "recipe experience kept until output taken; recipesUsed=${be.recipesUsed}")
+                val out = helper.level.getCapability(Capabilities.Item.BLOCK, helper.absolutePos(furnace), Direction.DOWN)!!
+                val res = out.getResource(0)
+                Transaction.openRoot().use { tx -> out.extract(0, res, 1, tx); tx.commit() }
+                helper.assertTrue(be.recipesUsed.isEmpty(), "experience popped once output taken; recipesUsed=${be.recipesUsed}")
+                helper.succeed()
+            }
         }
 
         // ---- capability helpers -------------------------------------------------
