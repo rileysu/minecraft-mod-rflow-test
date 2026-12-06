@@ -25,7 +25,7 @@ A `net.neoforged:testframework` `MinecraftServer` that loads datapack data witho
 _Avoid_: test server, JUnit server
 
 **Tier**:
-A stage of RTech's progression, entered by making its signature material in the previous tier's machines from an input that includes a vanilla gate material. Every RTech block, item and recipe belongs to exactly one tier.
+A stage of RTech's progression, entered by making its signature material in the previous tier's machines from an input that includes a vanilla gate material. Every RTech block, item and recipe belongs to the tier it first appears in, and a placed machine also has a current tier, which an Upgrade Kit raises.
 _Avoid_: level, age, era, stage
 
 **Signature material**:
@@ -37,7 +37,7 @@ The vanilla material that a tier's signature material recipe requires, so that a
 _Avoid_: gate item, milestone, vanilla requirement
 
 **Machine**:
-An RTech block that processes materials or generates energy through the shared machine GUI and stores its own tier, which an Upgrade Kit raises in place.
+An RTech block that processes materials or generates energy and stores its own tier, which an Upgrade Kit raises in place up to the machine's top tier. A machine whose tier range is one tier, such as the Bloomery, Blast Furnace or Solar Panel, accepts no Upgrade Kit.
 _Avoid_: device, block entity, tile
 
 **Upgrade Kit**:
