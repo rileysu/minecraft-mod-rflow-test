@@ -11,7 +11,6 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent
 @EventBusSubscriber(modid = RTech.MOD_ID, value = [Dist.CLIENT])
 object RTechClient {
 
-    @JvmStatic
     @SubscribeEvent
     fun registerScreens(event: RegisterMenuScreensEvent) {
         event.register(RTechMenus.MACHINE.get(), ::MachineScreen)

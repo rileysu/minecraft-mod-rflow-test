@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.Block
  * An Upgrade Kit of [tier]: used on a placed [MachineBlock] one tier below it, it raises the `tier` blockstate on
  * the server and is used up. The block entity stays, so contents and energy are kept (ADR 0014).
  */
-class UpgradeKitItem(properties: Properties, val tier: Tier) : Item(properties) {
+class UpgradeKitItem(properties: Properties, val tier: Tier) : Item(properties), UsedOnMachines {
 
     override fun useOn(context: UseOnContext): InteractionResult {
         val level = context.level
