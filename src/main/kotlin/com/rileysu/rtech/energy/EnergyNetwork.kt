@@ -39,12 +39,13 @@ class EnergyNetwork internal constructor(
             }
     }
 
-    /** Each endpoint face of each cable, capped by what that cable's tier still allows this tick. */
+    /** Each endpoint face of each cable whose neighbour is loaded, capped by what that cable's tier still allows this tick. */
     private fun connections(parent: TransactionContext?): List<EnergyConnection> = cables.flatMap { cablePos ->
         val state = level.getBlockState(cablePos)
         val cable = state.block as? CableBlock ?: return@flatMap emptyList()
         Direction.entries.mapNotNull { face ->
             if (state.getValue(CableBlock.CONNECTIONS.getValue(face)) != CableConnection.ENDPOINT) return@mapNotNull null
+            if (!level.hasChunkAt(cablePos.relative(face))) return@mapNotNull null
             val key = CableFace(cablePos, face)
             val cap = budgets.remaining(key, cable.limit)
             if (cap == 0) return@mapNotNull null

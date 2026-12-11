@@ -13,6 +13,7 @@ import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.transfer.transaction.Transaction
@@ -26,6 +27,9 @@ object CableGameTests {
 
     /** Ticks a placed cable waits before it has read its faces. */
     private const val SETTLE = 2L
+
+    /** A block coordinate, a multiple of 16, far from every test structure. */
+    private const val FAR_CHUNK_BLOCK = 160_000
 
     val ALL: List<RTechGameTest> = listOf(
         RTechGameTest("generator_feeds_two_furnaces_evenly_through_a_cable", 60) { helper ->
@@ -74,6 +78,28 @@ object CableGameTests {
                 helper.assertValueEqual(helper.insertEnergy(line(0), 1_000), 128, "FE passed on the next tick")
                 helper.succeed()
             }
+        },
+
+        RTechGameTest("a_network_does_not_load_the_chunk_next_to_a_cable_at_a_chunk_edge", 20) { helper ->
+            val level = helper.getLevel()
+            // Loads one far away chunk from its middle, then puts the cable on the chunk's own east edge, whose east
+            // neighbour is a chunk nothing has loaded. The cable is set on the chunk itself so that placing it loads nothing.
+            val chunk = level.getChunk(BlockPos(FAR_CHUNK_BLOCK + 8, 64, FAR_CHUNK_BLOCK + 8))
+            val edge = BlockPos(FAR_CHUNK_BLOCK + 15, 64, FAR_CHUNK_BLOCK)
+            chunk.setBlockState(
+                edge,
+                RTechContent.BRONZE_CABLE.block.get().defaultBlockState()
+                    .setValue(CableBlock.CONNECTIONS.getValue(Direction.EAST), CableConnection.ENDPOINT),
+                0,
+            )
+            EnergyNetworkEvents.networksOf(level).changed(edge)
+            helper.assertTrue(!level.hasChunkAt(edge.east()), "the chunk east of the edge starts unloaded")
+
+            val handler = requireNotNull(level.getCapability(Capabilities.Energy.BLOCK, edge, null)) { "no energy handler" }
+            Transaction.openRoot().use { tx -> handler.insert(1_000, tx) }
+            helper.assertTrue(!level.hasChunkAt(edge.east()), "the chunk east of the edge was loaded by the network")
+            chunk.setBlockState(edge, Blocks.AIR.defaultBlockState(), 0)
+            helper.succeed()
         },
 
         RTechGameTest("cables_do_not_occlude_neighbouring_faces_as_full_cubes", 10) { helper ->
