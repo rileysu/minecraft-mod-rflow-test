@@ -24,7 +24,7 @@ class BatteryBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state: BlockSt
         accepts = { _, resource -> resource.toStack().isChargeable() },
     ) {
 
-    private val budgets = TickBudgets<BatteryPort> { level?.gameTime ?: 0 }
+    private val budgets = TickBudgets<EnergyPort> { level?.gameTime ?: 0 }
     private val faces = (Direction.entries + null).associateWith { side ->
         TickLimitedEnergy(energy, budgets, side) { BatteryStats.of(tier).perTick }
     }

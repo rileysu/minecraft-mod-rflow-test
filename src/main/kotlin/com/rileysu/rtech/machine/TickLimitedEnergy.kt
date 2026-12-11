@@ -6,7 +6,7 @@ import net.neoforged.neoforge.transfer.energy.EnergyHandler
 import net.neoforged.neoforge.transfer.transaction.TransactionContext
 
 /** One way energy goes through a face of a block: in or out, on [side], where `null` is no face. */
-data class BatteryPort(val side: Direction?, val inserting: Boolean)
+data class EnergyPort(val side: Direction?, val inserting: Boolean)
 
 /**
  * The `EnergyHandler` of one [side] of a block: [delegate] limited to [limit] FE per tick in each direction,
@@ -14,12 +14,12 @@ data class BatteryPort(val side: Direction?, val inserting: Boolean)
  */
 class TickLimitedEnergy(
     private val delegate: EnergyHandler,
-    private val budgets: TickBudgets<BatteryPort>,
+    private val budgets: TickBudgets<EnergyPort>,
     side: Direction?,
     private val limit: () -> Int,
 ) : EnergyHandler {
-    private val inPort = BatteryPort(side, inserting = true)
-    private val outPort = BatteryPort(side, inserting = false)
+    private val inPort = EnergyPort(side, inserting = true)
+    private val outPort = EnergyPort(side, inserting = false)
 
     override fun getAmountAsLong(): Long = delegate.amountAsLong
 
