@@ -4,7 +4,7 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler
 
 /**
  * What a machine's [MachineEnergy] lets other blocks do (ADR 0028). A consumer only takes energy, so it
- * is a consumer on an Energy network, and a provider only gives it, so it is a provider.
+ * is a consumer on an Energy network, a provider only gives it, so it is a provider, and storage does both.
  */
 sealed interface EnergyPorts {
     val capacity: Int
@@ -14,6 +14,9 @@ sealed interface EnergyPorts {
 
     /** Gives up to [perExtract] FE per call and never takes, like every Generator. */
     data class Provider(override val capacity: Int, val perExtract: Int) : EnergyPorts
+
+    /** Takes and gives up to [perCall] FE per call, like every Battery, so a network treats it as storage. */
+    data class Storage(override val capacity: Int, val perCall: Int) : EnergyPorts
 }
 
 /**
@@ -43,6 +46,10 @@ class MachineEnergy(ports: EnergyPorts, private val changed: () -> Unit) : Simpl
             is EnergyPorts.Provider -> {
                 maxInsert = 0
                 maxExtract = ports.perExtract
+            }
+            is EnergyPorts.Storage -> {
+                maxInsert = ports.perCall
+                maxExtract = ports.perCall
             }
         }
         if (energy > ports.capacity) set(ports.capacity)

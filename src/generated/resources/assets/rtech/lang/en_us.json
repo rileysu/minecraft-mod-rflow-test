@@ -1,4 +1,7 @@
 {
+  "block.rtech.battery": "Battery",
+  "block.rtech.battery.tier_1": "Bronze Battery",
+  "block.rtech.battery.tier_2": "Steel Battery",
   "block.rtech.bronze_cable": "Bronze Cable",
   "block.rtech.combustion_generator": "Combustion Generator",
   "block.rtech.combustion_generator.tier_1": "Bronze Combustion Generator",

@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "rtech:block/bronze_battery"
+        },
+        "when": 1
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "rtech:block/steel_battery"
+        },
+        "when": 2
+      }
+    ],
+    "component": "rtech:tier",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "rtech:block/bronze_battery"
+    },
+    "property": "minecraft:component"
+  }
+}

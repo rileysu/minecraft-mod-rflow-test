@@ -1,6 +1,9 @@
 package com.rileysu.rtech.data
 
+import com.rileysu.rtech.RTech
 import com.rileysu.rtech.RTechContent
+import com.rileysu.rtech.machine.BatteryCraftUpRecipe
+import net.minecraft.data.recipes.SpecialRecipeBuilder
 import com.rileysu.rtech.material.Tier
 import net.minecraft.advancements.Advancement
 import net.minecraft.core.registries.Registries
@@ -69,6 +72,17 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
             .unlockedBy("has_steel_casing", has(steelCasing))
             .save(output)
 
+        shapeless(RecipeCategory.REDSTONE, RTechContent.BATTERY.item.get())
+            .requires(casing)
+            .requires(tag(RTechTags.COPPER_INGOTS), INGOTS_PER_BATTERY)
+            .requires(tag(RTechTags.TIN_INGOTS), INGOTS_PER_BATTERY)
+            .unlockedBy("has_bronze_casing", has(casing))
+            .save(output)
+
+        SpecialRecipeBuilder.special { BatteryCraftUpRecipe() }
+            .unlockedBy("has_battery", has(RTechContent.BATTERY.item.get()))
+            .save(output, "${RTech.MOD_ID}:battery_craft_up")
+
         RTechContent.CABLES.forEach { cable ->
             val ingots = if (cable.tier == Tier.ONE) RTechTags.BRONZE_INGOTS else RTechTags.STEEL_INGOTS
             shaped(RecipeCategory.REDSTONE, cable.item.get(), CABLES_PER_CRAFT)
@@ -84,5 +98,6 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
         const val CASINGS_PER_CRAFT = 2
         const val COPPER_INGOTS_PER_MACHINE = 2
         const val STEEL_INGOTS_PER_KIT = 4
+        const val INGOTS_PER_BATTERY = 4
     }
 }

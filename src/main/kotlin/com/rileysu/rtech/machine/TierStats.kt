@@ -1,5 +1,6 @@
 package com.rileysu.rtech.machine
 
+import com.rileysu.rtech.energy.CableBlock
 import com.rileysu.rtech.material.Tier
 
 /** Energy and speed grow 4× and 2× per tier (ADR 0011, ADR 0026); one rule gives every tier's numbers. */
@@ -48,6 +49,22 @@ data class GeneratorStats(val outputPerTick: Int, val burnPerTick: Int, val buff
             outputPerTick = energyOf(tier.energyScale()),
             burnPerTick = tier.energyScale(),
             buffer = TIER_ONE_BUFFER * tier.energyScale(),
+        )
+    }
+}
+
+/**
+ * A Battery's numbers at one [Tier]: tier 1 holds 100,000 FE and each tier holds 4× the one before (ADR 0011).
+ * It moves energy at its tier's cable limit, so a cable of its own tier never holds it back.
+ */
+data class BatteryStats(val capacity: Int, val perTick: Int) {
+
+    companion object {
+        private const val TIER_ONE_CAPACITY = 100_000
+
+        fun of(tier: Tier) = BatteryStats(
+            capacity = TIER_ONE_CAPACITY * tier.energyScale(),
+            perTick = CableBlock.limitOf(tier),
         )
     }
 }
