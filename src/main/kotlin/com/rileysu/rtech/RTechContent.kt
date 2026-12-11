@@ -135,7 +135,7 @@ object RTechContent {
         val block = BLOCKS.registerBlock(
             "${tier.signature.id}_cable",
             { properties -> CableBlock(properties, tier) },
-            UnaryOperator { it.strength(CABLE_HARDNESS).sound(SoundType.METAL) },
+            UnaryOperator { it.strength(CABLE_HARDNESS).sound(SoundType.METAL).noOcclusion() },
         )
         return RegisteredCable(tier, block, ITEMS.registerSimpleBlockItem(block)).also(cables::add)
     }

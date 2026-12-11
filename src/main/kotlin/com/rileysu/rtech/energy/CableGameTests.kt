@@ -76,6 +76,13 @@ object CableGameTests {
             }
         },
 
+        RTechGameTest("cables_do_not_occlude_neighbouring_faces_as_full_cubes", 10) { helper ->
+            listOf(RTechContent.BRONZE_CABLE, RTechContent.STEEL_CABLE).forEach { cable ->
+                helper.assertTrue(!cable.block.get().defaultBlockState().canOcclude(), "${cable.tier} cable occludes")
+            }
+            helper.succeed()
+        },
+
         RTechGameTest("cables_give_no_energy_and_pass_none_on_without_a_consumer", 20) { helper ->
             helper.place(RTechContent.BRONZE_CABLE, line(0))
 
