@@ -16,7 +16,7 @@ data class Machine(
     /** The machine's name without its tier, eg `Combustion Generator`. */
     val displayName: String get() = id.split('_').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
 
-    /** Whether an Upgrade Kit of tier [kit] raises this machine from tier [at]: exactly one above, inside [tiers]. */
+    /** Whether an Upgrade Kit of tier [kit] raises this machine from tier [at]: exactly one above, inside [tiers], and only when [kitUpgradable]. */
     fun accepts(kit: Tier, at: Tier): Boolean = kitUpgradable && kit.number == at.number + 1 && kit in tiers
 
     companion object {
