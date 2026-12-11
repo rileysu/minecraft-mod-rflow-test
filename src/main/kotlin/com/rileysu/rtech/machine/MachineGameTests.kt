@@ -150,6 +150,65 @@ object MachineGameTests {
             }
         },
 
+        RTechGameTest("kit_raises_a_furnace_mid_operation_keeping_items_and_energy", 200) { helper ->
+            helper.place(RTechContent.ELECTRIC_FURNACE, FURNACE_POS)
+            val furnace = helper.getBlockEntity(FURNACE_POS, ElectricFurnaceBlockEntity::class.java)
+            furnace.energy.set(furnace.energy.capacityAsInt)
+            helper.insert(FURNACE_POS, Direction.UP, Items.RAW_IRON, 2)
+
+            helper.runAfterDelay(50) {
+                val storedBefore = furnace.energy.stored
+                val player = helper.makeMockPlayer(GameType.SURVIVAL)
+                val kit = ItemStack(RTechContent.STEEL_UPGRADE_KIT.get())
+                player.setItemInHand(InteractionHand.MAIN_HAND, kit)
+                helper.useBlock(FURNACE_POS, player)
+
+                val raised = helper.getBlockEntity(FURNACE_POS, ElectricFurnaceBlockEntity::class.java)
+                helper.assertValueEqual(raised.tier, Tier.TWO, "tier after the kit")
+                helper.assertValueEqual(raised.energy.stored, storedBefore, "energy kept")
+                helper.assertValueEqual(raised.energy.capacityAsInt, 40_000, "tier 2 buffer")
+                helper.assertTrue(kit.isEmpty, "kit used up")
+                helper.assertTrue(helper.contains(FURNACE_POS, Direction.UP, Items.RAW_IRON), "input kept")
+            }
+            // 50 of 200 progress is done at tier 1; the other 150 takes 75 ticks at tier 2's 2 per tick.
+            helper.runAfterDelay(135) {
+                helper.assertTrue(helper.contains(FURNACE_POS, Direction.DOWN, Items.IRON_INGOT), "first operation finished at tier 2 speed")
+                helper.assertTrue(helper.contains(FURNACE_POS, Direction.UP, Items.RAW_IRON), "second input still waiting")
+                helper.succeed()
+            }
+        },
+
+        RTechGameTest("kit_is_refused_on_a_machine_already_at_tier_2", 20) { helper ->
+            helper.place(RTechContent.ELECTRIC_FURNACE, FURNACE_POS, Tier.TWO)
+            val player = helper.makeMockPlayer(GameType.SURVIVAL)
+            val kit = ItemStack(RTechContent.STEEL_UPGRADE_KIT.get())
+            player.setItemInHand(InteractionHand.MAIN_HAND, kit)
+            helper.useBlock(FURNACE_POS, player)
+
+            helper.assertValueEqual(helper.getBlockEntity(FURNACE_POS, ElectricFurnaceBlockEntity::class.java).tier, Tier.TWO, "tier")
+            helper.assertValueEqual(kit.count, 1, "kit count")
+            helper.succeed()
+        },
+
+        RTechGameTest("kit_raises_a_generator_to_80_fe_per_tick_keeping_its_energy", 60) { helper ->
+            helper.place(RTechContent.COMBUSTION_GENERATOR, GENERATOR_POS)
+            val generator = helper.getBlockEntity(GENERATOR_POS, CombustionGeneratorBlockEntity::class.java)
+            generator.energy.set(1_000)
+            val player = helper.makeMockPlayer(GameType.SURVIVAL)
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(RTechContent.STEEL_UPGRADE_KIT.get()))
+            helper.useBlock(GENERATOR_POS, player)
+            helper.assertValueEqual(generator.tier, Tier.TWO, "tier after the kit")
+            helper.assertValueEqual(generator.energy.stored, 1_000, "energy kept")
+            helper.assertValueEqual(generator.energy.capacityAsInt, 40_000, "tier 2 buffer")
+            helper.insert(GENERATOR_POS, Direction.UP, Items.COAL, ONE_COAL)
+
+            helper.runAfterDelay(10) {
+                val made = helper.energy(GENERATOR_POS, null).amountAsInt - 1_000
+                helper.assertTrue(made in 720..800 && made % 80 == 0, "made $made FE after about 10 ticks of 80 FE/t")
+                helper.succeed()
+            }
+        },
+
         RTechGameTest("breaking_a_machine_drops_tier_energy_and_inventory_and_placing_it_back_restores_them", 40) { helper ->
             helper.setBlock(FURNACE_POS.below(), Blocks.STONE)
             helper.place(RTechContent.ELECTRIC_FURNACE, FURNACE_POS, Tier.TWO)

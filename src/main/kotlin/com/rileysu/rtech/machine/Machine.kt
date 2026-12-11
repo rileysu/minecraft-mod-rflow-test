@@ -8,6 +8,9 @@ data class Machine(val id: String, val tiers: ClosedRange<Tier>) {
     /** The machine's name without its tier, eg `Combustion Generator`. */
     val displayName: String get() = id.split('_').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
 
+    /** Whether an Upgrade Kit of tier [kit] raises this machine from tier [at]: exactly one above, inside [tiers]. */
+    fun accepts(kit: Tier, at: Tier): Boolean = kit.number == at.number + 1 && kit in tiers
+
     companion object {
         val COMBUSTION_GENERATOR = Machine("combustion_generator", Tier.ONE..Tier.TWO)
         val ELECTRIC_FURNACE = Machine("electric_furnace", Tier.ONE..Tier.FIVE)

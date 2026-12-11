@@ -18,5 +18,7 @@ class RTechLanguage(output: PackOutput) : LanguageProvider(output, RTech.MOD_ID,
             }
         }
         add(RTechContent.BRONZE_CASING.get(), "Bronze Casing")
+        add(RTechContent.STEEL_CASING.get(), "Steel Casing")
+        add(RTechContent.STEEL_UPGRADE_KIT.get(), "Steel Upgrade Kit")
     }
 }

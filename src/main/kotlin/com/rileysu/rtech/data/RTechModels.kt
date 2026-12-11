@@ -33,9 +33,15 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
 
     override fun registerModels(blockModels: BlockModelGenerators, itemModels: ItemModelGenerators) {
         RTechContent.MACHINES.forEach { registerMachine(it, blockModels) }
-        val casing = RTechContent.BRONZE_CASING.get()
-        val casingModel = ModelTemplates.FLAT_ITEM.create(casing, TextureMapping.layer0(blockTexture("bronze_casing")), blockModels.modelOutput)
-        blockModels.registerSimpleItemModel(casing, casingModel)
+        // The Upgrade Kit borrows its tier's casing texture until its own is drawn.
+        listOf(
+            RTechContent.BRONZE_CASING to "bronze_casing",
+            RTechContent.STEEL_CASING to "steel_casing",
+            RTechContent.STEEL_UPGRADE_KIT to "steel_casing",
+        ).forEach { (item, texture) ->
+            val model = ModelTemplates.FLAT_ITEM.create(item.get(), TextureMapping.layer0(blockTexture(texture)), blockModels.modelOutput)
+            blockModels.registerSimpleItemModel(item.get(), model)
+        }
     }
 
     private fun registerMachine(registered: RegisteredMachine<*>, blockModels: BlockModelGenerators) {
@@ -72,5 +78,5 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
     override fun getKnownBlocks(): Stream<out Holder<Block>> = RTechContent.MACHINES.stream().map { it.block }
 
     override fun getKnownItems(): Stream<out Holder<Item>> =
-        Stream.concat(RTechContent.MACHINES.stream().map { it.item }, Stream.of(RTechContent.BRONZE_CASING))
+        Stream.concat(RTechContent.MACHINES.stream().map { it.item }, Stream.of(RTechContent.BRONZE_CASING, RTechContent.STEEL_CASING, RTechContent.STEEL_UPGRADE_KIT))
 }

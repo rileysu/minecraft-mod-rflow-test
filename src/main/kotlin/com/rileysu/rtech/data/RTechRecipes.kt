@@ -16,6 +16,7 @@ import net.neoforged.neoforge.common.Tags
 /** Common tags RTech recipes take their ingots from, so another mod's copper or tin works too (ADR 0008). */
 object RTechTags {
     val BRONZE_INGOTS: TagKey<Item> = commonItemTag("ingots/bronze")
+    val STEEL_INGOTS: TagKey<Item> = commonItemTag("ingots/steel")
     val COPPER_INGOTS: TagKey<Item> = Tags.Items.INGOTS_COPPER
     val TIN_INGOTS: TagKey<Item> = commonItemTag("ingots/tin")
 
@@ -51,10 +52,26 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
             .requires(RTechTags.TIN_INGOTS)
             .unlockedBy("has_bronze_casing", has(casing))
             .save(output)
+
+        val steelCasing = RTechContent.STEEL_CASING.get()
+        shaped(RecipeCategory.MISC, steelCasing, CASINGS_PER_CRAFT)
+            .define('#', RTechTags.STEEL_INGOTS)
+            .pattern("###")
+            .pattern("# #")
+            .pattern("###")
+            .unlockedBy("has_steel_ingot", has(RTechTags.STEEL_INGOTS))
+            .save(output)
+
+        shapeless(RecipeCategory.MISC, RTechContent.STEEL_UPGRADE_KIT.get())
+            .requires(steelCasing)
+            .requires(tag(RTechTags.STEEL_INGOTS), STEEL_INGOTS_PER_KIT)
+            .unlockedBy("has_steel_casing", has(steelCasing))
+            .save(output)
     }
 
     private companion object {
         const val CASINGS_PER_CRAFT = 2
         const val COPPER_INGOTS_PER_MACHINE = 2
+        const val STEEL_INGOTS_PER_KIT = 4
     }
 }
