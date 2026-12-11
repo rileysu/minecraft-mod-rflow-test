@@ -16,6 +16,6 @@ class RTechItemTags(output: PackOutput, lookup: CompletableFuture<HolderLookup.P
     TagsProvider<Item>(output, Registries.ITEM, lookup, RTech.MOD_ID) {
 
     override fun addTags(registries: HolderLookup.Provider) {
-        listOf(RTechTags.BRONZE_INGOTS, RTechTags.TIN_INGOTS).forEach(::getOrCreateRawBuilder)
+        listOf(RTechTags.BRONZE_INGOTS, RTechTags.STEEL_INGOTS, RTechTags.TIN_INGOTS).forEach(::getOrCreateRawBuilder)
     }
 }

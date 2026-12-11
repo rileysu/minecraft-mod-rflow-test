@@ -1,15 +1,19 @@
 package com.rileysu.rtech
 
+import com.rileysu.rtech.energy.CableBlock
+import com.rileysu.rtech.energy.CableEnergyHandler
 import com.rileysu.rtech.machine.CombustionGeneratorBlockEntity
 import com.rileysu.rtech.machine.ElectricFurnaceBlockEntity
 import com.rileysu.rtech.machine.Machine
 import com.rileysu.rtech.machine.MachineBlock
 import com.rileysu.rtech.machine.MachineBlockEntity
 import com.rileysu.rtech.machine.MachineItem
+import com.rileysu.rtech.material.Tier
 import java.util.function.Supplier
 import java.util.function.UnaryOperator
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.Registries
+import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.entity.BlockEntityType
@@ -38,6 +42,9 @@ class RegisteredMachine<BE : MachineBlockEntity>(
     }
 }
 
+/** One cable as registered: its [tier], block and item. */
+class RegisteredCable(val tier: Tier, val block: DeferredBlock<CableBlock>, val item: DeferredItem<BlockItem>)
+
 /**
  * What RTech registers. A new machine is one [machine] line: its block, item, block entity type and
  * capabilities all come from the shared machine base.
@@ -50,12 +57,20 @@ object RTechContent {
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, RTech.MOD_ID)
 
     private val registered = mutableListOf<RegisteredMachine<*>>()
+    private val cables = mutableListOf<RegisteredCable>()
 
     val COMBUSTION_GENERATOR = machine(Machine.COMBUSTION_GENERATOR, ::CombustionGeneratorBlockEntity)
     val ELECTRIC_FURNACE = machine(Machine.ELECTRIC_FURNACE, ::ElectricFurnaceBlockEntity)
 
     /** The tier 1 crafting part every tier 1 machine is built around (ADR 0027). */
     val BRONZE_CASING: DeferredItem<Item> = ITEMS.registerSimpleItem("bronze_casing")
+
+    /** Cables are plain blocks with no block entity, one per tier of their signature material. */
+    val BRONZE_CABLE: RegisteredCable = cable(Tier.ONE)
+    val STEEL_CABLE: RegisteredCable = cable(Tier.TWO)
+
+    /** Every registered cable. */
+    val CABLES: List<RegisteredCable> get() = cables
 
     /** Every registered machine. */
     val MACHINES: List<RegisteredMachine<*>> get() = registered
@@ -89,10 +104,25 @@ object RTechContent {
         return RegisteredMachine(machine, block, item, type).also(registered::add)
     }
 
+    private fun cable(tier: Tier): RegisteredCable {
+        val block = BLOCKS.registerBlock(
+            "${tier.signature.id}_cable",
+            { properties -> CableBlock(properties, tier) },
+            UnaryOperator { it.strength(CABLE_HARDNESS).sound(SoundType.METAL) },
+        )
+        return RegisteredCable(tier, block, ITEMS.registerSimpleBlockItem(block)).also(cables::add)
+    }
+
     @SubscribeEvent
     fun registerCapabilities(event: RegisterCapabilitiesEvent) {
         MACHINES.forEach { it.registerCapabilities(event) }
+        event.registerBlock(
+            Capabilities.Energy.BLOCK,
+            { level, pos, _, _, _ -> CableEnergyHandler.of(level, pos) },
+            *CABLES.map { it.block.get() }.toTypedArray(),
+        )
     }
 
     private const val MACHINE_HARDNESS = 3.5f
+    private const val CABLE_HARDNESS = 1.5f
 }

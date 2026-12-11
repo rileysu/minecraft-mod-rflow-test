@@ -3,21 +3,31 @@ package com.rileysu.rtech.data
 import com.rileysu.rtech.RTech
 import com.rileysu.rtech.RTechComponents
 import com.rileysu.rtech.RTechContent
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.rileysu.rtech.RegisteredCable
 import com.rileysu.rtech.RegisteredMachine
+import com.rileysu.rtech.energy.CableBlock
+import com.rileysu.rtech.energy.CableConnection
 import com.rileysu.rtech.machine.MachineBlock
 import com.rileysu.rtech.material.Tier
 import java.util.stream.Stream
 import net.minecraft.client.data.models.BlockModelGenerators
 import net.minecraft.client.data.models.ItemModelGenerators
 import net.minecraft.client.data.models.ModelProvider
+import net.minecraft.client.data.models.blockstates.ConditionBuilder
+import net.minecraft.client.data.models.blockstates.MultiPartGenerator
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator
 import net.minecraft.client.data.models.blockstates.PropertyDispatch
 import net.minecraft.client.data.models.model.ItemModelUtils
+import net.minecraft.client.data.models.model.ModelInstance
 import net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.client.data.models.model.TextureMapping
 import net.minecraft.client.data.models.model.TextureSlot
+import net.minecraft.client.renderer.block.dispatch.VariantMutator
 import net.minecraft.client.renderer.item.properties.select.ComponentContents
 import net.minecraft.client.resources.model.sprite.Material
+import net.minecraft.core.Direction
 import net.minecraft.core.Holder
 import net.minecraft.data.PackOutput
 import net.minecraft.resources.Identifier
@@ -33,6 +43,7 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
 
     override fun registerModels(blockModels: BlockModelGenerators, itemModels: ItemModelGenerators) {
         RTechContent.MACHINES.forEach { registerMachine(it, blockModels) }
+        RTechContent.CABLES.forEach { registerCable(it, blockModels) }
         val casing = RTechContent.BRONZE_CASING.get()
         val casingModel = ModelTemplates.FLAT_ITEM.create(casing, TextureMapping.layer0(blockTexture("bronze_casing")), blockModels.modelOutput)
         blockModels.registerSimpleItemModel(casing, casingModel)
@@ -67,10 +78,81 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
         )
     }
 
+    /**
+     * A cable is a multipart model, a centre cube plus an arm for each face that joins a cable or an endpoint, in
+     * the tier's cable texture. The arm model points north and is turned to each face.
+     */
+    private fun registerCable(registered: RegisteredCable, blockModels: BlockModelGenerators) {
+        val material = registered.tier.signature.id
+        val texture = "${RTech.MOD_ID}:block/${material}_cable"
+        val centre = cableModel("${material}_cable_centre", texture, CENTRE_FROM, CENTRE_TO, blockModels)
+        val arm = cableModel("${material}_cable_arm", texture, ARM_FROM, ARM_TO, blockModels)
+        val generator = MultiPartGenerator.multiPart(registered.block.get()).with(BlockModelGenerators.plainVariant(centre))
+        CABLE_ARM_TURNS.forEach { (face, turn) ->
+            val joined = ConditionBuilder().term(CableBlock.CONNECTIONS.getValue(face), CableConnection.CABLE, CableConnection.ENDPOINT)
+            generator.with(joined, BlockModelGenerators.plainVariant(arm).with(turn))
+        }
+        blockModels.blockStateOutput.accept(generator)
+
+        val inventory = ModelTemplates.CUBE_ALL.create(
+            Identifier.fromNamespaceAndPath(RTech.MOD_ID, "block/${material}_cable_inventory"),
+            TextureMapping.cube(blockTexture("${material}_cable")),
+            blockModels.modelOutput,
+        )
+        blockModels.registerSimpleItemModel(registered.item.get(), inventory)
+    }
+
+    /** Writes a cuboid model textured all over with [texture] and returns its id. */
+    private fun cableModel(
+        name: String,
+        texture: String,
+        from: List<Int>,
+        to: List<Int>,
+        blockModels: BlockModelGenerators,
+    ): Identifier {
+        val id = Identifier.fromNamespaceAndPath(RTech.MOD_ID, "block/$name")
+        val faces = JsonObject().apply {
+            Direction.entries.forEach { add(it.serializedName, JsonObject().apply { addProperty("texture", "#cable") }) }
+        }
+        val element = JsonObject().apply {
+            add("from", JsonArray().apply { from.forEach(::add) })
+            add("to", JsonArray().apply { to.forEach(::add) })
+            add("faces", faces)
+        }
+        val model = JsonObject().apply {
+            add("textures", JsonObject().apply { addProperty("cable", texture); addProperty("particle", texture) })
+            add("elements", JsonArray().apply { add(element) })
+        }
+        blockModels.modelOutput.accept(id, ModelInstance { model })
+        return id
+    }
+
     private fun blockTexture(name: String) = Material(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "block/$name"))
 
-    override fun getKnownBlocks(): Stream<out Holder<Block>> = RTechContent.MACHINES.stream().map { it.block }
+    override fun getKnownBlocks(): Stream<out Holder<Block>> =
+        Stream.concat(RTechContent.MACHINES.stream().map { it.block }, RTechContent.CABLES.stream().map { it.block })
 
     override fun getKnownItems(): Stream<out Holder<Item>> =
-        Stream.concat(RTechContent.MACHINES.stream().map { it.item }, Stream.of(RTechContent.BRONZE_CASING))
+        Stream.concat(
+            Stream.concat(RTechContent.MACHINES.stream().map { it.item }, RTechContent.CABLES.stream().map { it.item }),
+            Stream.of(RTechContent.BRONZE_CASING),
+        )
+
+    private companion object {
+        /** Pixel corners of the centre cube and of the north arm, which reaches the block's north edge. */
+        val CENTRE_FROM = listOf(6, 6, 6)
+        val CENTRE_TO = listOf(10, 10, 10)
+        val ARM_FROM = listOf(6, 6, 0)
+        val ARM_TO = listOf(10, 10, 6)
+
+        /** How the north arm turns to reach each face. */
+        val CABLE_ARM_TURNS: List<Pair<Direction, VariantMutator>> = listOf(
+            Direction.NORTH to VariantMutator { it },
+            Direction.EAST to BlockModelGenerators.Y_ROT_90,
+            Direction.SOUTH to BlockModelGenerators.Y_ROT_180,
+            Direction.WEST to BlockModelGenerators.Y_ROT_270,
+            Direction.UP to BlockModelGenerators.X_ROT_270,
+            Direction.DOWN to BlockModelGenerators.X_ROT_90,
+        )
+    }
 }

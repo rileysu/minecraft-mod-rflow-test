@@ -3,7 +3,7 @@ package com.rileysu.rtech.machine
 import com.rileysu.rtech.material.Tier
 
 /** Energy and speed grow 4× and 2× per tier (ADR 0011, ADR 0026); one rule gives every tier's numbers. */
-private fun Tier.energyScale(): Int = 1 shl (2 * (number - 1))
+internal fun Tier.energyScale(): Int = 1 shl (2 * (number - 1))
 
 private fun Tier.speedScale(): Int = 1 shl (number - 1)
 
