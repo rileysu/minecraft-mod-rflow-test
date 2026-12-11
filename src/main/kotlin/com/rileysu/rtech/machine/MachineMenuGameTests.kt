@@ -81,6 +81,16 @@ object MachineMenuGameTests {
             helper.succeed()
         },
 
+        RTechGameTest("battery_menu_charge_slot_takes_energy_items_and_refuses_others", 20) { helper ->
+            val battery = helper.place(RTechContent.BATTERY, Tier.ONE)
+            val menu = battery.openFor(helper.makeMockServerPlayerInLevel())
+            val charge = menu.getSlot(BatteryBlockEntity.CHARGE)
+
+            helper.assertTrue(charge.mayPlace(ItemStack(GameTestEnergyItem.ITEM)), "energy item")
+            helper.assertTrue(!charge.mayPlace(ItemStack(Items.DIRT)), "item without energy")
+            helper.succeed()
+        },
+
         RTechGameTest("shift_click_moves_smeltables_in_and_output_out_with_experience", 20) { helper ->
             val furnace = helper.place(RTechContent.ELECTRIC_FURNACE, Tier.ONE)
             val player = helper.makeMockServerPlayerInLevel()

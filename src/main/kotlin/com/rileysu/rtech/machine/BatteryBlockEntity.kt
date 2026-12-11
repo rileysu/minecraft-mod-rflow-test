@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.neoforged.neoforge.capabilities.Capabilities
@@ -37,9 +36,6 @@ class BatteryBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state: BlockSt
         val item = ItemAccess.forHandlerIndex(inventory, CHARGE).getCapability(Capabilities.Energy.ITEM) ?: return
         if (EnergyHandlerUtil.move(energy, item, BatteryStats.of(tier).perTick, null) > 0) setChanged()
     }
-
-    /** Only items that hold energy go in the charge slot by hand. */
-    override fun inputFilter(level: Level): (ItemStack) -> Boolean = { it.isChargeable() }
 
     companion object {
         /** One charge slot and no output. */
