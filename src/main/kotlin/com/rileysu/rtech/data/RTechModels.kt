@@ -33,6 +33,7 @@ import net.minecraft.data.PackOutput
 import net.minecraft.resources.Identifier
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
+import net.neoforged.neoforge.registries.DeferredItem
 
 /**
  * Machine models: the tier's casing texture on 5 faces and the tier's front texture on the `facing` side, which
@@ -46,10 +47,10 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
         RTechContent.CABLES.forEach { registerCable(it, blockModels) }
         // The Upgrade Kit and the Wrench borrow a casing texture until its own is drawn.
         listOf(
-            RTechContent.BRONZE_CASING to "bronze_casing",
-            RTechContent.STEEL_CASING to "steel_casing",
-            RTechContent.STEEL_UPGRADE_KIT to "steel_casing",
-            RTechContent.WRENCH to "bronze_casing",
+            FlatItem(RTechContent.BRONZE_CASING, "bronze_casing"),
+            FlatItem(RTechContent.STEEL_CASING, "steel_casing"),
+            FlatItem(RTechContent.STEEL_UPGRADE_KIT, "steel_casing"),
+            FlatItem(RTechContent.WRENCH, "bronze_casing"),
         ).forEach { (item, texture) ->
             val model = ModelTemplates.FLAT_ITEM.create(item.get(), TextureMapping.layer0(blockTexture(texture)), blockModels.modelOutput)
             blockModels.registerSimpleItemModel(item.get(), model)
@@ -153,7 +154,7 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
         val ARM_TO = listOf(10, 10, 6)
 
         /** How the north arm turns to reach each face. */
-        val CABLE_ARM_TURNS: List<Pair<Direction, VariantMutator>> = listOf(
+        val CABLE_ARM_TURNS: Map<Direction, VariantMutator> = mapOf(
             Direction.NORTH to VariantMutator { it },
             Direction.EAST to BlockModelGenerators.Y_ROT_90,
             Direction.SOUTH to BlockModelGenerators.Y_ROT_180,
@@ -163,3 +164,6 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
         )
     }
 }
+
+/** An item drawn as a flat sprite of the block texture named [texture]. */
+private data class FlatItem(val item: DeferredItem<*>, val texture: String)
