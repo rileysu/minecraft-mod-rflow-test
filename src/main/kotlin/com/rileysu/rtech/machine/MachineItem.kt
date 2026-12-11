@@ -10,7 +10,8 @@ class MachineItem(block: MachineBlock, properties: Properties) : BlockItem(block
 
     /** "<signature material> <machine>", eg "Bronze Combustion Generator"; each tier's name is in the lang file. */
     override fun getName(stack: ItemStack): Component {
-        val tier = stack.getOrDefault(RTechComponents.TIER.get(), (block as MachineBlock).machine.tiers.start)
-        return Component.translatable("${descriptionId}.tier_${tier.number}")
+        val machineBlock = block as MachineBlock
+        val tier = stack.getOrDefault(RTechComponents.TIER.get(), machineBlock.machine.tiers.start)
+        return Component.translatable(machineBlock.nameKey(tier))
     }
 }

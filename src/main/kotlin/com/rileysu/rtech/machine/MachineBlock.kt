@@ -41,6 +41,9 @@ class MachineBlock(
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(TIER, machine.tiers.start.number))
     }
 
+    /** The translation key of this machine's name at [tier], eg `Bronze Combustion Generator`. */
+    fun nameKey(tier: Tier): String = "$descriptionId.tier_${tier.number}"
+
     override fun newBlockEntity(pos: BlockPos, state: BlockState): BlockEntity? = blockEntityType.get().create(pos, state)
 
     override fun <T : BlockEntity> getTicker(level: Level, state: BlockState, type: BlockEntityType<T>): BlockEntityTicker<T>? =

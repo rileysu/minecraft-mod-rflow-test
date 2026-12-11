@@ -71,7 +71,7 @@ abstract class MachineBlockEntity(
     fun detachedInventory(): MachineInventory = MachineInventory(layout, accepts) {}
 
     /** The machine's name with its tier, eg `Bronze Combustion Generator`. */
-    override fun getDisplayName(): Component = Component.translatable("${blockState.block.descriptionId}.tier_${tier.number}")
+    override fun getDisplayName(): Component = Component.translatable((blockState.block as MachineBlock).nameKey(tier))
 
     override fun createMenu(containerId: Int, inventory: Inventory, player: Player): AbstractContainerMenu =
         MachineMenu.onServer(containerId, inventory, this)

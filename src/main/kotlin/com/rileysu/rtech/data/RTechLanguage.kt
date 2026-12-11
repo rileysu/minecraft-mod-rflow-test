@@ -14,7 +14,7 @@ class RTechLanguage(output: PackOutput) : LanguageProvider(output, RTech.MOD_ID,
             val machine = registered.machine
             add(registered.block.get(), machine.displayName)
             Tier.entries.filter { it in machine.tiers }.forEach { tier ->
-                add("${registered.block.get().descriptionId}.tier_${tier.number}", "${tier.signature.displayName} ${machine.displayName}")
+                add(registered.block.get().nameKey(tier),"${tier.signature.displayName} ${machine.displayName}")
             }
         }
         RTechContent.CABLES.forEach { add(it.block.get(), "${it.tier.signature.displayName} Cable") }
