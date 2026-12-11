@@ -69,6 +69,14 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
             .unlockedBy("has_steel_casing", has(steelCasing))
             .save(output)
 
+        shaped(RecipeCategory.TOOLS, RTechContent.WRENCH.get())
+            .define('#', RTechTags.BRONZE_INGOTS)
+            .pattern("# #")
+            .pattern(" # ")
+            .pattern(" # ")
+            .unlockedBy("has_bronze_ingot", has(RTechTags.BRONZE_INGOTS))
+            .save(output)
+
         RTechContent.CABLES.forEach { cable ->
             val ingots = if (cable.tier == Tier.ONE) RTechTags.BRONZE_INGOTS else RTechTags.STEEL_INGOTS
             shaped(RecipeCategory.REDSTONE, cable.item.get(), CABLES_PER_CRAFT)

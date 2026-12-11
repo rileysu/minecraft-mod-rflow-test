@@ -10,6 +10,7 @@ import com.rileysu.rtech.machine.MachineBlockEntity
 import com.rileysu.rtech.machine.MachineItem
 import com.rileysu.rtech.machine.UpgradeKitItem
 import com.rileysu.rtech.material.Tier
+import com.rileysu.rtech.tool.WrenchItem
 import java.util.function.Supplier
 import java.util.function.UnaryOperator
 import net.minecraft.core.BlockPos
@@ -72,6 +73,9 @@ object RTechContent {
     /** Raises a placed machine from tier 1 to tier 2, keeping its contents and energy (ADR 0014). */
     val STEEL_UPGRADE_KIT: DeferredItem<UpgradeKitItem> =
         ITEMS.registerItem("steel_upgrade_kit", { properties -> UpgradeKitItem(properties, Tier.TWO) })
+
+    /** Toggles one cable connection and rotates a machine. */
+    val WRENCH: DeferredItem<WrenchItem> = ITEMS.registerItem("wrench", ::WrenchItem)
 
     /** Cables are plain blocks with no block entity, one per tier of their signature material. */
     val BRONZE_CABLE: RegisteredCable = cable(Tier.ONE)

@@ -44,11 +44,12 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
     override fun registerModels(blockModels: BlockModelGenerators, itemModels: ItemModelGenerators) {
         RTechContent.MACHINES.forEach { registerMachine(it, blockModels) }
         RTechContent.CABLES.forEach { registerCable(it, blockModels) }
-        // The Upgrade Kit borrows its tier's casing texture until its own is drawn.
+        // The Upgrade Kit and the Wrench borrow a casing texture until its own is drawn.
         listOf(
             RTechContent.BRONZE_CASING to "bronze_casing",
             RTechContent.STEEL_CASING to "steel_casing",
             RTechContent.STEEL_UPGRADE_KIT to "steel_casing",
+            RTechContent.WRENCH to "bronze_casing",
         ).forEach { (item, texture) ->
             val model = ModelTemplates.FLAT_ITEM.create(item.get(), TextureMapping.layer0(blockTexture(texture)), blockModels.modelOutput)
             blockModels.registerSimpleItemModel(item.get(), model)
@@ -141,7 +142,7 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
     override fun getKnownItems(): Stream<out Holder<Item>> =
         Stream.concat(
             Stream.concat(RTechContent.MACHINES.stream().map { it.item }, RTechContent.CABLES.stream().map { it.item }),
-            Stream.of(RTechContent.BRONZE_CASING, RTechContent.STEEL_CASING, RTechContent.STEEL_UPGRADE_KIT),
+            Stream.of(RTechContent.BRONZE_CASING, RTechContent.STEEL_CASING, RTechContent.STEEL_UPGRADE_KIT, RTechContent.WRENCH),
         )
 
     private companion object {
