@@ -14,5 +14,6 @@ class RTechBlockTags(output: PackOutput, lookup: CompletableFuture<HolderLookup.
 
     override fun addTags(registries: HolderLookup.Provider) {
         RTechContent.MACHINES.forEach { tag(BlockTags.MINEABLE_WITH_PICKAXE).add(it.block.get().builtInRegistryHolder().key()) }
+        RTechContent.CABLES.forEach { tag(BlockTags.MINEABLE_WITH_PICKAXE).add(it.block.get().builtInRegistryHolder().key()) }
     }
 }

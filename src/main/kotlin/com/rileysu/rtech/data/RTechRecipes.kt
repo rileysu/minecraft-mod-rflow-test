@@ -1,6 +1,7 @@
 package com.rileysu.rtech.data
 
 import com.rileysu.rtech.RTechContent
+import com.rileysu.rtech.material.Tier
 import net.minecraft.advancements.Advancement
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.recipes.RecipeCategory
@@ -67,9 +68,19 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
             .requires(tag(RTechTags.STEEL_INGOTS), STEEL_INGOTS_PER_KIT)
             .unlockedBy("has_steel_casing", has(steelCasing))
             .save(output)
+
+        RTechContent.CABLES.forEach { cable ->
+            val ingots = if (cable.tier == Tier.ONE) RTechTags.BRONZE_INGOTS else RTechTags.STEEL_INGOTS
+            shaped(RecipeCategory.REDSTONE, cable.item.get(), CABLES_PER_CRAFT)
+                .define('#', ingots)
+                .pattern("###")
+                .unlockedBy("has_${cable.tier.signature.id}_ingot", has(ingots))
+                .save(output)
+        }
     }
 
     private companion object {
+        const val CABLES_PER_CRAFT = 6
         const val CASINGS_PER_CRAFT = 2
         const val COPPER_INGOTS_PER_MACHINE = 2
         const val STEEL_INGOTS_PER_KIT = 4

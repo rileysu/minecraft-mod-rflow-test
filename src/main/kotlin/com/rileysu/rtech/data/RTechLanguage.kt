@@ -17,6 +17,7 @@ class RTechLanguage(output: PackOutput) : LanguageProvider(output, RTech.MOD_ID,
                 add("${registered.block.get().descriptionId}.tier_${tier.number}", "${tier.signature.displayName} ${machine.displayName}")
             }
         }
+        RTechContent.CABLES.forEach { add(it.block.get(), "${it.tier.signature.displayName} Cable") }
         add(RTechContent.BRONZE_CASING.get(), "Bronze Casing")
         add(RTechContent.STEEL_CASING.get(), "Steel Casing")
         add(RTechContent.STEEL_UPGRADE_KIT.get(), "Steel Upgrade Kit")
