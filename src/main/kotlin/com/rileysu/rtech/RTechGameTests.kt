@@ -1,6 +1,7 @@
 package com.rileysu.rtech
 
 import com.rileysu.rtech.machine.MachineGameTests
+import com.rileysu.rtech.machine.MachineMenuGameTests
 import java.util.function.Consumer
 import java.util.function.Supplier
 import net.minecraft.core.BlockPos
@@ -49,7 +50,7 @@ class RTechGameTests {
         }
 
         /** Every RTech GameTest. Each feature adds its tests here. */
-        private val ALL: List<RTechGameTest> = listOf(SMOKE) + MachineGameTests.ALL
+        private val ALL: List<RTechGameTest> = listOf(SMOKE) + MachineGameTests.ALL + MachineMenuGameTests.ALL
 
         /** Registers each test function in the game test function registry. */
         @JvmStatic

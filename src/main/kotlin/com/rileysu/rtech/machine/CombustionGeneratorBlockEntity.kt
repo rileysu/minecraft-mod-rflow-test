@@ -35,6 +35,11 @@ class CombustionGeneratorBlockEntity(type: BlockEntityType<*>, pos: BlockPos, st
     var burnRemaining: Int = 0
         private set
 
+    /** The burn time of the item that started the burn, which [burnRemaining] counts down from. */
+    private var burnTotal: Int = 0
+
+    override val progress: Progress get() = Progress(burnRemaining, burnTotal)
+
     override fun tick(level: ServerLevel) {
         val stats = GeneratorStats.of(tier)
         val startCost = GeneratorStats.energyOf(stats.burnPerTick)
@@ -60,6 +65,7 @@ class CombustionGeneratorBlockEntity(type: BlockEntityType<*>, pos: BlockPos, st
         inventory.shrink(FUEL)
         if (!remainder.isEmpty) inventory.add(REMAINDER, remainder)
         burnRemaining = burnTime
+        burnTotal = burnTime
     }
 
     private fun burnTime(level: ServerLevel, fuel: ItemStack): Int {
@@ -78,11 +84,13 @@ class CombustionGeneratorBlockEntity(type: BlockEntityType<*>, pos: BlockPos, st
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
         burnRemaining = input.getIntOr(BURN_KEY, 0)
+        burnTotal = input.getIntOr(BURN_TOTAL_KEY, burnRemaining)
     }
 
     override fun saveAdditional(output: ValueOutput) {
         super.saveAdditional(output)
         output.putInt(BURN_KEY, burnRemaining)
+        output.putInt(BURN_TOTAL_KEY, burnTotal)
     }
 
     companion object {
@@ -91,5 +99,6 @@ class CombustionGeneratorBlockEntity(type: BlockEntityType<*>, pos: BlockPos, st
         const val FUEL = 0
         val REMAINDER = LAYOUT.output()
         private const val BURN_KEY = "burn_remaining"
+        private const val BURN_TOTAL_KEY = "burn_total"
     }
 }
