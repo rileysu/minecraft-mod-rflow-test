@@ -1,5 +1,6 @@
 package com.rileysu.rtech.tool
 
+import com.rileysu.rtech.RTech
 import com.rileysu.rtech.RTechContent
 import com.rileysu.rtech.RTechGameTest
 import com.rileysu.rtech.energy.CableBlock
@@ -9,10 +10,15 @@ import com.rileysu.rtech.machine.ElectricFurnaceBlockEntity
 import com.rileysu.rtech.machine.MachineBlock
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.core.registries.Registries
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceKey
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.item.crafting.RecipeManager
+import net.minecraft.world.item.crafting.ShapedRecipe
 import net.minecraft.world.level.GameType
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
@@ -57,6 +63,15 @@ object WrenchGameTests {
             helper.setBlock(FURNACE, RTechContent.ELECTRIC_FURNACE.block.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH))
             helper.wrench(FURNACE, Direction.UP)
             helper.assertValueEqual(helper.getBlockState(FURNACE).getValue(MachineBlock.FACING), Direction.EAST, "facing after one use")
+            helper.succeed()
+        },
+
+        RTechGameTest("wrench_recipe_takes_3_ingots_in_a_y", 20) { helper ->
+            val key = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(RTech.MOD_ID, "wrench"))
+            val recipe = (helper.getLevel().recipeAccess() as RecipeManager).byKey(key)
+                .orElseThrow { helper.assertionException("no wrench recipe") }.value() as ShapedRecipe
+            val ingots = recipe.pattern.ingredients().count { it.isPresent }
+            helper.assertValueEqual(ingots, 3, "ingots in the Wrench recipe")
             helper.succeed()
         },
     )

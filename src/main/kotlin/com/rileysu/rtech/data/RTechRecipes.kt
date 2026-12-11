@@ -76,7 +76,6 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
             .define('#', RTechTags.BRONZE_INGOTS)
             .pattern("# #")
             .pattern(" # ")
-            .pattern(" # ")
             .unlockedBy("has_bronze_ingot", has(RTechTags.BRONZE_INGOTS))
             .save(output)
 
