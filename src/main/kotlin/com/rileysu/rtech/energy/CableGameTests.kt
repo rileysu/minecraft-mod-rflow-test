@@ -99,6 +99,7 @@ object CableGameTests {
             Transaction.openRoot().use { tx -> handler.insert(1_000, tx) }
             helper.assertTrue(!level.hasChunkAt(edge.east()), "the chunk east of the edge was loaded by the network")
             chunk.setBlockState(edge, Blocks.AIR.defaultBlockState(), 0)
+            EnergyNetworkEvents.networksOf(level).changed(edge)
             helper.succeed()
         },
 
