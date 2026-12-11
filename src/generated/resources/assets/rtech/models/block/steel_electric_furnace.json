@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "rtech:block/steel_electric_furnace_front",
+    "side": "rtech:block/steel_casing",
+    "top": "rtech:block/steel_casing"
+  }
+}

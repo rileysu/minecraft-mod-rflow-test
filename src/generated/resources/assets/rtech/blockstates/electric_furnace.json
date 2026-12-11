@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "facing=east,tier=1": {
+      "model": "rtech:block/bronze_electric_furnace",
+      "y": 90
+    },
+    "facing=east,tier=2": {
+      "model": "rtech:block/steel_electric_furnace",
+      "y": 90
+    },
+    "facing=east,tier=3": {
+      "model": "rtech:block/invar_electric_furnace",
+      "y": 90
+    },
+    "facing=east,tier=4": {
+      "model": "rtech:block/titanium_electric_furnace",
+      "y": 90
+    },
+    "facing=east,tier=5": {
+      "model": "rtech:block/endsteel_electric_furnace",
+      "y": 90
+    },
+    "facing=north,tier=1": {
+      "model": "rtech:block/bronze_electric_furnace"
+    },
+    "facing=north,tier=2": {
+      "model": "rtech:block/steel_electric_furnace"
+    },
+    "facing=north,tier=3": {
+      "model": "rtech:block/invar_electric_furnace"
+    },
+    "facing=north,tier=4": {
+      "model": "rtech:block/titanium_electric_furnace"
+    },
+    "facing=north,tier=5": {
+      "model": "rtech:block/endsteel_electric_furnace"
+    },
+    "facing=south,tier=1": {
+      "model": "rtech:block/bronze_electric_furnace",
+      "y": 180
+    },
+    "facing=south,tier=2": {
+      "model": "rtech:block/steel_electric_furnace",
+      "y": 180
+    },
+    "facing=south,tier=3": {
+      "model": "rtech:block/invar_electric_furnace",
+      "y": 180
+    },
+    "facing=south,tier=4": {
+      "model": "rtech:block/titanium_electric_furnace",
+      "y": 180
+    },
+    "facing=south,tier=5": {
+      "model": "rtech:block/endsteel_electric_furnace",
+      "y": 180
+    },
+    "facing=west,tier=1": {
+      "model": "rtech:block/bronze_electric_furnace",
+      "y": 270
+    },
+    "facing=west,tier=2": {
+      "model": "rtech:block/steel_electric_furnace",
+      "y": 270
+    },
+    "facing=west,tier=3": {
+      "model": "rtech:block/invar_electric_furnace",
+      "y": 270
+    },
+    "facing=west,tier=4": {
+      "model": "rtech:block/titanium_electric_furnace",
+      "y": 270
+    },
+    "facing=west,tier=5": {
+      "model": "rtech:block/endsteel_electric_furnace",
+      "y": 270
+    }
+  }
+}
