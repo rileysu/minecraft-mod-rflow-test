@@ -1,0 +1,120 @@
+package com.rileysu.rtech.machine
+
+import com.rileysu.rtech.RTechComponents
+import com.rileysu.rtech.material.Tier
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+import net.minecraft.core.component.DataComponentGetter
+import net.minecraft.core.component.DataComponentMap
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.Containers
+import net.minecraft.world.level.block.entity.BlockEntity
+import net.minecraft.world.level.block.entity.BlockEntityType
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
+import net.neoforged.neoforge.capabilities.Capabilities
+import net.neoforged.neoforge.transfer.ResourceHandler
+import net.neoforged.neoforge.transfer.energy.EnergyHandler
+import net.neoforged.neoforge.transfer.item.ItemResource
+import net.neoforged.neoforge.transfer.transaction.Transaction
+
+/**
+ * The base every RTech machine builds on: a [tier] read from the block's `tier` blockstate, an [energy] buffer
+ * sized by it, an [inventory] and the capabilities that expose them. A machine only says how big its buffer is
+ * at each tier ([ports]), which slots it has ([layout]) and what it does each tick ([tick]).
+ *
+ * The base keeps tier and energy in data components when the block drops and restores them when it is placed
+ * (ADR 0014), drops the inventory like a furnace, and saves energy and inventory with the block.
+ * Item faces are fixed like a vanilla furnace's, input on top and output on the bottom (ADR 0015).
+ */
+abstract class MachineBlockEntity(
+    type: BlockEntityType<*>,
+    pos: BlockPos,
+    state: BlockState,
+    layout: SlotLayout,
+    private val ports: (Tier) -> EnergyPorts,
+    accepts: (slot: Int, ItemResource) -> Boolean = { _, _ -> true },
+) : BlockEntity(type, pos, state) {
+
+    /** The tier the block's `tier` blockstate holds. */
+    val tier: Tier get() = Tier.of(blockState.getValue(MachineBlock.TIER))
+
+    val energy: MachineEnergy = MachineEnergy(ports(Tier.of(state.getValue(MachineBlock.TIER)))) { setChanged() }
+
+    val inventory: MachineInventory = MachineInventory(layout, accepts) { setChanged() }
+
+    /** Runs once per server tick. */
+    abstract fun tick(level: ServerLevel)
+
+    /** The `EnergyHandler` on [side]: the same buffer on every face, `null` meaning no face. */
+    @Suppress("UNUSED_PARAMETER")
+    fun energyHandler(side: Direction?): EnergyHandler = energy
+
+    /** The item handler on [side]: the input slots on top, the output slots on the bottom, none on the sides. */
+    fun itemHandler(side: Direction?): ResourceHandler<ItemResource>? = when (side) {
+        Direction.UP -> inventory.inputView
+        Direction.DOWN -> inventory.outputView
+        null -> inventory
+        else -> null
+    }
+
+    /**
+     * Pushes up to the machine's output into the energy handlers on the adjacent faces, evenly (ADR 0028).
+     * Each handler is asked what it accepts in a transaction that is not committed, the energy is shared with
+     * [EvenSplit], and the shares are inserted and taken from the buffer in one committed transaction.
+     */
+    protected fun pushEnergy(level: ServerLevel) {
+        val targets = Direction.entries.mapNotNull { side ->
+            level.getCapability(Capabilities.Energy.BLOCK, blockPos.relative(side), side.opposite)
+        }
+        Transaction.openRoot().use { transaction ->
+            val available = Transaction.open(transaction).use { probe -> energy.extract(energy.stored, probe) }
+            val accepted = targets.map { target ->
+                Transaction.open(transaction).use { probe -> target.insert(available, probe) }
+            }
+            val sent = targets.zip(EvenSplit.share(available, accepted)).sumOf { (target, share) ->
+                if (share > 0) target.insert(share, transaction) else 0
+            }
+            energy.extract(sent, transaction)
+            transaction.commit()
+        }
+    }
+
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        energy.set(input.getIntOr(ENERGY_KEY, 0).coerceIn(0, energy.capacityAsInt))
+        inventory.deserialize(input)
+    }
+
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        output.putInt(ENERGY_KEY, energy.stored)
+        inventory.serialize(output)
+    }
+
+    override fun collectImplicitComponents(components: DataComponentMap.Builder) {
+        super.collectImplicitComponents(components)
+        components.set(RTechComponents.TIER.get(), tier)
+        if (energy.stored > 0) components.set(RTechComponents.ENERGY.get(), energy.stored)
+    }
+
+    override fun applyImplicitComponents(components: DataComponentGetter) {
+        super.applyImplicitComponents(components)
+        components.get(RTechComponents.ENERGY.get())?.let { energy.set(it.coerceIn(0, energy.capacityAsInt)) }
+    }
+
+    override fun setBlockState(blockState: BlockState) {
+        super.setBlockState(blockState)
+        energy.retune(ports(tier))
+    }
+
+    override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
+        super.preRemoveSideEffects(pos, state)
+        level?.let { Containers.dropContents(it, pos, inventory.copyToList()) }
+    }
+
+    private companion object {
+        const val ENERGY_KEY = "energy"
+    }
+}

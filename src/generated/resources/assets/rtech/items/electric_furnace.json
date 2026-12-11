@@ -1,0 +1,48 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "rtech:block/bronze_electric_furnace"
+        },
+        "when": 1
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "rtech:block/steel_electric_furnace"
+        },
+        "when": 2
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "rtech:block/invar_electric_furnace"
+        },
+        "when": 3
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "rtech:block/titanium_electric_furnace"
+        },
+        "when": 4
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "rtech:block/endsteel_electric_furnace"
+        },
+        "when": 5
+      }
+    ],
+    "component": "rtech:tier",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "rtech:block/bronze_electric_furnace"
+    },
+    "property": "minecraft:component"
+  }
+}

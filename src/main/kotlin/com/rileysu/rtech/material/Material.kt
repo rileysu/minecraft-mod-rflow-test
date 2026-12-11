@@ -57,5 +57,8 @@ enum class Material(
     /** The material's id, eg `tin`. */
     val id: String = name.lowercase()
 
+    /** The material's name, eg `Tin`. */
+    val displayName: String = id.replaceFirstChar(Char::uppercase)
+
     fun textureName(form: Form): String = renamed[form] ?: form.textureName(id)
 }

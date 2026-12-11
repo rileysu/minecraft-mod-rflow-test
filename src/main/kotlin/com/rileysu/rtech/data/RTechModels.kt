@@ -1,0 +1,76 @@
+package com.rileysu.rtech.data
+
+import com.rileysu.rtech.RTech
+import com.rileysu.rtech.RTechComponents
+import com.rileysu.rtech.RTechContent
+import com.rileysu.rtech.RegisteredMachine
+import com.rileysu.rtech.machine.MachineBlock
+import com.rileysu.rtech.material.Tier
+import java.util.stream.Stream
+import net.minecraft.client.data.models.BlockModelGenerators
+import net.minecraft.client.data.models.ItemModelGenerators
+import net.minecraft.client.data.models.ModelProvider
+import net.minecraft.client.data.models.blockstates.MultiVariantGenerator
+import net.minecraft.client.data.models.blockstates.PropertyDispatch
+import net.minecraft.client.data.models.model.ItemModelUtils
+import net.minecraft.client.data.models.model.ModelTemplates
+import net.minecraft.client.data.models.model.TextureMapping
+import net.minecraft.client.data.models.model.TextureSlot
+import net.minecraft.client.renderer.item.properties.select.ComponentContents
+import net.minecraft.client.resources.model.sprite.Material
+import net.minecraft.core.Holder
+import net.minecraft.data.PackOutput
+import net.minecraft.resources.Identifier
+import net.minecraft.world.item.Item
+import net.minecraft.world.level.block.Block
+
+/**
+ * Machine models: the tier's casing texture on 5 faces and the tier's front texture on the `facing` side, which
+ * is the placeholder front until that machine's front is drawn (ADR 0021). A machine item shows the model of the
+ * tier in its `rtech:tier` component.
+ */
+class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
+
+    override fun registerModels(blockModels: BlockModelGenerators, itemModels: ItemModelGenerators) {
+        RTechContent.MACHINES.forEach { registerMachine(it, blockModels) }
+        val casing = RTechContent.BRONZE_CASING.get()
+        val casingModel = ModelTemplates.FLAT_ITEM.create(casing, TextureMapping.layer0(blockTexture("bronze_casing")), blockModels.modelOutput)
+        blockModels.registerSimpleItemModel(casing, casingModel)
+    }
+
+    private fun registerMachine(registered: RegisteredMachine<*>, blockModels: BlockModelGenerators) {
+        val machine = registered.machine
+        val modelOf: Map<Tier, Identifier> = Tier.entries.filter { it in machine.tiers }.associateWith { tier ->
+            val casing = blockTexture("${tier.signature.id}_casing")
+            val front = blockTexture("${tier.signature.id}_${machine.id}_front")
+            ModelTemplates.CUBE_ORIENTABLE.create(
+                Identifier.fromNamespaceAndPath(RTech.MOD_ID, "block/${tier.signature.id}_${machine.id}"),
+                TextureMapping().put(TextureSlot.TOP, casing).put(TextureSlot.SIDE, casing).put(TextureSlot.FRONT, front),
+                blockModels.modelOutput,
+            )
+        }
+        // Tiers outside the machine's range are never placed, so they borrow the nearest model to keep the blockstate total.
+        fun modelAt(number: Int): Identifier = modelOf.getValue(Tier.of(number).coerceIn(machine.tiers.start, machine.tiers.endInclusive))
+
+        blockModels.blockStateOutput.accept(
+            MultiVariantGenerator.dispatch(registered.block.get())
+                .with(PropertyDispatch.initial(MachineBlock.TIER).generate { BlockModelGenerators.plainVariant(modelAt(it)) })
+                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING),
+        )
+        blockModels.itemModelOutput.accept(
+            registered.item.get(),
+            ItemModelUtils.select(
+                ComponentContents(RTechComponents.TIER.get()),
+                ItemModelUtils.plainModel(modelOf.getValue(machine.tiers.start)),
+                modelOf.map { (tier, model) -> ItemModelUtils.`when`(tier, ItemModelUtils.plainModel(model)) },
+            ),
+        )
+    }
+
+    private fun blockTexture(name: String) = Material(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "block/$name"))
+
+    override fun getKnownBlocks(): Stream<out Holder<Block>> = RTechContent.MACHINES.stream().map { it.block }
+
+    override fun getKnownItems(): Stream<out Holder<Item>> =
+        Stream.concat(RTechContent.MACHINES.stream().map { it.item }, Stream.of(RTechContent.BRONZE_CASING))
+}
