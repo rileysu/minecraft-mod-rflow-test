@@ -6,7 +6,15 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponentGetter
 import net.minecraft.core.component.DataComponentMap
+import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.MenuProvider
+import net.minecraft.world.entity.player.Inventory
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.inventory.AbstractContainerMenu
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.Level
 import net.minecraft.world.Containers
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
@@ -32,10 +40,10 @@ abstract class MachineBlockEntity(
     type: BlockEntityType<*>,
     pos: BlockPos,
     state: BlockState,
-    layout: SlotLayout,
+    val layout: SlotLayout,
     private val ports: (Tier) -> EnergyPorts,
-    accepts: (slot: Int, ItemResource) -> Boolean = { _, _ -> true },
-) : BlockEntity(type, pos, state) {
+    private val accepts: (slot: Int, ItemResource) -> Boolean = { _, _ -> true },
+) : BlockEntity(type, pos, state), MenuProvider {
 
     /** The tier the block's `tier` blockstate holds. */
     val tier: Tier get() = Tier.of(blockState.getValue(MachineBlock.TIER))
@@ -46,6 +54,27 @@ abstract class MachineBlockEntity(
 
     /** Runs once per server tick. */
     abstract fun tick(level: ServerLevel)
+
+    /** How far the machine is through its work; a machine that works says so by overriding this. */
+    open val progress: Progress get() = Progress.NONE
+
+    /** What the machine's screen shows now. */
+    val status: MachineStatus get() = MachineStatus(energy.stored, energy.capacityAsInt, progress)
+
+    /** Whether a stack may be put in an input slot by hand in [level]; a machine with recipes narrows this to them. */
+    open fun inputFilter(level: Level): (ItemStack) -> Boolean = { true }
+
+    /** Runs when [player] takes the machine's output through its screen. */
+    open fun onOutputTaken(player: ServerPlayer) {}
+
+    /** An empty inventory shaped like this machine's, for the client side of its screen to mirror the server's slots. */
+    fun detachedInventory(): MachineInventory = MachineInventory(layout, accepts) {}
+
+    /** The machine's name with its tier, eg `Bronze Combustion Generator`. */
+    override fun getDisplayName(): Component = Component.translatable("${blockState.block.descriptionId}.tier_${tier.number}")
+
+    override fun createMenu(containerId: Int, inventory: Inventory, player: Player): AbstractContainerMenu =
+        MachineMenu.onServer(containerId, inventory, this)
 
     /** The `EnergyHandler` on [side]: the same buffer on every face, `null` meaning no face. */
     @Suppress("UNUSED_PARAMETER")

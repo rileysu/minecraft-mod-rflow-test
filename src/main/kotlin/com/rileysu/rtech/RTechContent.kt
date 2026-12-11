@@ -72,6 +72,7 @@ object RTechContent {
     /** Registers everything on the mod event bus. */
     fun register(bus: IEventBus) {
         RTechComponents.REGISTER.register(bus)
+        RTechMenus.REGISTER.register(bus)
         BLOCKS.register(bus)
         ITEMS.register(bus)
         BLOCK_ENTITIES.register(bus)

@@ -3,7 +3,7 @@ package com.rileysu.rtech.machine
 import com.rileysu.rtech.material.Tier
 
 /** An RTech machine type, eg `crusher`, placed at any tier in [tiers] (ADR 0014). */
-data class Machine(val id: String, val tiers: ClosedRange<Tier>) {
+data class Machine(val id: String, val tiers: ClosedRange<Tier>, val progress: ProgressStyle = ProgressStyle.ARROW) {
 
     /** The machine's name without its tier, eg `Combustion Generator`. */
     val displayName: String get() = id.split('_').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
@@ -12,7 +12,7 @@ data class Machine(val id: String, val tiers: ClosedRange<Tier>) {
     fun accepts(kit: Tier, at: Tier): Boolean = kit.number == at.number + 1 && kit in tiers
 
     companion object {
-        val COMBUSTION_GENERATOR = Machine("combustion_generator", Tier.ONE..Tier.TWO)
+        val COMBUSTION_GENERATOR = Machine("combustion_generator", Tier.ONE..Tier.TWO, ProgressStyle.FLAME)
         val ELECTRIC_FURNACE = Machine("electric_furnace", Tier.ONE..Tier.FIVE)
 
         /** Every RTech machine. Tier content adds each machine here, and datagen makes its front textures. */

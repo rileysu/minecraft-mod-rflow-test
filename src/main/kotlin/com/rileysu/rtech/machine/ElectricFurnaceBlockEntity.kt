@@ -5,7 +5,10 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.ExperienceOrb
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.RecipeManager
+import net.minecraft.world.item.crafting.RecipePropertySet
+import net.minecraft.world.level.Level
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.item.crafting.SingleRecipeInput
 import net.minecraft.world.level.block.entity.BlockEntityType
@@ -23,7 +26,9 @@ class ElectricFurnaceBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state:
     MachineBlockEntity(type, pos, state, LAYOUT, ports = { tier -> EnergyPorts.Consumer(ProcessorStats.of(tier).buffer) }) {
 
     private val recipes = RecipeManager.createCheck(RecipeType.SMELTING)
-    private var progress = 0
+    private var done = 0
+
+    override val progress: Progress get() = Progress(done, ProcessorStats.PROGRESS_PER_OPERATION)
 
     /** Experience from the recipes smelted since a player last took the output. */
     var experience: Float = 0f
@@ -34,14 +39,14 @@ class ElectricFurnaceBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state:
         val recipe = recipes.getRecipeFor(input, level).orElse(null)
         val result = recipe?.value()?.assemble(input)
         if (recipe == null || result == null || result.isEmpty || !inventory.fits(OUTPUT, result)) {
-            progress = 0
+            done = 0
             return
         }
         val stats = ProcessorStats.of(tier)
         if (!energy.spend(stats.fePerTick)) return
-        progress += stats.progressPerTick
-        if (progress >= ProcessorStats.PROGRESS_PER_OPERATION) {
-            progress = 0
+        done += stats.progressPerTick
+        if (done >= ProcessorStats.PROGRESS_PER_OPERATION) {
+            done = 0
             inventory.shrink(INPUT)
             inventory.add(OUTPUT, result)
             experience += recipe.value().experience()
@@ -51,6 +56,12 @@ class ElectricFurnaceBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state:
 
     /** Gives [player] the experience kept, as a player taking the output does, and keeps none. */
     fun awardExperience(player: ServerPlayer) = popExperience(player.level(), player.position())
+
+    /** Only what a vanilla furnace smelts goes in by hand. */
+    override fun inputFilter(level: Level): (ItemStack) -> Boolean =
+        level.recipeAccess().propertySet(RecipePropertySet.FURNACE_INPUT).let { accepted -> { stack -> accepted.test(stack) } }
+
+    override fun onOutputTaken(player: ServerPlayer) = awardExperience(player)
 
     override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
         super.preRemoveSideEffects(pos, state)
@@ -68,13 +79,13 @@ class ElectricFurnaceBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state:
 
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
-        progress = input.getIntOr(PROGRESS_KEY, 0)
+        done = input.getIntOr(PROGRESS_KEY, 0)
         experience = input.getFloatOr(EXPERIENCE_KEY, 0f)
     }
 
     override fun saveAdditional(output: ValueOutput) {
         super.saveAdditional(output)
-        output.putInt(PROGRESS_KEY, progress)
+        output.putInt(PROGRESS_KEY, done)
         output.putFloat(EXPERIENCE_KEY, experience)
     }
 
