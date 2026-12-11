@@ -6,6 +6,8 @@ import com.rileysu.rtech.machine.Machine
 import com.rileysu.rtech.machine.MachineBlock
 import com.rileysu.rtech.machine.MachineBlockEntity
 import com.rileysu.rtech.machine.MachineItem
+import com.rileysu.rtech.machine.UpgradeKitItem
+import com.rileysu.rtech.material.Tier
 import java.util.function.Supplier
 import java.util.function.UnaryOperator
 import net.minecraft.core.BlockPos
@@ -56,6 +58,13 @@ object RTechContent {
 
     /** The tier 1 crafting part every tier 1 machine is built around (ADR 0027). */
     val BRONZE_CASING: DeferredItem<Item> = ITEMS.registerSimpleItem("bronze_casing")
+
+    /** The tier 2 crafting part (ADR 0027). */
+    val STEEL_CASING: DeferredItem<Item> = ITEMS.registerSimpleItem("steel_casing")
+
+    /** Raises a placed machine from tier 1 to tier 2, keeping its contents and energy (ADR 0014). */
+    val STEEL_UPGRADE_KIT: DeferredItem<UpgradeKitItem> =
+        ITEMS.registerItem("steel_upgrade_kit", { properties -> UpgradeKitItem(properties, Tier.TWO) })
 
     /** Every registered machine. */
     val MACHINES: List<RegisteredMachine<*>> get() = registered
