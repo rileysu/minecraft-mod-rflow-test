@@ -1,5 +1,6 @@
 package com.rileysu.rtech.machine
 
+import com.rileysu.rtech.energy.LimitedEnergyHandler
 import com.rileysu.rtech.energy.TickBudgets
 import net.minecraft.core.Direction
 import net.neoforged.neoforge.transfer.energy.EnergyHandler
@@ -17,7 +18,9 @@ class TickLimitedEnergy(
     private val budgets: TickBudgets<EnergyPort>,
     side: Direction?,
     private val limit: () -> Int,
-) : EnergyHandler {
+) : LimitedEnergyHandler {
+    override val unlimited: EnergyHandler get() = delegate
+
     private val inPort = EnergyPort(side, inserting = true)
     private val outPort = EnergyPort(side, inserting = false)
 

@@ -6,6 +6,7 @@ import com.rileysu.rtech.RTechContent
 import com.rileysu.rtech.RTechGameTest
 import com.rileysu.rtech.RegisteredCable
 import com.rileysu.rtech.RegisteredMachine
+import com.rileysu.rtech.energy.EnergyNetworkEvents
 import com.rileysu.rtech.material.Tier
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -126,6 +127,21 @@ object BatteryGameTests {
             helper.runAfterDelay(30) {
                 helper.assertValueEqual(helper.battery(line(1)).energy.stored, 50_000, "full side")
                 helper.assertValueEqual(helper.battery(line(-1)).energy.stored, 0, "empty side")
+                helper.succeed()
+            }
+        },
+
+        RTechGameTest("a_battery_with_its_inbound_budget_spent_is_still_storage_and_feeds_no_battery", 40) { helper ->
+            helper.place(RTechContent.BRONZE_CABLE, line(0))
+            helper.place(RTechContent.BATTERY, line(1))
+            helper.place(RTechContent.BATTERY, line(-1))
+            helper.battery(line(1)).energy.set(50_000)
+
+            helper.runAfterDelay(2) {
+                // Spends the inbound budget of the full Battery's cable face, then ticks the network in the same tick.
+                helper.insertEnergy(line(1), Direction.WEST, Int.MAX_VALUE)
+                EnergyNetworkEvents.networksOf(helper.getLevel()).tick()
+                helper.assertValueEqual(helper.battery(line(-1)).energy.stored, 0, "empty side after the tick")
                 helper.succeed()
             }
         },

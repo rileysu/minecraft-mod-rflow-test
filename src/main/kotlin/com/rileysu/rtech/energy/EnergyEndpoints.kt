@@ -14,13 +14,23 @@ internal class EnergyConnection(
     val spend: (Int, TransactionContext) -> Unit,
 )
 
+/**
+ * An `EnergyHandler` that limits what a call moves, such as per tick. A network classifies a block as provider,
+ * consumer or storage from the [unlimited] handler, so that a spent limit does not change what the block is.
+ */
+interface LimitedEnergyHandler : EnergyHandler {
+    /** The same energy without the limit. */
+    val unlimited: EnergyHandler
+}
+
 /** Reads a block's `EnergyHandler` as an [EnergyEndpoint] and moves energy between two of them. */
 internal object EnergyEndpoints {
 
     /**
      * What [handler] is to a network whose connection has [cap], or `null` when it can neither give nor take now.
-     * A block that both gives and takes at some point is storage even when it is full or empty, so a full Battery
-     * is not a provider. Every probe is rolled back, nested in [parent] when there is one.
+     * The amounts are what it allows now, but the role does not depend on the tick: a block that both gives and
+     * takes at some point is storage even when it is full, empty or out of per tick budget, so such a Battery is
+     * never a provider. Every probe is rolled back, nested in [parent] when there is one.
      */
     fun read(
         handler: EnergyHandler,
@@ -30,24 +40,19 @@ internal object EnergyEndpoints {
     ): EnergyConnection? {
         val room = rolledBack(parent) { handler.insert(Int.MAX_VALUE, it) }
         val available = rolledBack(parent) { handler.extract(Int.MAX_VALUE, it) }
+        if (room == 0 && available == 0) return null
         val endpoint = when {
-            room > 0 && available > 0 -> EnergyEndpoint.Storage(room, available, cap)
-            available > 0 ->
-                if (rolledBack(parent) { handler.extract(Int.MAX_VALUE, it); handler.insert(1, it) > 0 }) {
-                    EnergyEndpoint.Storage(room, available, cap)
-                } else {
-                    EnergyEndpoint.Provider(available, cap)
-                }
-            room > 0 ->
-                if (rolledBack(parent) { handler.insert(Int.MAX_VALUE, it); handler.extract(1, it) > 0 }) {
-                    EnergyEndpoint.Storage(room, available, cap)
-                } else {
-                    EnergyEndpoint.Consumer(room, cap)
-                }
-            else -> return null
+            isStorage((handler as? LimitedEnergyHandler)?.unlimited ?: handler, parent) -> EnergyEndpoint.Storage(room, available, cap)
+            available > 0 -> EnergyEndpoint.Provider(available, cap)
+            else -> EnergyEndpoint.Consumer(room, cap)
         }
         return EnergyConnection(handler, endpoint, spend)
     }
+
+    /** Whether [handler] can both give and take, whatever it holds now: giving frees room and taking makes something to give. */
+    private fun isStorage(handler: EnergyHandler, parent: TransactionContext?): Boolean =
+        rolledBack(parent) { handler.extract(Int.MAX_VALUE, it) > 0 && handler.insert(1, it) > 0 } ||
+            rolledBack(parent) { handler.insert(Int.MAX_VALUE, it) > 0 && handler.extract(1, it) > 0 }
 
     /** Moves up to [amount] FE from [from] to [to] in one transaction, as much as both allow, and returns what moved. */
     fun move(from: EnergyConnection, to: EnergyConnection, amount: Int): Int =
