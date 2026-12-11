@@ -82,6 +82,21 @@ class CableBlock(properties: Properties, val tier: Tier) : Block(properties) {
         EnergyNetworkEvents.networksOf(level).changed(pos)
     }
 
+    /**
+     * Switches the connection on [face] off, or back on to whatever the neighbour offers, and tells the level's
+     * networks. A disabled face joins no cable and reaches no endpoint.
+     */
+    fun toggle(state: BlockState, level: ServerLevel, pos: BlockPos, face: Direction) {
+        val property = CONNECTIONS.getValue(face)
+        val toggled = if (state.getValue(property) == CableConnection.DISABLED) {
+            state.setValue(property, connectionTo(level, pos.relative(face), face.opposite))
+        } else {
+            state.setValue(property, CableConnection.DISABLED)
+        }
+        level.setBlock(pos, toggled, UPDATE_ALL)
+        EnergyNetworkEvents.networksOf(level).changed(pos)
+    }
+
     /** [state] with each face re-read from its neighbour; a [CableConnection.DISABLED] face stays disabled. */
     private fun connected(state: BlockState, level: Level, pos: BlockPos): BlockState =
         Direction.entries.fold(state) { current, face ->
