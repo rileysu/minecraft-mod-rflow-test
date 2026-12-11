@@ -6,5 +6,13 @@ enum class Tier(val signature: Material) {
     TWO(Material.STEEL),
     THREE(Material.INVAR),
     FOUR(Material.TITANIUM),
-    FIVE(Material.ENDSTEEL),
+    FIVE(Material.ENDSTEEL);
+
+    /** The tier's number, 1 to 5, as the `tier` blockstate and the `rtech:tier` component hold it. */
+    val number: Int get() = ordinal + 1
+
+    companion object {
+        /** The tier numbered [number], which must be 1 to 5. */
+        fun of(number: Int): Tier = entries[number - 1]
+    }
 }

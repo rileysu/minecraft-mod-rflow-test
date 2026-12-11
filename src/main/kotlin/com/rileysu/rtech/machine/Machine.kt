@@ -5,8 +5,14 @@ import com.rileysu.rtech.material.Tier
 /** An RTech machine type, eg `crusher`, placed at any tier in [tiers] (ADR 0014). */
 data class Machine(val id: String, val tiers: ClosedRange<Tier>) {
 
+    /** The machine's name without its tier, eg `Combustion Generator`. */
+    val displayName: String get() = id.split('_').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
+
     companion object {
+        val COMBUSTION_GENERATOR = Machine("combustion_generator", Tier.ONE..Tier.TWO)
+        val ELECTRIC_FURNACE = Machine("electric_furnace", Tier.ONE..Tier.FIVE)
+
         /** Every RTech machine. Tier content adds each machine here, and datagen makes its front textures. */
-        val ALL: List<Machine> = emptyList()
+        val ALL: List<Machine> = listOf(COMBUSTION_GENERATOR, ELECTRIC_FURNACE)
     }
 }

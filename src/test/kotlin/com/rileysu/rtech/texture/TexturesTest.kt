@@ -36,14 +36,14 @@ class TexturesTest {
 
     @Test
     fun `renders every material, form and tier texture at its vanilla style path`() {
-        val rendered = Textures.render(templates).keys.map { it.resource }
+        val rendered = Textures.render(templates, machines = emptyList()).keys.map { it.resource }
 
         assertEquals(EXPECTED.values.flatten().map { "assets/rtech/textures/$it.png" }.sorted(), rendered.sorted())
     }
 
     @Test
     fun `every texture is 16 by 16 and uses only its Palette and full transparency`() {
-        val rendered = Textures.render(templates).mapKeys { (path, _) -> path.resource }
+        val rendered = Textures.render(templates, machines = emptyList()).mapKeys { (path, _) -> path.resource }
 
         EXPECTED.forEach { (material, paths) ->
             val allowed = with(material.palette) { listOf(darkest, dark, mid, light, lightest) }.opaque() + TRANSPARENT
