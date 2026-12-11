@@ -10,13 +10,17 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext
  * One set of connected [CableBlock]s of any tier, with the blocks they touch (ADR 0028). It holds no energy: each
  * tick it reads what it touches fresh from the world and moves energy between those blocks.
  */
-class EnergyNetwork internal constructor(private val level: ServerLevel, val cables: Set<BlockPos>) {
+class EnergyNetwork internal constructor(
+    private val level: ServerLevel,
+    val cables: Set<BlockPos>,
+    private val budgets: TickBudgets<CableFace>,
+) {
 
     /** Moves one tick of energy between the blocks the network touches. */
     internal fun tick() {
         val connections = connections(parent = null)
         NetworkSharing.share(connections.map { it.endpoint }).forEach {
-            EnergyEndpoints.move(connections[it.from].handler, connections[it.to].handler, it.amount)
+            EnergyEndpoints.move(connections[it.from], connections[it.to], it.amount)
         }
     }
 
@@ -29,17 +33,26 @@ class EnergyNetwork internal constructor(private val level: ServerLevel, val cab
         val source = EnergyEndpoint.Provider(amount, cap = Int.MAX_VALUE)
         return NetworkSharing.share(listOf(source) + takers.map { it.endpoint })
             .filter { it.from == 0 }
-            .sumOf { takers[it.to - 1].handler.insert(it.amount, transaction) }
+            .sumOf { transfer ->
+                val taker = takers[transfer.to - 1]
+                taker.handler.insert(transfer.amount, transaction).also { taker.spend(it, transaction) }
+            }
     }
 
-    /** Each endpoint face of each cable, capped by that cable's tier. */
+    /** Each endpoint face of each cable, capped by what that cable's tier still allows this tick. */
     private fun connections(parent: TransactionContext?): List<EnergyConnection> = cables.flatMap { cablePos ->
         val state = level.getBlockState(cablePos)
         val cable = state.block as? CableBlock ?: return@flatMap emptyList()
         Direction.entries.mapNotNull { face ->
             if (state.getValue(CableBlock.CONNECTIONS.getValue(face)) != CableConnection.ENDPOINT) return@mapNotNull null
+            val key = CableFace(cablePos, face)
+            val cap = budgets.remaining(key, cable.limit)
+            if (cap == 0) return@mapNotNull null
             level.getCapability(Capabilities.Energy.BLOCK, cablePos.relative(face), face.opposite)
-                ?.let { EnergyEndpoints.read(it, cable.limit, parent) }
+                ?.let { EnergyEndpoints.read(it, cap, parent) { amount, transaction -> budgets.spend(key, amount, transaction) } }
         }
     }
 }
+
+/** The connection between the cable at [cable] and the block on its [face]. */
+data class CableFace(val cable: BlockPos, val face: Direction)

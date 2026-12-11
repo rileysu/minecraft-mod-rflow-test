@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel
 class EnergyNetworks(private val level: ServerLevel) {
     private val networkOf = HashMap<BlockPos, EnergyNetwork>()
     private val changed = LinkedHashSet<BlockPos>()
+    private val budgets = TickBudgets<CableFace> { level.gameTime }
 
     /** Reports that the block at [pos] or one of its neighbours changed, which may join or split networks. */
     fun changed(pos: BlockPos) {
@@ -61,7 +62,7 @@ class EnergyNetworks(private val level: ServerLevel) {
             if (!found.add(pos)) continue
             Direction.entries.filter { linked(pos, it) }.map { pos.relative(it) }.filter { it !in found }.forEach(open::add)
         }
-        val network = EnergyNetwork(level, found)
+        val network = EnergyNetwork(level, found, budgets)
         found.forEach { networkOf[it] = network }
     }
 

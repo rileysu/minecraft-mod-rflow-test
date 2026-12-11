@@ -4,8 +4,15 @@ import net.neoforged.neoforge.transfer.energy.EnergyHandler
 import net.neoforged.neoforge.transfer.transaction.Transaction
 import net.neoforged.neoforge.transfer.transaction.TransactionContext
 
-/** An `EnergyHandler` a network touches, with what [NetworkSharing] sees of it. */
-internal class EnergyConnection(val handler: EnergyHandler, val endpoint: EnergyEndpoint)
+/**
+ * An `EnergyHandler` a network touches, with what [NetworkSharing] sees of it. [spend] counts FE moved through
+ * the connection against its per tick cap, inside the given transaction.
+ */
+internal class EnergyConnection(
+    val handler: EnergyHandler,
+    val endpoint: EnergyEndpoint,
+    val spend: (Int, TransactionContext) -> Unit,
+)
 
 /** Reads a block's `EnergyHandler` as an [EnergyEndpoint] and moves energy between two of them. */
 internal object EnergyEndpoints {
@@ -15,7 +22,12 @@ internal object EnergyEndpoints {
      * A block that both gives and takes at some point is storage even when it is full or empty, so a full Battery
      * is not a provider. Every probe is rolled back, nested in [parent] when there is one.
      */
-    fun read(handler: EnergyHandler, cap: Int, parent: TransactionContext?): EnergyConnection? {
+    fun read(
+        handler: EnergyHandler,
+        cap: Int,
+        parent: TransactionContext?,
+        spend: (Int, TransactionContext) -> Unit,
+    ): EnergyConnection? {
         val room = rolledBack(parent) { handler.insert(Int.MAX_VALUE, it) }
         val available = rolledBack(parent) { handler.extract(Int.MAX_VALUE, it) }
         val endpoint = when {
@@ -34,16 +46,18 @@ internal object EnergyEndpoints {
                 }
             else -> return null
         }
-        return EnergyConnection(handler, endpoint)
+        return EnergyConnection(handler, endpoint, spend)
     }
 
     /** Moves up to [amount] FE from [from] to [to] in one transaction, as much as both allow, and returns what moved. */
-    fun move(from: EnergyHandler, to: EnergyHandler, amount: Int): Int =
+    fun move(from: EnergyConnection, to: EnergyConnection, amount: Int): Int =
         Transaction.openRoot().use { transaction ->
-            val moved = Transaction.open(transaction).use { probe -> to.insert(from.extract(amount, probe), probe) }
+            val moved = Transaction.open(transaction).use { probe -> to.handler.insert(from.handler.extract(amount, probe), probe) }
             if (moved > 0) {
-                from.extract(moved, transaction)
-                to.insert(moved, transaction)
+                from.handler.extract(moved, transaction)
+                to.handler.insert(moved, transaction)
+                from.spend(moved, transaction)
+                to.spend(moved, transaction)
                 transaction.commit()
             }
             moved

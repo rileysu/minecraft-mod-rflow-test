@@ -43,7 +43,8 @@ object BatteryGameTests {
 
     val ALL: List<RTechGameTest> = listOf(
         RTechGameTest("battery_holds_and_moves_energy_at_its_tier_limit_on_every_face", 40) { helper ->
-            listOf(Triple(Tier.ONE, 100_000, 128), Triple(Tier.TWO, 400_000, 512)).forEach { (tier, capacity, limit) ->
+            // One tier per tick: the limit is a budget per tick, so a second tier in the same tick would share it.
+            fun check(tier: Tier, capacity: Int, limit: Int) {
                 helper.place(RTechContent.BATTERY, BATTERY, tier)
                 val battery = helper.battery(BATTERY)
                 helper.assertValueEqual(battery.energy.capacityAsInt, capacity, "$tier capacity")
@@ -53,7 +54,27 @@ object BatteryGameTests {
                     helper.assertValueEqual(helper.extractEnergy(BATTERY, side, Int.MAX_VALUE), limit, "$tier extract on $side")
                 }
             }
-            helper.succeed()
+            check(Tier.ONE, 100_000, 128)
+            helper.runAfterDelay(1) {
+                check(Tier.TWO, 400_000, 512)
+                helper.succeed()
+            }
+        },
+
+        RTechGameTest("battery_limit_counts_across_calls_in_one_tick_per_face_and_direction", 30) { helper ->
+            helper.place(RTechContent.BATTERY, BATTERY)
+            val battery = helper.battery(BATTERY)
+            battery.energy.set(50_000)
+
+            fun sum(call: () -> Int) = List(3) { call() }.sum()
+            helper.assertValueEqual(sum { helper.insertEnergy(BATTERY, Direction.NORTH, 100) }, 128, "inserted on one face")
+            helper.assertValueEqual(sum { helper.extractEnergy(BATTERY, Direction.NORTH, 100) }, 128, "extracted on one face")
+            helper.assertValueEqual(helper.insertEnergy(BATTERY, Direction.SOUTH, 1_000), 128, "inserted on another face")
+
+            helper.runAfterDelay(1) {
+                helper.assertValueEqual(helper.insertEnergy(BATTERY, Direction.NORTH, 1_000), 128, "inserted next tick")
+                helper.succeed()
+            }
         },
 
         RTechGameTest("battery_never_pushes_into_a_neighbouring_machine", 60) { helper ->

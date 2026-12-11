@@ -78,7 +78,7 @@ abstract class MachineBlockEntity(
 
     /** The `EnergyHandler` on [side]: the same buffer on every face, `null` meaning no face. */
     @Suppress("UNUSED_PARAMETER")
-    fun energyHandler(side: Direction?): EnergyHandler = energy
+    open fun energyHandler(side: Direction?): EnergyHandler = energy
 
     /** The item handler on [side]: the input slots on top, the output slots on the bottom, none on the sides. */
     fun itemHandler(side: Direction?): ResourceHandler<ItemResource>? = when (side) {

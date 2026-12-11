@@ -60,6 +60,22 @@ object CableGameTests {
             helper.succeed()
         },
 
+        RTechGameTest("a_cable_connection_moves_at_most_its_cap_across_several_calls_in_one_tick", 30) { helper ->
+            helper.place(RTechContent.BRONZE_CABLE, line(0))
+            helper.place(RTechContent.ELECTRIC_FURNACE, line(1), Tier.TWO)
+
+            val first = helper.insertEnergy(line(0), 100)
+            val second = helper.insertEnergy(line(0), 100)
+            val third = helper.insertEnergy(line(0), 100)
+            helper.assertValueEqual(first + second + third, 128, "FE one Bronze connection passed on in one tick")
+            helper.assertValueEqual(helper.stored(line(1)), 128, "FE the furnace holds")
+
+            helper.runAfterDelay(1) {
+                helper.assertValueEqual(helper.insertEnergy(line(0), 1_000), 128, "FE passed on the next tick")
+                helper.succeed()
+            }
+        },
+
         RTechGameTest("cables_give_no_energy_and_pass_none_on_without_a_consumer", 20) { helper ->
             helper.place(RTechContent.BRONZE_CABLE, line(0))
 
