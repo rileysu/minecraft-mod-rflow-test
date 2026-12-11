@@ -145,7 +145,7 @@ object RTechContent {
         MACHINES.forEach { it.registerCapabilities(event) }
         event.registerBlock(
             Capabilities.Energy.BLOCK,
-            { level, pos, _, _, _ -> CableEnergyHandler.of(level, pos) },
+            { level, pos, _, _, side -> CableEnergyHandler.of(level, pos, side) },
             *CABLES.map { it.block.get() }.toTypedArray(),
         )
     }

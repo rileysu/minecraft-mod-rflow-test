@@ -80,6 +80,35 @@ object CableGameTests {
             }
         },
 
+        RTechGameTest("a_block_pushing_into_a_cable_is_capped_by_the_cable_tier_on_its_own_face", 30) { helper ->
+            helper.place(RTechContent.BRONZE_CABLE, line(0))
+            listOf(line(1), line(-1), BlockPos(0, 0, 1), BlockPos(0, 0, -1)).forEach {
+                helper.place(RTechContent.ELECTRIC_FURNACE, it, Tier.TWO)
+            }
+
+            helper.runAfterDelay(SETTLE) {
+                val first = helper.insertEnergy(line(0), 1_000, Direction.UP)
+                val second = helper.insertEnergy(line(0), 1_000, Direction.UP)
+                helper.assertValueEqual(first, 128, "FE one pusher face passed through a Bronze Cable")
+                helper.assertValueEqual(second, 0, "FE the same face passed on after its tick budget was spent")
+                helper.assertValueEqual(helper.insertEnergy(line(0), 1_000, Direction.DOWN), 128, "FE a second pusher face passed")
+                helper.succeed()
+            }
+        },
+
+        RTechGameTest("a_push_into_a_cable_with_no_face_shares_one_budget_at_the_cable_tier", 30) { helper ->
+            helper.place(RTechContent.BRONZE_CABLE, line(0))
+            listOf(line(1), line(-1), BlockPos(0, 0, 1), BlockPos(0, 0, -1)).forEach {
+                helper.place(RTechContent.ELECTRIC_FURNACE, it, Tier.TWO)
+            }
+
+            helper.runAfterDelay(SETTLE) {
+                helper.assertValueEqual(helper.insertEnergy(line(0), 1_000), 128, "FE a faceless push passed")
+                helper.assertValueEqual(helper.insertEnergy(line(0), 1_000), 0, "FE a second faceless push passed")
+                helper.succeed()
+            }
+        },
+
         RTechGameTest("a_network_does_not_load_the_chunk_next_to_a_cable_at_a_chunk_edge", 20) { helper ->
             val level = helper.getLevel()
             // Loads one far away chunk from its middle, then puts the cable on the chunk's own east edge, whose east
@@ -194,11 +223,11 @@ object CableGameTests {
     /** FE a furnace at [pos] holds. */
     private fun GameTestHelper.stored(pos: BlockPos): Int = getBlockEntity(pos, ElectricFurnaceBlockEntity::class.java).energy.stored
 
-    private fun GameTestHelper.handler(pos: BlockPos) =
-        requireNotNull(getLevel().getCapability(Capabilities.Energy.BLOCK, absolutePos(pos), null)) { "no energy handler at $pos" }
+    private fun GameTestHelper.handler(pos: BlockPos, side: Direction? = null) =
+        requireNotNull(getLevel().getCapability(Capabilities.Energy.BLOCK, absolutePos(pos), side)) { "no energy handler at $pos" }
 
-    private fun GameTestHelper.insertEnergy(pos: BlockPos, amount: Int): Int =
-        Transaction.openRoot().use { tx -> handler(pos).insert(amount, tx).also { tx.commit() } }
+    private fun GameTestHelper.insertEnergy(pos: BlockPos, amount: Int, side: Direction? = null): Int =
+        Transaction.openRoot().use { tx -> handler(pos, side).insert(amount, tx).also { tx.commit() } }
 
     private fun GameTestHelper.extractEnergy(pos: BlockPos, amount: Int): Int =
         Transaction.openRoot().use { tx -> handler(pos).extract(amount, tx).also { tx.commit() } }

@@ -25,18 +25,24 @@ class EnergyNetwork internal constructor(
     }
 
     /**
-     * Passes up to [amount] FE from a caller outside the network to its consumers and then its storage, inside
-     * the caller's [transaction], and returns what went in. Nothing comes out of the network's own blocks.
+     * Passes up to [amount] FE from a caller on [face] of the cable at [cable] to the network's consumers and then
+     * its storage, inside the caller's [transaction], and returns what went in. The caller's connection is capped
+     * by the cable's tier like any other, per [face], and a `null` [face] is one more connection of its own.
+     * Nothing comes out of the network's own blocks.
      */
-    internal fun insert(amount: Int, transaction: TransactionContext): Int {
+    internal fun insert(cable: BlockPos, face: Direction?, amount: Int, transaction: TransactionContext): Int {
+        val limit = (level.getBlockState(cable).block as? CableBlock)?.limit ?: return 0
+        val key = CableFace(cable, face)
         val takers = connections(parent = transaction).filter { it.endpoint !is EnergyEndpoint.Provider }
-        val source = EnergyEndpoint.Provider(amount, cap = Int.MAX_VALUE)
-        return NetworkSharing.share(listOf(source) + takers.map { it.endpoint })
+        val source = EnergyEndpoint.Provider(amount, cap = budgets.remaining(key, limit))
+        val inserted = NetworkSharing.share(listOf(source) + takers.map { it.endpoint })
             .filter { it.from == 0 }
             .sumOf { transfer ->
                 val taker = takers[transfer.to - 1]
                 taker.handler.insert(transfer.amount, transaction).also { taker.spend(it, transaction) }
             }
+        budgets.spend(key, inserted, transaction)
+        return inserted
     }
 
     /** Each endpoint face of each cable whose neighbour is loaded, capped by what that cable's tier still allows this tick. */
@@ -55,5 +61,5 @@ class EnergyNetwork internal constructor(
     }
 }
 
-/** The connection between the cable at [cable] and the block on its [face]. */
-data class CableFace(val cable: BlockPos, val face: Direction)
+/** The connection between the cable at [cable] and the block on its [face], where `null` is a caller with no face. */
+data class CableFace(val cable: BlockPos, val face: Direction?)
