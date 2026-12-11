@@ -1,0 +1,9 @@
+{
+  "values": [
+    "rtech:combustion_generator",
+    "rtech:electric_furnace",
+    "rtech:battery",
+    "rtech:bronze_cable",
+    "rtech:steel_cable"
+  ]
+}

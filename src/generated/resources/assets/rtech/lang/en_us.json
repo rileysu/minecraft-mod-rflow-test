@@ -1,0 +1,20 @@
+{
+  "block.rtech.battery": "Battery",
+  "block.rtech.battery.tier_1": "Bronze Battery",
+  "block.rtech.battery.tier_2": "Steel Battery",
+  "block.rtech.bronze_cable": "Bronze Cable",
+  "block.rtech.combustion_generator": "Combustion Generator",
+  "block.rtech.combustion_generator.tier_1": "Bronze Combustion Generator",
+  "block.rtech.combustion_generator.tier_2": "Steel Combustion Generator",
+  "block.rtech.electric_furnace": "Electric Furnace",
+  "block.rtech.electric_furnace.tier_1": "Bronze Electric Furnace",
+  "block.rtech.electric_furnace.tier_2": "Steel Electric Furnace",
+  "block.rtech.electric_furnace.tier_3": "Invar Electric Furnace",
+  "block.rtech.electric_furnace.tier_4": "Titanium Electric Furnace",
+  "block.rtech.electric_furnace.tier_5": "Endsteel Electric Furnace",
+  "block.rtech.steel_cable": "Steel Cable",
+  "item.rtech.bronze_casing": "Bronze Casing",
+  "item.rtech.steel_casing": "Steel Casing",
+  "item.rtech.steel_upgrade_kit": "Steel Upgrade Kit",
+  "item.rtech.wrench": "Wrench"
+}

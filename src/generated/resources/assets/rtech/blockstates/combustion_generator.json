@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "facing=east,tier=1": {
+      "model": "rtech:block/bronze_combustion_generator",
+      "y": 90
+    },
+    "facing=east,tier=2": {
+      "model": "rtech:block/steel_combustion_generator",
+      "y": 90
+    },
+    "facing=east,tier=3": {
+      "model": "rtech:block/steel_combustion_generator",
+      "y": 90
+    },
+    "facing=east,tier=4": {
+      "model": "rtech:block/steel_combustion_generator",
+      "y": 90
+    },
+    "facing=east,tier=5": {
+      "model": "rtech:block/steel_combustion_generator",
+      "y": 90
+    },
+    "facing=north,tier=1": {
+      "model": "rtech:block/bronze_combustion_generator"
+    },
+    "facing=north,tier=2": {
+      "model": "rtech:block/steel_combustion_generator"
+    },
+    "facing=north,tier=3": {
+      "model": "rtech:block/steel_combustion_generator"
+    },
+    "facing=north,tier=4": {
+      "model": "rtech:block/steel_combustion_generator"
+    },
+    "facing=north,tier=5": {
+      "model": "rtech:block/steel_combustion_generator"
+    },
+    "facing=south,tier=1": {
+      "model": "rtech:block/bronze_combustion_generator",
+      "y": 180
+    },
+    "facing=south,tier=2": {
+      "model": "rtech:block/steel_combustion_generator",
+      "y": 180
+    },
+    "facing=south,tier=3": {
+      "model": "rtech:block/steel_combustion_generator",
+      "y": 180
+    },
+    "facing=south,tier=4": {
+      "model": "rtech:block/steel_combustion_generator",
+      "y": 180
+    },
+    "facing=south,tier=5": {
+      "model": "rtech:block/steel_combustion_generator",
+      "y": 180
+    },
+    "facing=west,tier=1": {
+      "model": "rtech:block/bronze_combustion_generator",
+      "y": 270
+    },
+    "facing=west,tier=2": {
+      "model": "rtech:block/steel_combustion_generator",
+      "y": 270
+    },
+    "facing=west,tier=3": {
+      "model": "rtech:block/steel_combustion_generator",
+      "y": 270
+    },
+    "facing=west,tier=4": {
+      "model": "rtech:block/steel_combustion_generator",
+      "y": 270
+    },
+    "facing=west,tier=5": {
+      "model": "rtech:block/steel_combustion_generator",
+      "y": 270
+    }
+  }
+}

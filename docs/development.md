@@ -50,7 +50,8 @@ Notes:
   `build`; run `runData` before `build` when generated inputs change and review the diff (ADR-0005).
 - **GameTests** (`runGameTestServer`, `gameTestServer` run, `neoforge.enabledGameTestNamespaces=rtech`,
   `--tests rtech:*`, `minecraft:empty` template) run in-world on a GameTest server and print
-  `All 1 required tests passed :)`; separate from `check`. `net.neoforged:testframework` is not added.
+  `All N required tests passed :)`, with N the number of `rtech` GameTests; separate from `check`. `net.neoforged:testframework` is not added.
+  A GameTest runs only when its feature's `*GameTests.ALL` list holds it and `RTechGameTests.ALL` includes that list.
 - **Client** (`runClient`, `client` run, `neoforge.enabledGameTestNamespaces=rtech`) launches a
   development Minecraft client; it needs a display and a full asset download; it is not run in CI and is
   not part of `check`.
