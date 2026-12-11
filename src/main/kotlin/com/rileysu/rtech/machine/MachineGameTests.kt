@@ -190,6 +190,18 @@ object MachineGameTests {
             helper.succeed()
         },
 
+        RTechGameTest("kit_is_refused_on_a_battery", 20) { helper ->
+            helper.place(RTechContent.BATTERY, FURNACE_POS)
+            val player = helper.makeMockPlayer(GameType.SURVIVAL)
+            val kit = ItemStack(RTechContent.STEEL_UPGRADE_KIT.get())
+            player.setItemInHand(InteractionHand.MAIN_HAND, kit)
+            helper.useBlock(FURNACE_POS, player)
+
+            helper.assertValueEqual(helper.getBlockEntity(FURNACE_POS, BatteryBlockEntity::class.java).tier, Tier.ONE, "tier")
+            helper.assertValueEqual(kit.count, 1, "kit count")
+            helper.succeed()
+        },
+
         RTechGameTest("kit_raises_a_generator_to_80_fe_per_tick_keeping_its_energy", 60) { helper ->
             helper.place(RTechContent.COMBUSTION_GENERATOR, GENERATOR_POS)
             val generator = helper.getBlockEntity(GENERATOR_POS, CombustionGeneratorBlockEntity::class.java)

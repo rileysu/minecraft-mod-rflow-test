@@ -15,6 +15,11 @@ class UpgradeKitRuleTest {
     }
 
     @Test
+    fun `a kit is refused on a Battery, which is crafted up from the previous tier's Battery instead`() {
+        assertFalse(Machine.BATTERY.accepts(kit = Tier.TWO, at = Tier.ONE))
+    }
+
+    @Test
     fun `a kit is refused at the same tier, a lower tier, two tiers up or beyond the range`() {
         assertFalse(Machine.COMBUSTION_GENERATOR.accepts(kit = Tier.TWO, at = Tier.TWO))
         assertFalse(Machine.COMBUSTION_GENERATOR.accepts(kit = Tier.ONE, at = Tier.TWO))
