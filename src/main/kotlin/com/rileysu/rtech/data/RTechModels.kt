@@ -143,4 +143,22 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
             Stream.concat(RTechContent.MACHINES.stream().map { it.item }, RTechContent.CABLES.stream().map { it.item }),
             Stream.of(RTechContent.BRONZE_CASING, RTechContent.STEEL_CASING, RTechContent.STEEL_UPGRADE_KIT),
         )
+
+    private companion object {
+        /** Pixel corners of the centre cube and of the north arm, which reaches the block's north edge. */
+        val CENTRE_FROM = listOf(6, 6, 6)
+        val CENTRE_TO = listOf(10, 10, 10)
+        val ARM_FROM = listOf(6, 6, 0)
+        val ARM_TO = listOf(10, 10, 6)
+
+        /** How the north arm turns to reach each face. */
+        val CABLE_ARM_TURNS: List<Pair<Direction, VariantMutator>> = listOf(
+            Direction.NORTH to VariantMutator { it },
+            Direction.EAST to BlockModelGenerators.Y_ROT_90,
+            Direction.SOUTH to BlockModelGenerators.Y_ROT_180,
+            Direction.WEST to BlockModelGenerators.Y_ROT_270,
+            Direction.UP to BlockModelGenerators.X_ROT_270,
+            Direction.DOWN to BlockModelGenerators.X_ROT_90,
+        )
+    }
 }
