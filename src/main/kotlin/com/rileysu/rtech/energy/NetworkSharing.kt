@@ -35,6 +35,9 @@ sealed interface EnergyEndpoint {
 /** [amount] FE that moves from the endpoint at index [from] to the one at index [to]. */
 data class EnergyTransfer(val from: Int, val to: Int, val amount: Int)
 
+/** [amount] FE for the endpoint at index [endpoint]. */
+private data class Share(val endpoint: Int, val amount: Int)
+
 /** The rules an Energy network follows each tick, with no world (ADR 0028). */
 object NetworkSharing {
 
@@ -60,23 +63,24 @@ object NetworkSharing {
         val fromStorage = EvenSplit.share(shortfall.sumClamped(), storage.giveable())
         val toShortConsumers = EvenSplit.share(fromStorage.sum(), shortfall)
 
-        return match(providers.zip(fromProviders), consumers.zip(toConsumers) + storage.zip(toStorage)) +
-            match(storage.zip(fromStorage), consumers.zip(toShortConsumers))
+        fun List<Int>.shares(amounts: List<Int>) = zip(amounts, ::Share)
+        return match(providers.shares(fromProviders), consumers.shares(toConsumers) + storage.shares(toStorage)) +
+            match(storage.shares(fromStorage), consumers.shares(toShortConsumers))
     }
 
     private fun List<Int>.sumClamped(): Int = sumOf { it.toLong() }.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
 
-    /** Pairs each source's amount with the sinks in order, where both lists hold (endpoint index, amount) and the totals are equal. */
-    private fun match(sources: List<Pair<Int, Int>>, sinks: List<Pair<Int, Int>>): List<EnergyTransfer> {
+    /** Pairs each source's amount with the sinks in order, where the totals are equal. */
+    private fun match(sources: List<Share>, sinks: List<Share>): List<EnergyTransfer> {
         val transfers = mutableListOf<EnergyTransfer>()
-        val left = sources.map { it.second }.toMutableList()
+        val left = sources.map { it.amount }.toMutableList()
         var source = 0
         for ((sink, wanted) in sinks) {
             var owed = wanted
             while (owed > 0) {
                 while (left[source] == 0) source++
                 val amount = minOf(owed, left[source])
-                transfers += EnergyTransfer(sources[source].first, sink, amount)
+                transfers += EnergyTransfer(sources[source].endpoint, sink, amount)
                 left[source] -= amount
                 owed -= amount
             }
