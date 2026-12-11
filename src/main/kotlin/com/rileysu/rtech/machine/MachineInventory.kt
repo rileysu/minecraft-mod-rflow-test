@@ -2,6 +2,7 @@ package com.rileysu.rtech.machine
 
 import net.minecraft.world.item.ItemStack
 import net.neoforged.neoforge.transfer.DelegatingResourceHandler
+import net.neoforged.neoforge.transfer.EmptyResourceHandler
 import net.neoforged.neoforge.transfer.RangedResourceHandler
 import net.neoforged.neoforge.transfer.ResourceHandler
 import net.neoforged.neoforge.transfer.item.ItemResource
@@ -29,9 +30,10 @@ class MachineInventory(
     /** What a hopper above the machine sees: the input slots, insert only. */
     val inputView: ResourceHandler<ItemResource> = InsertOnly(RangedResourceHandler.of(this, 0, layout.inputs))
 
-    /** What a hopper below the machine sees: the output slots, extract only. */
+    /** What a hopper below the machine sees: the output slots, extract only, and nothing when there are none. */
     val outputView: ResourceHandler<ItemResource> =
-        ExtractOnly(RangedResourceHandler.of(this, layout.inputs, layout.size))
+        if (layout.outputs == 0) EmptyResourceHandler.instance()
+        else ExtractOnly(RangedResourceHandler.of(this, layout.inputs, layout.size))
 
     override fun isValid(index: Int, resource: ItemResource): Boolean = index < layout.inputs && accepts(index, resource)
 

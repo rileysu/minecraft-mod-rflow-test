@@ -14,8 +14,9 @@ data class Machine(val id: String, val tiers: ClosedRange<Tier>, val progress: P
     companion object {
         val COMBUSTION_GENERATOR = Machine("combustion_generator", Tier.ONE..Tier.TWO, ProgressStyle.FLAME)
         val ELECTRIC_FURNACE = Machine("electric_furnace", Tier.ONE..Tier.FIVE)
+        val BATTERY = Machine("battery", Tier.ONE..Tier.TWO)
 
         /** Every RTech machine. Tier content adds each machine here, and datagen makes its front textures. */
-        val ALL: List<Machine> = listOf(COMBUSTION_GENERATOR, ELECTRIC_FURNACE)
+        val ALL: List<Machine> = listOf(COMBUSTION_GENERATOR, ELECTRIC_FURNACE, BATTERY)
     }
 }

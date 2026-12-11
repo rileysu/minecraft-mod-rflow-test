@@ -2,6 +2,8 @@ package com.rileysu.rtech
 
 import com.rileysu.rtech.energy.CableBlock
 import com.rileysu.rtech.energy.CableEnergyHandler
+import com.rileysu.rtech.machine.BatteryBlockEntity
+import com.rileysu.rtech.machine.BatteryCraftUpRecipe
 import com.rileysu.rtech.machine.CombustionGeneratorBlockEntity
 import com.rileysu.rtech.machine.ElectricFurnaceBlockEntity
 import com.rileysu.rtech.machine.Machine
@@ -17,6 +19,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.Registries
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
+import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
@@ -58,11 +61,21 @@ object RTechContent {
     private val BLOCK_ENTITIES: DeferredRegister<BlockEntityType<*>> =
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, RTech.MOD_ID)
 
+    private val RECIPE_SERIALIZERS: DeferredRegister<RecipeSerializer<*>> =
+        DeferredRegister.create(Registries.RECIPE_SERIALIZER, RTech.MOD_ID)
+
     private val registered = mutableListOf<RegisteredMachine<*>>()
     private val cables = mutableListOf<RegisteredCable>()
 
     val COMBUSTION_GENERATOR = machine(Machine.COMBUSTION_GENERATOR, ::CombustionGeneratorBlockEntity)
     val ELECTRIC_FURNACE = machine(Machine.ELECTRIC_FURNACE, ::ElectricFurnaceBlockEntity)
+
+    /** Stores network energy at tier 1 (Bronze) and tier 2 (Steel) and charges items (ADR 0023). */
+    val BATTERY = machine(Machine.BATTERY, ::BatteryBlockEntity)
+
+    /** `rtech:battery_craft_up`, which keeps a Battery's energy through its craft-up recipe. */
+    val BATTERY_CRAFT_UP: DeferredHolder<RecipeSerializer<*>, RecipeSerializer<BatteryCraftUpRecipe>> =
+        RECIPE_SERIALIZERS.register("battery_craft_up", Supplier { BatteryCraftUpRecipe.SERIALIZER })
 
     /** The tier 1 crafting part every tier 1 machine is built around (ADR 0027). */
     val BRONZE_CASING: DeferredItem<Item> = ITEMS.registerSimpleItem("bronze_casing")
@@ -94,6 +107,7 @@ object RTechContent {
         BLOCKS.register(bus)
         ITEMS.register(bus)
         BLOCK_ENTITIES.register(bus)
+        RECIPE_SERIALIZERS.register(bus)
     }
 
     private fun <BE : MachineBlockEntity> machine(
