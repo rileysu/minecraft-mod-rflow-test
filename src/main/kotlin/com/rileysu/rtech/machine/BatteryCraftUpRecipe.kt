@@ -16,10 +16,18 @@ import net.minecraft.world.level.Level
 
 /**
  * Crafts a Steel Battery from a Bronze Battery + 4 Steel Ingots + 4 Redstone Dust and keeps the Bronze Battery's
- * stored energy, which a plain shapeless recipe would lose (ADR 0011). It has nothing to configure, so its
- * serializer is a unit.
+ * stored energy, which a plain shapeless recipe would lose (ADR 0011). It has nothing to configure, so it is one
+ * object and its serializer is a unit of it: `StreamCodec.unit` encodes only that exact instance.
  */
-class BatteryCraftUpRecipe : CustomRecipe() {
+object BatteryCraftUpRecipe : CustomRecipe() {
+    private const val STEEL_INGOTS = 4
+    private const val REDSTONE = 4
+    private const val INGREDIENTS = 1 + STEEL_INGOTS + REDSTONE
+
+    val SERIALIZER: RecipeSerializer<BatteryCraftUpRecipe> = RecipeSerializer(
+        MapCodec.unit(BatteryCraftUpRecipe),
+        StreamCodec.unit<RegistryFriendlyByteBuf, BatteryCraftUpRecipe>(BatteryCraftUpRecipe),
+    )
 
     override fun matches(input: CraftingInput, level: Level): Boolean {
         val items = input.items().filterNot(ItemStack::isEmpty)
@@ -41,15 +49,4 @@ class BatteryCraftUpRecipe : CustomRecipe() {
 
     private fun ItemStack.isBatteryAt(tier: Tier): Boolean =
         `is`(RTechContent.BATTERY.item.get()) && getOrDefault(RTechComponents.TIER.get(), Machine.BATTERY.tiers.start) == tier
-
-    companion object {
-        private const val STEEL_INGOTS = 4
-        private const val REDSTONE = 4
-        private const val INGREDIENTS = 1 + STEEL_INGOTS + REDSTONE
-
-        val SERIALIZER: RecipeSerializer<BatteryCraftUpRecipe> = RecipeSerializer(
-            MapCodec.unit(::BatteryCraftUpRecipe),
-            StreamCodec.unit<RegistryFriendlyByteBuf, BatteryCraftUpRecipe>(BatteryCraftUpRecipe()),
-        )
-    }
 }
