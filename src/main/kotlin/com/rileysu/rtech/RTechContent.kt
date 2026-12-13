@@ -103,10 +103,10 @@ object RTechContent {
         ITEMS.registerItem("steel_upgrade_kit", { properties -> UpgradeKitItem(properties, Tier.TWO) })
 
     /** Tin: its ores, raw form, storage blocks, ingot and nugget. Names follow the Material's Texture names (ADR 0018). */
-    val TIN_ORE: DeferredBlock<Block> = ore("tin_ore", Blocks.IRON_ORE)
-    val DEEPSLATE_TIN_ORE: DeferredBlock<Block> = ore("deepslate_tin_ore", Blocks.DEEPSLATE_IRON_ORE)
-    val RAW_TIN_BLOCK: DeferredBlock<Block> = ore(Material.TIN.textureName(Form.RAW_BLOCK), Blocks.RAW_IRON_BLOCK)
-    val TIN_BLOCK: DeferredBlock<Block> = ore(Material.TIN.textureName(Form.STORAGE_BLOCK), Blocks.IRON_BLOCK)
+    val TIN_ORE: DeferredBlock<Block> = plainBlock("tin_ore", Blocks.IRON_ORE)
+    val DEEPSLATE_TIN_ORE: DeferredBlock<Block> = plainBlock("deepslate_tin_ore", Blocks.DEEPSLATE_IRON_ORE)
+    val RAW_TIN_BLOCK: DeferredBlock<Block> = plainBlock(Material.TIN.textureName(Form.RAW_BLOCK), Blocks.RAW_IRON_BLOCK)
+    val TIN_BLOCK: DeferredBlock<Block> = plainBlock(Material.TIN.textureName(Form.STORAGE_BLOCK), Blocks.IRON_BLOCK)
     val RAW_TIN: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.TIN.textureName(Form.RAW))
     val TIN_INGOT: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.TIN.textureName(Form.INGOT))
     val TIN_NUGGET: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.TIN.textureName(Form.NUGGET))
@@ -114,7 +114,7 @@ object RTechContent {
     /** Bronze, the tier 1 signature material: its ingot, nugget and storage block (ADR 0018). */
     val BRONZE_INGOT: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.BRONZE.textureName(Form.INGOT))
     val BRONZE_NUGGET: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.BRONZE.textureName(Form.NUGGET))
-    val BRONZE_BLOCK: DeferredBlock<Block> = ore(Material.BRONZE.textureName(Form.STORAGE_BLOCK), Blocks.IRON_BLOCK)
+    val BRONZE_BLOCK: DeferredBlock<Block> = plainBlock(Material.BRONZE.textureName(Form.STORAGE_BLOCK), Blocks.IRON_BLOCK)
 
     /** Dusts: the Crusher's main outputs and byproducts, which smelt into ingots (ADR 0018). */
     val IRON_DUST: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.IRON.textureName(Form.DUST))
@@ -174,7 +174,7 @@ object RTechContent {
     }
 
     /** A plain block with its item, made like [copying], a vanilla block of the same hardness and tool. */
-    private fun ore(name: String, copying: Block): DeferredBlock<Block> =
+    private fun plainBlock(name: String, copying: Block): DeferredBlock<Block> =
         BLOCKS.registerSimpleBlock(name, Supplier { BlockBehaviour.Properties.ofFullCopy(copying) })
             .also { ITEMS.registerSimpleBlockItem(it) }.also(plainBlocks::add)
 
