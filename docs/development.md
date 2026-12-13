@@ -95,10 +95,13 @@ ADR 0021 holds the template rules. The 5 template grays map to Palette shades as
   `src/art/kotlin/com/rileysu/rtech/art/PlaceholderTemplates.kt`, which `drawPlaceholderTemplates` and
   the `TexturesTest` fixtures read, then run `drawPlaceholderTemplates` or draw it at
   `src/art/templates/<template>.png`. Add a `Form` entry in `com.rileysu.rtech.material.Material.kt`
-  with that template, its item or block kind and its texture name pattern, add the form to each
-  `Material` that has it, then run `runData`.
+  with that template, its item or block kind, its texture name pattern, its `c:` tag path and its English
+  name, add the form to each `Material` that has it, then run `runData`. `MaterialContent` registers an item
+  or block for each form, and names, tags, models, loot and recipes follow from it.
 - **Add a Palette:** add a `Material` entry with its 5 shades, darkest to lightest, and its forms, then
-  run `runData`. A material with no forms, such as Invar, colours only its `Tier`'s textures.
+  run `runData`. A material with no forms, such as Invar, colours only its `Tier`'s textures. A material
+  registers its items and blocks (`MaterialContent[material, form]`) unless it sets `hasContent = false`,
+  as Steel and Coke do until their tier ships.
 - **Add a machine front:** add a `Machine` with its id and tier range to `Machine.ALL`, then run
   `runData`. It gets `textures/block/<signature material>_<machine>_front.png` for each tier in its range,
   from `src/art/templates/fronts/<machine>.png` laid over the tier casing, or from

@@ -13,8 +13,7 @@ import com.rileysu.rtech.machine.MachineBlock
 import com.rileysu.rtech.machine.MachineBlockEntity
 import com.rileysu.rtech.machine.MachineItem
 import com.rileysu.rtech.machine.UpgradeKitItem
-import com.rileysu.rtech.material.Form
-import com.rileysu.rtech.material.Material
+import com.rileysu.rtech.material.MaterialContent
 import com.rileysu.rtech.material.Tier
 import com.rileysu.rtech.recipe.MachineRecipeKinds
 import com.rileysu.rtech.tool.WrenchItem
@@ -25,11 +24,8 @@ import net.minecraft.core.registries.Registries
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.crafting.RecipeSerializer
-import net.minecraft.world.level.block.Block
-import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.entity.BlockEntityType
-import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.bus.api.SubscribeEvent
@@ -74,7 +70,6 @@ object RTechContent {
 
     private val registered = mutableListOf<RegisteredMachine<*>>()
     private val cables = mutableListOf<RegisteredCable>()
-    private val plainBlocks = mutableListOf<DeferredBlock<Block>>()
 
     val COMBUSTION_GENERATOR = machine(Machine.COMBUSTION_GENERATOR, ::CombustionGeneratorBlockEntity)
     val ELECTRIC_FURNACE = machine(Machine.ELECTRIC_FURNACE, ::ElectricFurnaceBlockEntity)
@@ -102,29 +97,6 @@ object RTechContent {
     val STEEL_UPGRADE_KIT: DeferredItem<UpgradeKitItem> =
         ITEMS.registerItem("steel_upgrade_kit", { properties -> UpgradeKitItem(properties, Tier.TWO) })
 
-    /** Tin: its ores, raw form, storage blocks, ingot and nugget. Names follow the Material's Texture names (ADR 0018). */
-    val TIN_ORE: DeferredBlock<Block> = plainBlock("tin_ore", Blocks.IRON_ORE)
-    val DEEPSLATE_TIN_ORE: DeferredBlock<Block> = plainBlock("deepslate_tin_ore", Blocks.DEEPSLATE_IRON_ORE)
-    val RAW_TIN_BLOCK: DeferredBlock<Block> = plainBlock(Material.TIN.textureName(Form.RAW_BLOCK), Blocks.RAW_IRON_BLOCK)
-    val TIN_BLOCK: DeferredBlock<Block> = plainBlock(Material.TIN.textureName(Form.STORAGE_BLOCK), Blocks.IRON_BLOCK)
-    val RAW_TIN: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.TIN.textureName(Form.RAW))
-    val TIN_INGOT: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.TIN.textureName(Form.INGOT))
-    val TIN_NUGGET: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.TIN.textureName(Form.NUGGET))
-
-    /** Bronze, the tier 1 signature material: its ingot, nugget and storage block (ADR 0018). */
-    val BRONZE_INGOT: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.BRONZE.textureName(Form.INGOT))
-    val BRONZE_NUGGET: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.BRONZE.textureName(Form.NUGGET))
-    val BRONZE_BLOCK: DeferredBlock<Block> = plainBlock(Material.BRONZE.textureName(Form.STORAGE_BLOCK), Blocks.IRON_BLOCK)
-
-    /** Dusts: the Crusher's main outputs and byproducts, which smelt into ingots (ADR 0018). */
-    val IRON_DUST: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.IRON.textureName(Form.DUST))
-    val COPPER_DUST: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.COPPER.textureName(Form.DUST))
-    val GOLD_DUST: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.GOLD.textureName(Form.DUST))
-    val TIN_DUST: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.TIN.textureName(Form.DUST))
-
-    /** Every dust. */
-    val DUSTS: List<DeferredItem<Item>> get() = listOf(IRON_DUST, COPPER_DUST, GOLD_DUST, TIN_DUST)
-
     /** Toggles one cable connection and rotates a machine. */
     val WRENCH: DeferredItem<WrenchItem> = ITEMS.registerItem("wrench", ::WrenchItem)
 
@@ -134,9 +106,6 @@ object RTechContent {
 
     /** Every registered cable. */
     val CABLES: List<RegisteredCable> get() = cables
-
-    /** Every plain block with no block entity, such as ores and storage blocks. */
-    val PLAIN_BLOCKS: List<DeferredBlock<Block>> get() = plainBlocks
 
     /** Every registered machine. */
     val MACHINES: List<RegisteredMachine<*>> get() = registered
@@ -150,6 +119,7 @@ object RTechContent {
         BLOCK_ENTITIES.register(bus)
         RECIPE_SERIALIZERS.register(bus)
         MachineRecipeKinds.register(bus)
+        MaterialContent.register(bus)
     }
 
     private fun <BE : MachineBlockEntity> machine(
@@ -172,11 +142,6 @@ object RTechContent {
         })
         return RegisteredMachine(machine, block, item, type).also(registered::add)
     }
-
-    /** A plain block with its item, made like [copying], a vanilla block of the same hardness and tool. */
-    private fun plainBlock(name: String, copying: Block): DeferredBlock<Block> =
-        BLOCKS.registerSimpleBlock(name, Supplier { BlockBehaviour.Properties.ofFullCopy(copying) })
-            .also { ITEMS.registerSimpleBlockItem(it) }.also(plainBlocks::add)
 
     private fun cable(tier: Tier): RegisteredCable {
         val block = BLOCKS.registerBlock(

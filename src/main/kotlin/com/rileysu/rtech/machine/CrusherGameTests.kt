@@ -1,5 +1,8 @@
 package com.rileysu.rtech.machine
 
+import com.rileysu.rtech.material.MaterialContent
+import com.rileysu.rtech.material.Material
+import com.rileysu.rtech.material.Form
 import com.rileysu.rtech.RTechContent
 import com.rileysu.rtech.RTechGameTest
 import com.rileysu.rtech.material.Tier
@@ -35,10 +38,10 @@ object CrusherGameTests {
     /** One kind of Crusher input of one metal, and what its recipe gives. */
     private data class Crushable(val name: String, val input: Item, val main: Item, val amount: Double, val byproduct: Item)
 
-    private val IRON_DUST get() = RTechContent.IRON_DUST.get()
-    private val COPPER_DUST get() = RTechContent.COPPER_DUST.get()
-    private val GOLD_DUST get() = RTechContent.GOLD_DUST.get()
-    private val TIN_DUST get() = RTechContent.TIN_DUST.get()
+    private val IRON_DUST get() = MaterialContent[Material.IRON, Form.DUST].item.get()
+    private val COPPER_DUST get() = MaterialContent[Material.COPPER, Form.DUST].item.get()
+    private val GOLD_DUST get() = MaterialContent[Material.GOLD, Form.DUST].item.get()
+    private val TIN_DUST get() = MaterialContent[Material.TIN, Form.DUST].item.get()
 
     /** Every Crusher recipe the spec lists: 4 metals by 4 input kinds, each with a 10% byproduct. */
     private val CRUSHABLES: List<Crushable>
@@ -53,10 +56,10 @@ object CrusherGameTests {
             Crushable("raw gold", Items.RAW_GOLD, GOLD_DUST, 1.5, COPPER_DUST),
             Crushable("raw gold block", Items.RAW_GOLD_BLOCK, GOLD_DUST, 13.5, COPPER_DUST),
             Crushable("gold ore", Items.GOLD_ORE, GOLD_DUST, 2.25, COPPER_DUST),
-            Crushable("raw tin", RTechContent.RAW_TIN.get(), TIN_DUST, 1.5, IRON_DUST),
-            Crushable("raw tin block", RTechContent.RAW_TIN_BLOCK.asItem(), TIN_DUST, 13.5, IRON_DUST),
-            Crushable("tin ore", RTechContent.TIN_ORE.asItem(), TIN_DUST, 2.25, IRON_DUST),
-            Crushable("deepslate tin ore", RTechContent.DEEPSLATE_TIN_ORE.asItem(), TIN_DUST, 2.25, IRON_DUST),
+            Crushable("raw tin", MaterialContent[Material.TIN, Form.RAW].item.get(), TIN_DUST, 1.5, IRON_DUST),
+            Crushable("raw tin block", MaterialContent[Material.TIN, Form.RAW_BLOCK].block.asItem(), TIN_DUST, 13.5, IRON_DUST),
+            Crushable("tin ore", MaterialContent[Material.TIN, Form.ORE_OVERLAY].blocks[0].asItem(), TIN_DUST, 2.25, IRON_DUST),
+            Crushable("deepslate tin ore", MaterialContent[Material.TIN, Form.ORE_OVERLAY].blocks[1].asItem(), TIN_DUST, 2.25, IRON_DUST),
         )
 
     val ALL: List<RTechGameTest> = listOf(
@@ -254,7 +257,7 @@ object CrusherGameTests {
                 "iron" to (IRON_DUST to Items.IRON_INGOT),
                 "copper" to (COPPER_DUST to Items.COPPER_INGOT),
                 "gold" to (GOLD_DUST to Items.GOLD_INGOT),
-                "tin" to (TIN_DUST to RTechContent.TIN_INGOT.get()),
+                "tin" to (TIN_DUST to MaterialContent[Material.TIN, Form.INGOT].item.get()),
             ).forEach { (metal, pair) ->
                 val (dust, ingot) = pair
                 helper.assertTrue(ItemStack(dust).`is`(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "dusts/$metal"))), "$metal dust is in c:dusts/$metal")

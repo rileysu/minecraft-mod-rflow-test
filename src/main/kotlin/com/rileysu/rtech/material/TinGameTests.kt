@@ -38,7 +38,7 @@ object TinGameTests {
     private const val FORTUNE_ROLLS = 200
     private const val FORTUNE_THREE = 3
 
-    private val TIN_ORES: List<Block> get() = listOf(RTechContent.TIN_ORE.get(), RTechContent.DEEPSLATE_TIN_ORE.get())
+    private val TIN_ORES: List<Block> get() = listOf(MaterialContent[Material.TIN, Form.ORE_OVERLAY].blocks[0].get(), MaterialContent[Material.TIN, Form.ORE_OVERLAY].blocks[1].get())
 
     val ALL: List<RTechGameTest> = listOf(
         RTechGameTest("tin_ores_need_a_stone_pickaxe", 20) { helper ->
@@ -53,14 +53,14 @@ object TinGameTests {
 
         RTechGameTest("tin_ores_are_as_hard_as_the_iron_ores", 20) { helper ->
             fun hardness(block: Block) = block.defaultBlockState().getDestroySpeed(helper.getLevel(), helper.absolutePos(POS))
-            helper.assertValueEqual(hardness(RTechContent.TIN_ORE.get()), hardness(Blocks.IRON_ORE), "tin ore hardness")
-            helper.assertValueEqual(hardness(RTechContent.DEEPSLATE_TIN_ORE.get()), hardness(Blocks.DEEPSLATE_IRON_ORE), "deepslate tin ore hardness")
+            helper.assertValueEqual(hardness(MaterialContent[Material.TIN, Form.ORE_OVERLAY].blocks[0].get()), hardness(Blocks.IRON_ORE), "tin ore hardness")
+            helper.assertValueEqual(hardness(MaterialContent[Material.TIN, Form.ORE_OVERLAY].blocks[1].get()), hardness(Blocks.DEEPSLATE_IRON_ORE), "deepslate tin ore hardness")
             helper.succeed()
         },
 
         RTechGameTest("tin_ores_drop_1_raw_tin_without_fortune", 20) { helper ->
             TIN_ORES.forEach { ore ->
-                helper.assertValueEqual(helper.drops(ore, ItemStack(Items.STONE_PICKAXE)), listOf(RTechContent.RAW_TIN.get() to 1), ore.descriptionId)
+                helper.assertValueEqual(helper.drops(ore, ItemStack(Items.STONE_PICKAXE)), listOf(MaterialContent[Material.TIN, Form.RAW].item.get() to 1), ore.descriptionId)
             }
             helper.succeed()
         },
@@ -70,7 +70,7 @@ object TinGameTests {
                 enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), FORTUNE_THREE)
             }
             TIN_ORES.forEach { ore ->
-                val counts = (1..FORTUNE_ROLLS).map { helper.drops(ore, pickaxe).single().also { (item, _) -> helper.assertValueEqual(item, RTechContent.RAW_TIN.get(), "drop") }.second }
+                val counts = (1..FORTUNE_ROLLS).map { helper.drops(ore, pickaxe).single().also { (item, _) -> helper.assertValueEqual(item, MaterialContent[Material.TIN, Form.RAW].item.get(), "drop") }.second }
                 helper.assertTrue(counts.all { it in 1..4 }, "${ore.descriptionId} drops between 1 and 4, got ${counts.toSet()}")
                 helper.assertTrue(counts.any { it > 1 }, "${ore.descriptionId} drops more than 1 at least once in $FORTUNE_ROLLS rolls")
             }
@@ -78,13 +78,13 @@ object TinGameTests {
         },
 
         RTechGameTest("raw_tin_and_both_ores_smelt_and_blast_into_a_tin_ingot", 20) { helper ->
-            val smeltables = listOf<ItemLike>(RTechContent.RAW_TIN.get(), RTechContent.TIN_ORE.get(), RTechContent.DEEPSLATE_TIN_ORE.get())
+            val smeltables = listOf<ItemLike>(MaterialContent[Material.TIN, Form.RAW].item.get(), MaterialContent[Material.TIN, Form.ORE_OVERLAY].blocks[0].get(), MaterialContent[Material.TIN, Form.ORE_OVERLAY].blocks[1].get())
             listOf(RecipeType.SMELTING, RecipeType.BLASTING).forEach { type ->
                 smeltables.forEach { input ->
                     val recipe = helper.getLevel().recipeAccess().getRecipeFor(type, SingleRecipeInput(ItemStack(input)), helper.getLevel())
                     helper.assertTrue(recipe.isPresent, "$type has a recipe for ${input.asItem()}")
                     val result = recipe.get().value().assemble(SingleRecipeInput(ItemStack(input)))
-                    helper.assertTrue(ItemStack.isSameItemSameComponents(result, ItemStack(RTechContent.TIN_INGOT.get())) && result.count == 1, "$type of ${input.asItem()} gives 1 tin ingot, got $result")
+                    helper.assertTrue(ItemStack.isSameItemSameComponents(result, ItemStack(MaterialContent[Material.TIN, Form.INGOT].item.get())) && result.count == 1, "$type of ${input.asItem()} gives 1 tin ingot, got $result")
                 }
             }
             helper.succeed()
@@ -92,9 +92,9 @@ object TinGameTests {
 
         RTechGameTest("tin_packs_and_unpacks_9_to_1", 20) { helper ->
             listOf(
-                Triple(RTechContent.TIN_NUGGET.get(), RTechContent.TIN_INGOT.get(), "nuggets to an ingot"),
-                Triple(RTechContent.TIN_INGOT.get(), RTechContent.TIN_BLOCK.asItem(), "ingots to a block"),
-                Triple(RTechContent.RAW_TIN.get(), RTechContent.RAW_TIN_BLOCK.asItem(), "raw tin to a block"),
+                Triple(MaterialContent[Material.TIN, Form.NUGGET].item.get(), MaterialContent[Material.TIN, Form.INGOT].item.get(), "nuggets to an ingot"),
+                Triple(MaterialContent[Material.TIN, Form.INGOT].item.get(), MaterialContent[Material.TIN, Form.STORAGE_BLOCK].block.asItem(), "ingots to a block"),
+                Triple(MaterialContent[Material.TIN, Form.RAW].item.get(), MaterialContent[Material.TIN, Form.RAW_BLOCK].block.asItem(), "raw tin to a block"),
             ).forEach { (small, big, what) ->
                 val pack = helper.craft(List(9) { ItemStack(small) })
                 helper.assertTrue(pack.`is`(big) && pack.count == 1, "9 $what, got $pack")
@@ -106,12 +106,12 @@ object TinGameTests {
 
         RTechGameTest("tin_items_and_blocks_carry_their_common_tags", 20) { helper ->
             val expected: Map<String, List<ItemLike>> = mapOf(
-                "ores/tin" to listOf(RTechContent.TIN_ORE.asItem(), RTechContent.DEEPSLATE_TIN_ORE.asItem()),
-                "raw_materials/tin" to listOf(RTechContent.RAW_TIN.get()),
-                "ingots/tin" to listOf(RTechContent.TIN_INGOT.get()),
-                "nuggets/tin" to listOf(RTechContent.TIN_NUGGET.get()),
-                "storage_blocks/tin" to listOf(RTechContent.TIN_BLOCK.asItem()),
-                "storage_blocks/raw_tin" to listOf(RTechContent.RAW_TIN_BLOCK.asItem()),
+                "ores/tin" to listOf(MaterialContent[Material.TIN, Form.ORE_OVERLAY].blocks[0].asItem(), MaterialContent[Material.TIN, Form.ORE_OVERLAY].blocks[1].asItem()),
+                "raw_materials/tin" to listOf(MaterialContent[Material.TIN, Form.RAW].item.get()),
+                "ingots/tin" to listOf(MaterialContent[Material.TIN, Form.INGOT].item.get()),
+                "nuggets/tin" to listOf(MaterialContent[Material.TIN, Form.NUGGET].item.get()),
+                "storage_blocks/tin" to listOf(MaterialContent[Material.TIN, Form.STORAGE_BLOCK].block.asItem()),
+                "storage_blocks/raw_tin" to listOf(MaterialContent[Material.TIN, Form.RAW_BLOCK].block.asItem()),
             )
             expected.forEach { (path, items) ->
                 val itemTag = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", path))
@@ -119,14 +119,14 @@ object TinGameTests {
             }
             val blockTags = mapOf(
                 "ores/tin" to TIN_ORES,
-                "storage_blocks/tin" to listOf(RTechContent.TIN_BLOCK.get()),
-                "storage_blocks/raw_tin" to listOf(RTechContent.RAW_TIN_BLOCK.get()),
+                "storage_blocks/tin" to listOf(MaterialContent[Material.TIN, Form.STORAGE_BLOCK].block.get()),
+                "storage_blocks/raw_tin" to listOf(MaterialContent[Material.TIN, Form.RAW_BLOCK].block.get()),
             )
             blockTags.forEach { (path, blocks) ->
                 val blockTag = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", path))
                 blocks.forEach { helper.assertTrue(it.defaultBlockState().`is`(blockTag), "${it.descriptionId} is in c:$path") }
             }
-            helper.assertTrue(RTechContent.TIN_BLOCK.get().defaultBlockState().`is`(BlockTags.BEACON_BASE_BLOCKS), "Block of Tin is a beacon base")
+            helper.assertTrue(MaterialContent[Material.TIN, Form.STORAGE_BLOCK].block.get().defaultBlockState().`is`(BlockTags.BEACON_BASE_BLOCKS), "Block of Tin is a beacon base")
             helper.succeed()
         },
 

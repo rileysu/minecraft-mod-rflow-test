@@ -1,7 +1,9 @@
 package com.rileysu.rtech.data
 
 import com.rileysu.rtech.RTech
-import com.rileysu.rtech.RTechContent
+import com.rileysu.rtech.material.Form
+import com.rileysu.rtech.material.Material
+import com.rileysu.rtech.material.MaterialContent
 import net.minecraft.core.HolderSet
 import net.minecraft.core.Registry
 import net.minecraft.core.registries.Registries
@@ -60,8 +62,8 @@ object RTechWorldgen {
             TIN_FEATURE,
             OreFeature(
                 listOf(
-                    BlockReplacement.replace(stone, RTechContent.TIN_ORE.get().defaultBlockState()),
-                    BlockReplacement.replace(deepslate, RTechContent.DEEPSLATE_TIN_ORE.get().defaultBlockState()),
+                    BlockReplacement.replace(stone, MaterialContent[Material.TIN, Form.ORE_OVERLAY].blocks[0].get().defaultBlockState()),
+                    BlockReplacement.replace(deepslate, MaterialContent[Material.TIN, Form.ORE_OVERLAY].blocks[1].get().defaultBlockState()),
                 ),
                 TIN_VEIN_SIZE,
             ),

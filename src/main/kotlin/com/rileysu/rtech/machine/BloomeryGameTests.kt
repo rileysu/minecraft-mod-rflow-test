@@ -1,5 +1,8 @@
 package com.rileysu.rtech.machine
 
+import com.rileysu.rtech.material.MaterialContent
+import com.rileysu.rtech.material.Material
+import com.rileysu.rtech.material.Form
 import com.rileysu.rtech.RTechContent
 import com.rileysu.rtech.RTechGameTest
 import com.rileysu.rtech.jei.RecipeDisplay
@@ -34,9 +37,9 @@ object BloomeryGameTests {
     private const val BRONZE_PER_COAL = 16
 
     private val COPPER get() = Items.COPPER_INGOT
-    private val TIN get() = RTechContent.TIN_INGOT.get()
+    private val TIN get() = MaterialContent[Material.TIN, Form.INGOT].item.get()
     private val NUGGET get() = Items.IRON_NUGGET
-    private val BRONZE get() = RTechContent.BRONZE_INGOT.get()
+    private val BRONZE get() = MaterialContent[Material.BRONZE, Form.INGOT].item.get()
 
     val ALL: List<RTechGameTest> = listOf(
         RTechGameTest("blooming_recipe_takes_3_copper_1_tin_and_1_iron_nugget_for_4_bronze_in_400_ticks_at_tier_1", 20) { helper ->
@@ -127,7 +130,7 @@ object BloomeryGameTests {
             helper.assertValueEqual(helper.insert(POS, Direction.UP, TIN, 64), 64, "tin from the top")
             helper.assertValueEqual(helper.insert(POS, Direction.UP, NUGGET, 64), 64, "iron nuggets from the top")
             helper.assertValueEqual(
-                listOf(Items.COPPER_INGOT, RTechContent.TIN_INGOT.get(), Items.IRON_NUGGET).mapIndexed { slot, item -> bloomery.inventory.stack(slot).takeIf { it.`is`(item) }?.count },
+                listOf(Items.COPPER_INGOT, MaterialContent[Material.TIN, Form.INGOT].item.get(), Items.IRON_NUGGET).mapIndexed { slot, item -> bloomery.inventory.stack(slot).takeIf { it.`is`(item) }?.count },
                 listOf(64, 64, 64), "each ingredient only in its own slot",
             )
             helper.assertValueEqual(helper.insert(POS, Direction.UP, Items.COAL, 1), 0, "fuel from the top")

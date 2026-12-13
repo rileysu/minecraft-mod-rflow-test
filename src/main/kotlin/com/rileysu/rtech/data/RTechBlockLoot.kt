@@ -2,6 +2,8 @@ package com.rileysu.rtech.data
 
 import com.rileysu.rtech.RTechComponents
 import com.rileysu.rtech.RTechContent
+import com.rileysu.rtech.material.Form
+import com.rileysu.rtech.material.MaterialContent
 import net.minecraft.data.loot.BlockLootSubProvider
 import net.minecraft.data.loot.LootTableSubProvider
 import net.minecraft.world.flag.FeatureFlags
@@ -24,16 +26,18 @@ class RTechBlockLoot(context: LootTableSubProvider.Context) :
 
     private val cables: List<Block> = RTechContent.CABLES.map { it.block.get() }
 
-    private val plain: List<Block> = RTechContent.PLAIN_BLOCKS.map { it.get() }
+    private val materials: List<Block> = MaterialContent.BLOCK_PIECES.flatMap { piece -> piece.blocks.map { it.get() } }
 
-    override fun getKnownBlocks(): Iterable<Block> = machines + cables + plain
+    override fun getKnownBlocks(): Iterable<Block> = machines + cables + materials
 
     override fun generate() {
         cables.forEach(::dropSelf)
-        listOf(RTechContent.TIN_ORE, RTechContent.DEEPSLATE_TIN_ORE).forEach { add(it.get(), createOreDrop(it.get(), RTechContent.RAW_TIN.get())) }
-        dropSelf(RTechContent.TIN_BLOCK.get())
-        dropSelf(RTechContent.BRONZE_BLOCK.get())
-        dropSelf(RTechContent.RAW_TIN_BLOCK.get())
+        MaterialContent.BLOCK_PIECES.forEach { piece ->
+            piece.blocks.forEach { block ->
+                if (piece.form == Form.ORE_OVERLAY) add(block.get(), createOreDrop(block.get(), MaterialContent[piece.material, Form.RAW].item.get()))
+                else dropSelf(block.get())
+            }
+        }
         machines.forEach { block ->
             add(
                 block,

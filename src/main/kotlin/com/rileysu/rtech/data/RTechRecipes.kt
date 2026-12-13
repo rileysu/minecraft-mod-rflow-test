@@ -5,6 +5,9 @@ import com.rileysu.rtech.RTechContent
 import com.rileysu.rtech.machine.BatteryCraftUpRecipe
 import com.rileysu.rtech.recipe.MachineRecipeKinds
 import net.minecraft.data.recipes.SpecialRecipeBuilder
+import com.rileysu.rtech.material.Form
+import com.rileysu.rtech.material.Material
+import com.rileysu.rtech.material.MaterialContent
 import com.rileysu.rtech.material.Tier
 import net.minecraft.advancements.Advancement
 import net.minecraft.core.registries.Registries
@@ -27,26 +30,15 @@ import net.neoforged.neoforge.common.Tags
 import net.neoforged.neoforge.common.crafting.DifferenceIngredient
 import net.minecraft.world.item.crafting.Ingredient
 
-/** Common tags RTech recipes take their ingots from, so another mod's copper or tin works too (ADR 0008). */
+/** Common tags RTech recipes take their items from, so another mod's copper or tin works too (ADR 0008). */
 object RTechTags {
-    val BRONZE_INGOTS: TagKey<Item> = commonItemTag("ingots/bronze")
     val STEEL_INGOTS: TagKey<Item> = commonItemTag("ingots/steel")
     val COPPER_INGOTS: TagKey<Item> = Tags.Items.INGOTS_COPPER
-    val TIN_INGOTS: TagKey<Item> = commonItemTag("ingots/tin")
-    val BRONZE_NUGGETS: TagKey<Item> = commonItemTag("nuggets/bronze")
-    val BRONZE_BLOCKS: TagKey<Item> = commonItemTag("storage_blocks/bronze")
     val IRON_NUGGETS: TagKey<Item> = Tags.Items.NUGGETS_IRON
     val BRICKS: TagKey<Item> = Tags.Items.BRICKS_NORMAL
-    val TIN_ORES: TagKey<Item> = commonItemTag("ores/tin")
-    val RAW_TIN: TagKey<Item> = commonItemTag("raw_materials/tin")
-    val TIN_NUGGETS: TagKey<Item> = commonItemTag("nuggets/tin")
-    val TIN_BLOCKS: TagKey<Item> = commonItemTag("storage_blocks/tin")
-    val RAW_TIN_BLOCKS: TagKey<Item> = commonItemTag("storage_blocks/raw_tin")
 
-    val IRON_DUST: TagKey<Item> = commonItemTag("dusts/iron")
-    val COPPER_DUST: TagKey<Item> = commonItemTag("dusts/copper")
-    val GOLD_DUST: TagKey<Item> = commonItemTag("dusts/gold")
-    val TIN_DUST: TagKey<Item> = commonItemTag("dusts/tin")
+    /** The `c:` tag of [material]'s [form], eg `c:ingots/tin`. */
+    operator fun get(material: Material, form: Form): TagKey<Item> = commonItemTag(form.tagPath(material.id))
 
     private fun commonItemTag(path: String): TagKey<Item> =
         TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", path))
@@ -54,13 +46,9 @@ object RTechTags {
 
 /** The block versions of the `c:` tags that name RTech's ores and storage blocks. */
 object RTechBlockTagKeys {
-    val TIN_ORES: TagKey<Block> = commonBlockTag("ores/tin")
-    val TIN_BLOCKS: TagKey<Block> = commonBlockTag("storage_blocks/tin")
-    val RAW_TIN_BLOCKS: TagKey<Block> = commonBlockTag("storage_blocks/raw_tin")
-    val BRONZE_BLOCKS: TagKey<Block> = commonBlockTag("storage_blocks/bronze")
-
-    private fun commonBlockTag(path: String): TagKey<Block> =
-        TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", path))
+    /** The `c:` block tag of [material]'s [form], eg `c:storage_blocks/tin`. */
+    operator fun get(material: Material, form: Form): TagKey<Block> =
+        TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", form.tagPath(material.id)))
 }
 
 /** The crafting recipes of the tier 1 machine base (ADR 0027), with `c:` tag inputs. */
@@ -68,18 +56,17 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
     RecipeProvider(recipes, advancements) {
 
     override fun buildRecipes() {
-        tinRecipes()
-        bronzeRecipes()
+        materialRecipes()
         bloomery()
         crusher()
 
         val casing = RTechContent.BRONZE_CASING.get()
         shaped(RecipeCategory.MISC, casing, CASINGS_PER_CRAFT)
-            .define('#', RTechTags.BRONZE_INGOTS)
+            .define('#', BRONZE_INGOTS)
             .pattern("###")
             .pattern("# #")
             .pattern("###")
-            .unlockedBy("has_bronze_ingot", has(RTechTags.BRONZE_INGOTS))
+            .unlockedBy("has_bronze_ingot", has(BRONZE_INGOTS))
             .save(output)
 
         shapeless(RecipeCategory.REDSTONE, RTechContent.COMBUSTION_GENERATOR.item.get())
@@ -93,7 +80,7 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
             .requires(casing)
             .requires(Items.FURNACE)
             .requires(tag(RTechTags.COPPER_INGOTS), COPPER_INGOTS_PER_MACHINE)
-            .requires(RTechTags.TIN_INGOTS)
+            .requires(TIN_INGOTS)
             .unlockedBy("has_bronze_casing", has(casing))
             .save(output)
 
@@ -113,16 +100,16 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
             .save(output)
 
         shaped(RecipeCategory.TOOLS, RTechContent.WRENCH.get())
-            .define('#', RTechTags.BRONZE_INGOTS)
+            .define('#', BRONZE_INGOTS)
             .pattern("# #")
             .pattern(" # ")
-            .unlockedBy("has_bronze_ingot", has(RTechTags.BRONZE_INGOTS))
+            .unlockedBy("has_bronze_ingot", has(BRONZE_INGOTS))
             .save(output)
 
         shapeless(RecipeCategory.REDSTONE, RTechContent.BATTERY.item.get())
             .requires(casing)
             .requires(tag(RTechTags.COPPER_INGOTS), INGOTS_PER_BATTERY)
-            .requires(tag(RTechTags.TIN_INGOTS), INGOTS_PER_BATTERY)
+            .requires(tag(TIN_INGOTS), INGOTS_PER_BATTERY)
             .unlockedBy("has_bronze_casing", has(casing))
             .save(output)
 
@@ -131,7 +118,7 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
             .save(output, "${RTech.MOD_ID}:battery_craft_up")
 
         RTechContent.CABLES.forEach { cable ->
-            val ingots = if (cable.tier == Tier.ONE) RTechTags.BRONZE_INGOTS else RTechTags.STEEL_INGOTS
+            val ingots = if (cable.tier == Tier.ONE) BRONZE_INGOTS else RTechTags.STEEL_INGOTS
             shaped(RecipeCategory.REDSTONE, cable.item.get(), CABLES_PER_CRAFT)
                 .define('#', ingots)
                 .pattern("###")
@@ -140,24 +127,24 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
         }
     }
 
-    /** Raw tin and the tin ores cook into a Tin Ingot, and tin packs and unpacks 9 to 1. */
-    private fun tinRecipes() {
-        val ingot = RTechContent.TIN_INGOT.get()
-        mapOf(RTechTags.RAW_TIN to "raw_tin", RTechTags.TIN_ORES to "tin_ores").forEach { (input, name) ->
-            cook(::SmeltingRecipe, input, ingot, SMELTING_TICKS, "from_smelting_$name")
-            cook(::BlastingRecipe, input, ingot, BLASTING_TICKS, "from_blasting_$name")
+    /** What a material's forms cook and pack into: ores and raw items cook into the ingot, and each small form packs 9 to 1 into its big one. */
+    private fun materialRecipes() {
+        Material.entries.filter { it.hasContent }.forEach { material ->
+            val id = material.id
+            val forms = material.forms
+            val ingot = if (Form.INGOT in forms) MaterialContent[material, Form.INGOT].item.get() else null
+            if (ingot != null) {
+                listOf(Form.RAW to "raw_$id", Form.ORE_OVERLAY to "${id}_ores").filter { (form, _) -> form in forms }.forEach { (form, name) ->
+                    cook(::SmeltingRecipe, RTechTags[material, form], ingot, SMELTING_TICKS, "from_smelting_$name", "${id}_ingot")
+                    cook(::BlastingRecipe, RTechTags[material, form], ingot, BLASTING_TICKS, "from_blasting_$name", "${id}_ingot")
+                }
+                if (Form.NUGGET in forms) pack(MaterialContent[material, Form.NUGGET].item.get(), ingot, "${id}_ingot_from_nuggets", "${id}_nugget_from_ingot")
+                if (Form.STORAGE_BLOCK in forms) pack(ingot, MaterialContent[material, Form.STORAGE_BLOCK].block.asItem(), "${id}_block", "${id}_ingot_from_block")
+            }
+            if (Form.RAW in forms && Form.RAW_BLOCK in forms) {
+                pack(MaterialContent[material, Form.RAW].item.get(), MaterialContent[material, Form.RAW_BLOCK].block.asItem(), "raw_${id}_block", "raw_${id}_from_block")
+            }
         }
-
-        pack(RTechContent.TIN_NUGGET.get(), ingot, "tin_ingot_from_nuggets", "tin_nugget_from_ingot")
-        pack(ingot, RTechContent.TIN_BLOCK.asItem(), "tin_block", "tin_ingot_from_block")
-        pack(RTechContent.RAW_TIN.get(), RTechContent.RAW_TIN_BLOCK.asItem(), "raw_tin_block", "raw_tin_from_block")
-    }
-
-    /** Bronze packs and unpacks 9 to 1. */
-    private fun bronzeRecipes() {
-        val ingot = RTechContent.BRONZE_INGOT.get()
-        pack(RTechContent.BRONZE_NUGGET.get(), ingot, "bronze_ingot_from_nuggets", "bronze_nugget_from_ingot")
-        pack(ingot, RTechContent.BRONZE_BLOCK.asItem(), "bronze_block", "bronze_ingot_from_block")
     }
 
     /** The Bloomery is crafted from 4 Bricks and 4 Copper Ingots around a Furnace, and it makes Bronze (ADR 0027). */
@@ -174,9 +161,9 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
 
         MachineRecipeBuilder(MachineRecipeKinds.BLOOMING, Tier.ONE, BLOOMING_TICKS)
             .requires(tag(RTechTags.COPPER_INGOTS), COPPER_PER_BRONZE)
-            .requires(tag(RTechTags.TIN_INGOTS))
+            .requires(tag(TIN_INGOTS))
             .requires(tag(RTechTags.IRON_NUGGETS))
-            .produces(RTechContent.BRONZE_INGOT.get(), BRONZE_PER_BLOOMING)
+            .produces(BRONZE_INGOT, BRONZE_PER_BLOOMING)
             .save(output, "bronze_ingot_from_blooming")
     }
 
@@ -199,12 +186,12 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
             .unlockedBy("has_bronze_casing", has(RTechContent.BRONZE_CASING.get()))
             .save(output)
 
-        val iron = Metal(Tags.Items.RAW_MATERIALS_IRON, Tags.Items.STORAGE_BLOCKS_RAW_IRON, tag(Tags.Items.ORES_IRON), RTechTags.IRON_DUST, RTechContent.IRON_DUST.get(), Items.IRON_INGOT)
-        val copper = Metal(Tags.Items.RAW_MATERIALS_COPPER, Tags.Items.STORAGE_BLOCKS_RAW_COPPER, tag(Tags.Items.ORES_COPPER), RTechTags.COPPER_DUST, RTechContent.COPPER_DUST.get(), Items.COPPER_INGOT)
+        val iron = Metal(Tags.Items.RAW_MATERIALS_IRON, Tags.Items.STORAGE_BLOCKS_RAW_IRON, tag(Tags.Items.ORES_IRON), RTechTags[Material.IRON, Form.DUST], MaterialContent[Material.IRON, Form.DUST].item.get(), Items.IRON_INGOT)
+        val copper = Metal(Tags.Items.RAW_MATERIALS_COPPER, Tags.Items.STORAGE_BLOCKS_RAW_COPPER, tag(Tags.Items.ORES_COPPER), RTechTags[Material.COPPER, Form.DUST], MaterialContent[Material.COPPER, Form.DUST].item.get(), Items.COPPER_INGOT)
         // Nether gold ore drops about 0.44 ingots of nuggets, so 2.25 dust from it would be about 5 times its worth.
         val goldOre = DifferenceIngredient.of(tag(Tags.Items.ORES_GOLD), Ingredient.of(Items.NETHER_GOLD_ORE))
-        val gold = Metal(Tags.Items.RAW_MATERIALS_GOLD, Tags.Items.STORAGE_BLOCKS_RAW_GOLD, goldOre, RTechTags.GOLD_DUST, RTechContent.GOLD_DUST.get(), Items.GOLD_INGOT)
-        val tin = Metal(RTechTags.RAW_TIN, RTechTags.RAW_TIN_BLOCKS, tag(RTechTags.TIN_ORES), RTechTags.TIN_DUST, RTechContent.TIN_DUST.get(), RTechContent.TIN_INGOT.get())
+        val gold = Metal(Tags.Items.RAW_MATERIALS_GOLD, Tags.Items.STORAGE_BLOCKS_RAW_GOLD, goldOre, RTechTags[Material.GOLD, Form.DUST], MaterialContent[Material.GOLD, Form.DUST].item.get(), Items.GOLD_INGOT)
+        val tin = Metal(RTechTags[Material.TIN, Form.RAW], RTechTags[Material.TIN, Form.RAW_BLOCK], tag(RTechTags[Material.TIN, Form.ORE_OVERLAY]), RTechTags[Material.TIN, Form.DUST], MaterialContent[Material.TIN, Form.DUST].item.get(), MaterialContent[Material.TIN, Form.INGOT].item.get())
 
         // Each metal's byproduct is another metal's dust (#29).
         mapOf(iron to tin, copper to gold, gold to copper, tin to iron).forEach { (metal, byproduct) ->
@@ -241,7 +228,7 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
         result: ItemLike,
         ticks: Int,
         name: String,
-        group: String = "tin_ingot",
+        group: String,
         xp: Float = TIN_XP,
     ) {
         SimpleCookingRecipeBuilder.generic(tag(input), RecipeCategory.MISC, CookingBookCategory.MISC, result, xp, ticks, factory)
@@ -251,6 +238,9 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
     }
 
     private companion object {
+        val BRONZE_INGOTS: TagKey<Item> = RTechTags[Material.BRONZE, Form.INGOT]
+        val TIN_INGOTS: TagKey<Item> = RTechTags[Material.TIN, Form.INGOT]
+        val BRONZE_INGOT: Item get() = MaterialContent[Material.BRONZE, Form.INGOT].item.get()
         const val BLOOMING_TICKS = 400
         const val COPPER_PER_BRONZE = 3
         const val BRONZE_PER_BLOOMING = 4.0

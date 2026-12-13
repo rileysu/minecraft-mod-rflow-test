@@ -11,7 +11,7 @@ import com.rileysu.rtech.energy.CableBlock
 import com.rileysu.rtech.energy.CableConnection
 import com.rileysu.rtech.machine.MachineBlock
 import com.rileysu.rtech.material.Form
-import com.rileysu.rtech.material.Material as RTechMaterial
+import com.rileysu.rtech.material.MaterialContent
 import com.rileysu.rtech.material.Tier
 import java.util.stream.Stream
 import net.minecraft.client.data.models.BlockModelGenerators
@@ -49,8 +49,7 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
         RTechContent.MACHINES.forEach { registerMachine(it, blockModels) }
         RTechContent.CABLES.forEach { registerCable(it, blockModels) }
         registerPlainBlocks(blockModels)
-        (listOf(RTechContent.RAW_TIN, RTechContent.TIN_INGOT, RTechContent.TIN_NUGGET, RTechContent.BRONZE_INGOT, RTechContent.BRONZE_NUGGET) + RTechContent.DUSTS)
-            .forEach { itemModels.generateFlatItem(it.get(), ModelTemplates.FLAT_ITEM) }
+        MaterialContent.ITEM_PIECES.forEach { itemModels.generateFlatItem(it.item.get(), ModelTemplates.FLAT_ITEM) }
         // The Upgrade Kit and the Wrench borrow a casing texture until its own is drawn.
         listOf(
             FlatItem(RTechContent.BRONZE_CASING, "bronze_casing"),
@@ -64,21 +63,25 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
     }
 
     /**
-     * A tin ore is the vanilla stone or deepslate cube with the ore overlay laid over it, and the other plain blocks
+     * An ore is the vanilla stone or deepslate cube with the ore overlay laid over it, and the other plain blocks
      * are cubes of their own texture.
      */
     private fun registerPlainBlocks(blockModels: BlockModelGenerators) {
-        val bases = mapOf(RTechContent.TIN_ORE to "stone", RTechContent.DEEPSLATE_TIN_ORE to "deepslate")
-        bases.forEach { (ore, base) ->
-            val id = Identifier.fromNamespaceAndPath(RTech.MOD_ID, "block/${ore.id.path}")
-            val overlay = "${RTech.MOD_ID}:block/${RTechMaterial.TIN.textureName(Form.ORE_OVERLAY)}"
-            blockModels.modelOutput.accept(id, ModelInstance { oreModel("minecraft:block/$base", overlay) })
-            blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(ore.get(), BlockModelGenerators.plainVariant(id)))
-            blockModels.registerSimpleItemModel(ore.get(), id)
-        }
-        RTechContent.PLAIN_BLOCKS.filterNot { it in bases }.forEach {
-            blockModels.createTrivialCube(it.get())
-            blockModels.registerSimpleItemModel(it.get(), ModelLocationUtils.getModelLocation(it.get()))
+        MaterialContent.BLOCK_PIECES.forEach { piece ->
+            if (piece.form == Form.ORE_OVERLAY) {
+                piece.blocks.zip(MaterialContent.OreBase.entries).forEach { (ore, base) ->
+                    val id = Identifier.fromNamespaceAndPath(RTech.MOD_ID, "block/${ore.id.path}")
+                    val overlay = "${RTech.MOD_ID}:block/${piece.material.textureName(Form.ORE_OVERLAY)}"
+                    blockModels.modelOutput.accept(id, ModelInstance { oreModel("minecraft:block/${base.texture}", overlay) })
+                    blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(ore.get(), BlockModelGenerators.plainVariant(id)))
+                    blockModels.registerSimpleItemModel(ore.get(), id)
+                }
+            } else {
+                piece.blocks.forEach {
+                    blockModels.createTrivialCube(it.get())
+                    blockModels.registerSimpleItemModel(it.get(), ModelLocationUtils.getModelLocation(it.get()))
+                }
+            }
         }
     }
 
@@ -181,7 +184,7 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
         Stream.of(
             RTechContent.MACHINES.stream().map { it.block },
             RTechContent.CABLES.stream().map { it.block },
-            RTechContent.PLAIN_BLOCKS.stream(),
+            MaterialContent.BLOCK_PIECES.stream().flatMap { it.blocks.stream() },
         ).flatMap { it }
 
     override fun getKnownItems(): Stream<out Holder<Item>> =
@@ -189,7 +192,7 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
             Stream.concat(RTechContent.MACHINES.stream().map { it.item }, RTechContent.CABLES.stream().map { it.item }),
             Stream.concat(
                 Stream.of(RTechContent.BRONZE_CASING, RTechContent.STEEL_CASING, RTechContent.STEEL_UPGRADE_KIT, RTechContent.WRENCH),
-                (listOf(RTechContent.RAW_TIN, RTechContent.TIN_INGOT, RTechContent.TIN_NUGGET, RTechContent.BRONZE_INGOT, RTechContent.BRONZE_NUGGET) + RTechContent.DUSTS).stream(),
+                MaterialContent.ITEM_PIECES.stream().map { it.item },
             ),
         )
 

@@ -2,8 +2,8 @@
   "values": [
     "rtech:tin_ore",
     "rtech:deepslate_tin_ore",
-    "rtech:tin_block",
     "rtech:raw_tin_block",
+    "rtech:tin_block",
     "rtech:bronze_block"
   ]
 }

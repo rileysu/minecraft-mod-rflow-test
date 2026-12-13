@@ -2,6 +2,8 @@ package com.rileysu.rtech.data
 
 import com.rileysu.rtech.RTech
 import com.rileysu.rtech.RTechContent
+import com.rileysu.rtech.material.Form
+import com.rileysu.rtech.material.MaterialContent
 import com.rileysu.rtech.material.Tier
 import net.minecraft.data.PackOutput
 import net.neoforged.neoforge.common.data.LanguageProvider
@@ -22,19 +24,13 @@ class RTechLanguage(output: PackOutput) : LanguageProvider(output, RTech.MOD_ID,
         add(RTechContent.STEEL_CASING.get(), "Steel Casing")
         add(RTechContent.STEEL_UPGRADE_KIT.get(), "Steel Upgrade Kit")
         add(RTechContent.WRENCH.get(), "Wrench")
-        add(RTechContent.TIN_ORE.get(), "Tin Ore")
-        add(RTechContent.DEEPSLATE_TIN_ORE.get(), "Deepslate Tin Ore")
-        add(RTechContent.RAW_TIN_BLOCK.get(), "Block of Raw Tin")
-        add(RTechContent.TIN_BLOCK.get(), "Block of Tin")
-        add(RTechContent.RAW_TIN.get(), "Raw Tin")
-        add(RTechContent.TIN_INGOT.get(), "Tin Ingot")
-        add(RTechContent.TIN_NUGGET.get(), "Tin Nugget")
-        add(RTechContent.IRON_DUST.get(), "Iron Dust")
-        add(RTechContent.COPPER_DUST.get(), "Copper Dust")
-        add(RTechContent.GOLD_DUST.get(), "Gold Dust")
-        add(RTechContent.TIN_DUST.get(), "Tin Dust")
-        add(RTechContent.BRONZE_BLOCK.get(), "Block of Bronze")
-        add(RTechContent.BRONZE_INGOT.get(), "Bronze Ingot")
-        add(RTechContent.BRONZE_NUGGET.get(), "Bronze Nugget")
+        MaterialContent.ALL.forEach { piece ->
+            val name = piece.form.displayName(piece.material.displayName)
+            if (piece.form == Form.ORE_OVERLAY) {
+                piece.items.zip(MaterialContent.OreBase.entries).forEach { (item, base) -> add(item.get(), "${base.displayPrefix}$name") }
+            } else {
+                add(piece.item.get(), name)
+            }
+        }
     }
 }
