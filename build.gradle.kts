@@ -71,7 +71,6 @@ tasks.withType<NeoFormRuntimeTask>().configureEach {
 
 // The source set the development client runs from: RTech plus the optional mods only it loads (JEI, ADR 0029).
 val devClient: SourceSet = sourceSets.create("devClient") {
-    compileClasspath += sourceSets.main.get().output
     runtimeClasspath += sourceSets.main.get().output + sourceSets.main.get().runtimeClasspath
 }
 
