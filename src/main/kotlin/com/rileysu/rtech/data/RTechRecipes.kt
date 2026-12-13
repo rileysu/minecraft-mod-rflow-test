@@ -113,7 +113,7 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
             .unlockedBy("has_bronze_casing", has(casing))
             .save(output)
 
-        SpecialRecipeBuilder.special { BatteryCraftUpRecipe() }
+        SpecialRecipeBuilder.special { BatteryCraftUpRecipe }
             .unlockedBy("has_battery", has(RTechContent.BATTERY.item.get()))
             .save(output, "${RTech.MOD_ID}:battery_craft_up")
 
