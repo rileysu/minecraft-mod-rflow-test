@@ -25,7 +25,7 @@ class CrusherBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state: BlockSt
     MachineBlockEntity(type, pos, state, LAYOUT, ports = { tier -> EnergyPorts.Consumer(ProcessorStats.of(tier).buffer) }) {
 
     /** The crushing recipes a level knows; a test swaps it to try recipes the data pack does not have. */
-    var recipes: (ServerLevel) -> List<MachineRecipe> = { MachineRecipes.of(it, MachineRecipeKinds.CRUSHING) }
+    internal var recipes: (ServerLevel) -> List<MachineRecipe> = { MachineRecipes.of(it, MachineRecipeKinds.CRUSHING) }
 
     private var done = 0
     private var total = ProcessorStats.PROGRESS_PER_OPERATION
