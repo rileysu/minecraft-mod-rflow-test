@@ -22,5 +22,12 @@ class RTechLanguage(output: PackOutput) : LanguageProvider(output, RTech.MOD_ID,
         add(RTechContent.STEEL_CASING.get(), "Steel Casing")
         add(RTechContent.STEEL_UPGRADE_KIT.get(), "Steel Upgrade Kit")
         add(RTechContent.WRENCH.get(), "Wrench")
+        add(RTechContent.TIN_ORE.get(), "Tin Ore")
+        add(RTechContent.DEEPSLATE_TIN_ORE.get(), "Deepslate Tin Ore")
+        add(RTechContent.RAW_TIN_BLOCK.get(), "Block of Raw Tin")
+        add(RTechContent.TIN_BLOCK.get(), "Block of Tin")
+        add(RTechContent.RAW_TIN.get(), "Raw Tin")
+        add(RTechContent.TIN_INGOT.get(), "Tin Ingot")
+        add(RTechContent.TIN_NUGGET.get(), "Tin Nugget")
     }
 }
