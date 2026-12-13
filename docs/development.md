@@ -61,6 +61,15 @@ Notes:
   path. To redraw a placeholder after changing its shapes, delete its PNG and run the task. The `art`
   source set is not in the jar; it joins the `rtech` mod in dev runs so the NeoForge-loaded tests see it.
 
+## JEI
+
+JEI is an optional dependency (ADR 0029). `mezz.jei:jei-26.3-neoforge-api` is `compileOnly`, so the jar
+needs no JEI, and `mezz.jei:jei-26.3-neoforge` is `localRuntime`, so development clients (`runClient`)
+load JEI. Both come from `maven.blamejared.com`, listed in `settings.gradle.kts`, and are in the strict
+lockfile (ADR 0003). `RTechJeiPlugin` in `com.rileysu.rtech.jei` loads only when JEI is installed.
+`RecipeDisplay` holds the labels the plugin draws and is tested in the pure layer. Drawing is checked by
+hand in `runClient`.
+
 ## Textures
 
 `runData` colours each Texture template in `src/art/templates` with a Palette into
