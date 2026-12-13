@@ -24,10 +24,15 @@ class RTechBlockLoot(context: LootTableSubProvider.Context) :
 
     private val cables: List<Block> = RTechContent.CABLES.map { it.block.get() }
 
-    override fun getKnownBlocks(): Iterable<Block> = machines + cables
+    private val plain: List<Block> = RTechContent.PLAIN_BLOCKS.map { it.get() }
+
+    override fun getKnownBlocks(): Iterable<Block> = machines + cables + plain
 
     override fun generate() {
         cables.forEach(::dropSelf)
+        listOf(RTechContent.TIN_ORE, RTechContent.DEEPSLATE_TIN_ORE).forEach { add(it.get(), createOreDrop(it.get(), RTechContent.RAW_TIN.get())) }
+        dropSelf(RTechContent.TIN_BLOCK.get())
+        dropSelf(RTechContent.RAW_TIN_BLOCK.get())
         machines.forEach { block ->
             add(
                 block,

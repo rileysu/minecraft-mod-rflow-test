@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "rtech:block/tin_block"
+    }
+  }
+}

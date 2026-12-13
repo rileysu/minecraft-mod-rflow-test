@@ -12,7 +12,14 @@ import net.minecraft.data.recipes.RecipeProvider
 import net.minecraft.resources.Identifier
 import net.minecraft.tags.TagKey
 import net.minecraft.world.item.Item
+import net.minecraft.world.level.ItemLike
 import net.minecraft.world.item.Items
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.item.crafting.AbstractCookingRecipe
+import net.minecraft.world.item.crafting.BlastingRecipe
+import net.minecraft.world.item.crafting.CookingBookCategory
+import net.minecraft.world.item.crafting.SmeltingRecipe
+import net.minecraft.data.recipes.SimpleCookingRecipeBuilder
 import net.minecraft.world.item.crafting.Recipe
 import net.minecraft.data.worldgen.BootstrapContext
 import net.neoforged.neoforge.common.Tags
@@ -23,9 +30,24 @@ object RTechTags {
     val STEEL_INGOTS: TagKey<Item> = commonItemTag("ingots/steel")
     val COPPER_INGOTS: TagKey<Item> = Tags.Items.INGOTS_COPPER
     val TIN_INGOTS: TagKey<Item> = commonItemTag("ingots/tin")
+    val TIN_ORES: TagKey<Item> = commonItemTag("ores/tin")
+    val RAW_TIN: TagKey<Item> = commonItemTag("raw_materials/tin")
+    val TIN_NUGGETS: TagKey<Item> = commonItemTag("nuggets/tin")
+    val TIN_BLOCKS: TagKey<Item> = commonItemTag("storage_blocks/tin")
+    val RAW_TIN_BLOCKS: TagKey<Item> = commonItemTag("storage_blocks/raw_tin")
 
     private fun commonItemTag(path: String): TagKey<Item> =
         TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", path))
+}
+
+/** The block versions of the `c:` tags that name RTech's ores and storage blocks. */
+object RTechBlockTagKeys {
+    val TIN_ORES: TagKey<Block> = commonBlockTag("ores/tin")
+    val TIN_BLOCKS: TagKey<Block> = commonBlockTag("storage_blocks/tin")
+    val RAW_TIN_BLOCKS: TagKey<Block> = commonBlockTag("storage_blocks/raw_tin")
+
+    private fun commonBlockTag(path: String): TagKey<Block> =
+        TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", path))
 }
 
 /** The crafting recipes of the tier 1 machine base (ADR 0027), with `c:` tag inputs. */
@@ -33,6 +55,8 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
     RecipeProvider(recipes, advancements) {
 
     override fun buildRecipes() {
+        tinRecipes()
+
         val casing = RTechContent.BRONZE_CASING.get()
         shaped(RecipeCategory.MISC, casing, CASINGS_PER_CRAFT)
             .define('#', RTechTags.BRONZE_INGOTS)
@@ -100,7 +124,44 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
         }
     }
 
+    /** Raw tin and the tin ores cook into a Tin Ingot, and tin packs and unpacks 9 to 1. */
+    private fun tinRecipes() {
+        val ingot = RTechContent.TIN_INGOT.get()
+        mapOf(RTechTags.RAW_TIN to "raw_tin", RTechTags.TIN_ORES to "tin_ores").forEach { (input, name) ->
+            cook(::SmeltingRecipe, input, ingot, SMELTING_TICKS, "from_smelting_$name")
+            cook(::BlastingRecipe, input, ingot, BLASTING_TICKS, "from_blasting_$name")
+        }
+
+        pack(RTechContent.TIN_NUGGET.get(), ingot, "tin_ingot_from_nuggets", "tin_nugget_from_ingot")
+        pack(ingot, RTechContent.TIN_BLOCK.asItem(), "tin_block", "tin_ingot_from_block")
+        pack(RTechContent.RAW_TIN.get(), RTechContent.RAW_TIN_BLOCK.asItem(), "raw_tin_block", "raw_tin_from_block")
+    }
+
+    /** The 9 [small] to 1 [big] recipe named [packing] and its 1 to 9 reverse named [unpacking]. */
+    private fun pack(small: ItemLike, big: ItemLike, packing: String, unpacking: String) =
+        nineBlockStorageRecipes(
+            RecipeCategory.MISC, small, RecipeCategory.MISC, big,
+            "${RTech.MOD_ID}:$packing", null, "${RTech.MOD_ID}:$unpacking", null,
+        )
+
+    /** One cooking recipe from every item in [input] into [result]. */
+    private fun <T : AbstractCookingRecipe> cook(
+        factory: AbstractCookingRecipe.Factory<T>,
+        input: TagKey<Item>,
+        result: ItemLike,
+        ticks: Int,
+        name: String,
+    ) {
+        SimpleCookingRecipeBuilder.generic(tag(input), RecipeCategory.MISC, CookingBookCategory.MISC, result, TIN_XP, ticks, factory)
+            .group("tin_ingot")
+            .unlockedBy("has_${input.location().path.replace('/', '_')}", has(input))
+            .save(output, "${RTech.MOD_ID}:${getItemName(result)}_$name")
+    }
+
     private companion object {
+        const val TIN_XP = 0.7f
+        const val SMELTING_TICKS = 200
+        const val BLASTING_TICKS = 100
         const val CABLES_PER_CRAFT = 6
         const val CASINGS_PER_CRAFT = 2
         const val COPPER_INGOTS_PER_MACHINE = 2
