@@ -20,9 +20,6 @@ import net.minecraft.client.Minecraft
 import net.minecraft.resources.Identifier
 import net.minecraft.world.item.ItemStack
 
-/** The labels of a [MachineRecipe], from the same amounts, tier and ticks the machine runs it with. */
-fun MachineRecipe.labels(): RecipeDisplay = RecipeDisplay.of(outputs.map { it.amount }, minTier, ticks)
-
 /** The JEI recipe type of [this] kind, one category each. */
 fun MachineRecipeKind.jeiType(): IRecipeType<MachineRecipe> = IRecipeType.create(id, MachineRecipe::class.java)
 

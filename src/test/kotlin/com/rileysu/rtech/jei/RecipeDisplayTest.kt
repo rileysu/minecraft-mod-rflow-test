@@ -45,7 +45,7 @@ class RecipeDisplayTest {
     fun `a recipe has a label per output, its tier and its time`() {
         assertEquals(
             RecipeDisplay(listOf("1.5×", "10%"), "Requires tier 1", "10 s"),
-            RecipeDisplay.of(listOf(1.5, 0.1), Tier.ONE, 200),
+            RecipeDisplay.of(RecipeSummary(listOf(1.5, 0.1), Tier.ONE, 200)),
         )
     }
 }
