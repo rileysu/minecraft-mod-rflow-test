@@ -12,6 +12,6 @@ Machine recipes name a minimum machine tier (ADR 0016) and give chance outputs (
 ## Consequences
 
 - RTech sends each of its recipe types to clients with `OnDatapackSyncEvent#sendRecipes`, since JEI shows only recipes the client receives.
-- `settings.gradle.kts` lists `maven.blamejared.com`, and the JEI artifacts are in the strict lockfile (ADR 0003). JEI also runs in development clients.
+- `settings.gradle.kts` lists `maven.blamejared.com`, and the JEI artifacts are in the strict lockfile (ADR 0003). JEI runs only in development clients.
 - RTech draws chance amounts and minimum tiers itself, since JEI has no built-in chance display.
 - If EMI ships a 26.x build, its JEI compatibility layer may show RTech's JEI plugin with no RTech change.

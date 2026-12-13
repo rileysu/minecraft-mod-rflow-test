@@ -64,9 +64,11 @@ Notes:
 ## JEI
 
 JEI is an optional dependency (ADR 0029). `mezz.jei:jei-26.3-neoforge-api` is `compileOnly`, so the jar
-needs no JEI, and `mezz.jei:jei-26.3-neoforge` is `localRuntime`, so development clients (`runClient`)
-load JEI. Both come from `maven.blamejared.com`, listed in `settings.gradle.kts`, and are in the strict
-lockfile (ADR 0003). `RTechJeiPlugin` in `com.rileysu.rtech.jei` loads only when JEI is installed.
+needs no JEI. `mezz.jei:jei-26.3-neoforge` is `devClientRuntimeOnly`, a dependency of the `devClient`
+source set that only the `client` run starts from, so `runClient` loads JEI while `check`,
+`runGameTestServer` and `runData` run without it. Both come from `maven.blamejared.com`, listed in
+`settings.gradle.kts`, and are in the strict lockfile (ADR 0003). `RTechJeiPlugin` in
+`com.rileysu.rtech.jei` loads only when JEI is installed.
 `RecipeDisplay` holds the labels the plugin draws and is tested in the pure layer. Drawing is checked by
 hand in `runClient`.
 
