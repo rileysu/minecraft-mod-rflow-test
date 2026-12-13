@@ -54,7 +54,7 @@ class CrusherBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state: BlockSt
 
     companion object {
         /** One input, then the main output and the byproduct output. */
-        val LAYOUT = SlotLayout(inputs = 1, outputs = 2)
+        val LAYOUT = MachineRecipeKinds.CRUSHING.let { SlotLayout(inputs = it.inputSlots, outputs = it.outputSlots) }
         const val INPUT = 0
         val MAIN = LAYOUT.output(0)
         val BYPRODUCT = LAYOUT.output(1)

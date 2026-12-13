@@ -83,6 +83,7 @@ class MachineRecipe(
     init {
         require(inputs.isNotEmpty() && outputs.isNotEmpty()) { "a machine recipe has inputs and outputs" }
         require(ticks > 0) { "a machine recipe takes ticks" }
+        fit(kind, inputs.size, outputs.size)?.let { throw IllegalArgumentException(it) }
     }
 
     override val amounts: List<Double> get() = outputs.map { it.amount }
@@ -115,10 +116,23 @@ class MachineRecipe(
     override fun recipeBookCategory(): RecipeBookCategory = MachineRecipeKinds.CATEGORY.get()
 
     companion object {
+        /** Why a recipe of [kind] cannot have [inputs] inputs and [outputs] outputs, or `null` when it can. */
+        fun fit(kind: MachineRecipeKind, inputs: Int, outputs: Int): String? = when {
+            inputs > kind.inputSlots -> "${kind.id} machines have ${kind.inputSlots} input slots but the recipe has $inputs inputs"
+            outputs > kind.outputSlots -> "${kind.id} machines have ${kind.outputSlots} output slots but the recipe has $outputs outputs"
+            else -> null
+        }
+
+        /** A list codec that fails with [fit]'s message when it is longer than the kind allows, before the recipe is built. */
+        private fun <T> Codec<List<T>>.within(kind: MachineRecipeKind, outputs: Boolean): Codec<List<T>> = validate { list ->
+            fit(kind, if (outputs) 0 else list.size, if (outputs) list.size else 0)
+                ?.let { message -> DataResult.error { message } } ?: DataResult.success(list)
+        }
+
         fun codec(kind: MachineRecipeKind): MapCodec<MachineRecipe> = RecordCodecBuilder.mapCodec { i ->
             i.group(
-                SizedIngredient.NESTED_CODEC.listOf().fieldOf("inputs").forGetter(MachineRecipe::inputs),
-                MachineOutput.CODEC.listOf().fieldOf("outputs").forGetter(MachineRecipe::outputs),
+                SizedIngredient.NESTED_CODEC.listOf().within(kind, outputs = false).fieldOf("inputs").forGetter(MachineRecipe::inputs),
+                MachineOutput.CODEC.listOf().within(kind, outputs = true).fieldOf("outputs").forGetter(MachineRecipe::outputs),
                 Tier.CODEC.fieldOf("min_tier").forGetter(MachineRecipe::minTier),
                 ExtraCodecs.POSITIVE_INT.fieldOf("ticks").forGetter(MachineRecipe::ticks),
             ).apply(i) { inputs, outputs, minTier, ticks -> MachineRecipe(kind, inputs, outputs, minTier, ticks) }

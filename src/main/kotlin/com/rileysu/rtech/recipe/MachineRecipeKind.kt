@@ -13,9 +13,10 @@ import net.neoforged.neoforge.registries.DeferredRegister
 
 /**
  * One machine's recipe type on the shared [MachineRecipe] shape, `rtech:<name>`, with its own serializer.
- * Each kind is one recipe viewer category (ADR 0029).
+ * Each kind is one recipe viewer category (ADR 0029). A kind has [inputSlots] input slots and [outputSlots] output
+ * slots, and a recipe of it that needs more is a data pack error when it loads, not a crash in a machine's tick.
  */
-class MachineRecipeKind(val name: String) {
+class MachineRecipeKind(val name: String, val inputSlots: Int, val outputSlots: Int) {
     val id: Identifier = Identifier.fromNamespaceAndPath(RTech.MOD_ID, name)
     val type: RecipeType<MachineRecipe> = RecipeType.simple(id)
     val serializer: RecipeSerializer<MachineRecipe> = RecipeSerializer(MachineRecipe.codec(this), MachineRecipe.streamCodec(this))
@@ -33,10 +34,10 @@ object MachineRecipeKinds {
     val CATEGORY: DeferredHolder<RecipeBookCategory, RecipeBookCategory> = CATEGORIES.register("machine", Supplier { RecipeBookCategory() })
 
     /** The Bloomery's recipes (Bloomery). */
-    val BLOOMING: MachineRecipeKind = kind("blooming")
+    val BLOOMING: MachineRecipeKind = kind("blooming", inputSlots = 3, outputSlots = 1)
 
     /** The Crusher's recipes (Crusher). */
-    val CRUSHING: MachineRecipeKind = kind("crushing")
+    val CRUSHING: MachineRecipeKind = kind("crushing", inputSlots = 1, outputSlots = 2)
 
     /** Every registered kind. */
     val ALL: List<MachineRecipeKind> get() = registered
@@ -47,7 +48,8 @@ object MachineRecipeKinds {
         CATEGORIES.register(bus)
     }
 
-    private fun kind(name: String): MachineRecipeKind = MachineRecipeKind(name).also { kind ->
+    private fun kind(name: String, inputSlots: Int, outputSlots: Int): MachineRecipeKind =
+        MachineRecipeKind(name, inputSlots, outputSlots).also { kind ->
         TYPES.register(name, Supplier { kind.type })
         SERIALIZERS.register(name, Supplier { kind.serializer })
         registered += kind

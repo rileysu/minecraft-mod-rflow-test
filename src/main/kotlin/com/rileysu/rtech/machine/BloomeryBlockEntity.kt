@@ -83,7 +83,7 @@ class BloomeryBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state: BlockS
 
     companion object {
         /** The 3 inputs of a blooming recipe, 1 fuel slot and 1 output slot. */
-        val LAYOUT = SlotLayout(inputs = 3, outputs = 1, fuel = 1)
+        val LAYOUT = MachineRecipeKinds.BLOOMING.let { SlotLayout(inputs = it.inputSlots, outputs = it.outputSlots, fuel = 1) }
         val FUEL = LAYOUT.fuel()
         val OUTPUT = LAYOUT.output()
         private const val BURN_KEY = "burn_remaining"
