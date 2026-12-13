@@ -1,23 +1,14 @@
 package com.rileysu.rtech.machine
 
-import java.util.Optional
 import net.minecraft.core.BlockPos
 import net.minecraft.core.component.DataComponents
 import net.minecraft.server.level.ServerLevel
-import net.minecraft.world.SimpleContainer
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.component.CookingFuel
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.storage.ValueInput
 import net.minecraft.world.level.storage.ValueOutput
-import net.minecraft.world.level.storage.loot.LootContext
-import net.minecraft.world.level.storage.loot.LootParams
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams
-import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt
-import net.minecraft.world.phys.Vec3
-import net.neoforged.neoforge.common.loot.NeoForgeLootContextParams
+import net.neoforged.neoforge.transfer.item.ItemResource
 
 /**
  * Burns any item with a furnace burn time and gives energy: at tier 1 it makes 20 FE/t, so a coal of 1600 ticks
@@ -28,8 +19,9 @@ class CombustionGeneratorBlockEntity(type: BlockEntityType<*>, pos: BlockPos, st
     MachineBlockEntity(
         type, pos, state, LAYOUT,
         ports = { tier -> GeneratorStats.of(tier).let { EnergyPorts.Provider(it.buffer, it.outputPerTick) } },
-        accepts = { _, resource -> resource.getComponents().has(DataComponents.COOKING_FUEL) },
     ) {
+
+    override fun accepts(slot: Int, resource: ItemResource): Boolean = resource.getComponents().has(DataComponents.COOKING_FUEL)
 
     /** Ticks of burn time the burning item has left, counted in tier 1 ticks. */
     var burnRemaining: Int = 0
@@ -66,19 +58,6 @@ class CombustionGeneratorBlockEntity(type: BlockEntityType<*>, pos: BlockPos, st
         if (!remainder.isEmpty) inventory.add(REMAINDER, remainder)
         burnRemaining = burnTime
         burnTotal = burnTime
-    }
-
-    private fun burnTime(level: ServerLevel, fuel: ItemStack): Int {
-        val context = LootContext.Builder(
-            LootParams.Builder(level)
-                .withParameter(LootContextParams.BLOCK_STATE, blockState)
-                .withParameter(LootContextParams.BLOCK_ENTITY, this)
-                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos))
-                .withParameter(LootContextParams.CONTAINER, SimpleContainer(fuel))
-                .withOptionalParameter(NeoForgeLootContextParams.QUERIED_STACK, fuel)
-                .create(LootContextParamSets.CONTAINER_PROCESS),
-        ).create(Optional.empty())
-        return ResolvableInt.getFromItem(fuel, DataComponents.COOKING_FUEL, CookingFuel::burnTime, context, 0)
     }
 
     override fun loadAdditional(input: ValueInput) {

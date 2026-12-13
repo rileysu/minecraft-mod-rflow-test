@@ -9,6 +9,11 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler
 sealed interface EnergyPorts {
     val capacity: Int
 
+    /** Holds nothing, like a machine that burns fuel instead of using energy. */
+    data object None : EnergyPorts {
+        override val capacity: Int = 0
+    }
+
     /** Takes up to [capacity] and never gives, like every machine. */
     data class Consumer(override val capacity: Int) : EnergyPorts
 
@@ -39,6 +44,10 @@ class MachineEnergy(ports: EnergyPorts, private val changed: () -> Unit) : Simpl
     fun retune(ports: EnergyPorts) {
         capacity = ports.capacity
         when (ports) {
+            EnergyPorts.None -> {
+                maxInsert = 0
+                maxExtract = 0
+            }
             is EnergyPorts.Consumer -> {
                 maxInsert = ports.capacity
                 maxExtract = 0

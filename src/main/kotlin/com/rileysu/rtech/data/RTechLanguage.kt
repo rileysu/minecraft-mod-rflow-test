@@ -14,7 +14,7 @@ class RTechLanguage(output: PackOutput) : LanguageProvider(output, RTech.MOD_ID,
             val machine = registered.machine
             add(registered.block.get(), machine.displayName)
             Tier.entries.filter { it in machine.tiers }.forEach { tier ->
-                add(registered.block.get().nameKey(tier),"${tier.signature.displayName} ${machine.displayName}")
+                add(registered.block.get().nameKey(tier), machine.nameAt(tier))
             }
         }
         RTechContent.CABLES.forEach { add(it.block.get(), "${it.tier.signature.displayName} Cable") }
@@ -29,5 +29,8 @@ class RTechLanguage(output: PackOutput) : LanguageProvider(output, RTech.MOD_ID,
         add(RTechContent.RAW_TIN.get(), "Raw Tin")
         add(RTechContent.TIN_INGOT.get(), "Tin Ingot")
         add(RTechContent.TIN_NUGGET.get(), "Tin Nugget")
+        add(RTechContent.BRONZE_BLOCK.get(), "Block of Bronze")
+        add(RTechContent.BRONZE_INGOT.get(), "Bronze Ingot")
+        add(RTechContent.BRONZE_NUGGET.get(), "Bronze Nugget")
     }
 }

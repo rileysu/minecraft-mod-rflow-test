@@ -25,12 +25,13 @@ object MachineGui {
     const val PROGRESS_Y = 35
 
     private const val INPUT_X = 56
+    private const val FUEL_X = 26
     private const val OUTPUT_X = 116
     private const val MIDDLE_Y = 35
 
-    /** The spot of each slot of [layout] in slot order: inputs in a column, then outputs in a column. */
+    /** The spot of each slot of [layout] in slot order: inputs in a column, then fuel, then outputs in a column. */
     fun slots(layout: SlotLayout): List<SlotSpot> =
-        column(INPUT_X, layout.inputs) + column(OUTPUT_X, layout.outputs)
+        column(INPUT_X, layout.inputs) + column(FUEL_X, layout.fuel) + column(OUTPUT_X, layout.outputs)
 
     private fun column(x: Int, count: Int): List<SlotSpot> =
         List(count) { SlotSpot(x, MIDDLE_Y - (count - 1) * SLOT_SIZE / 2 + it * SLOT_SIZE) }

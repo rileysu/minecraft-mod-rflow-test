@@ -49,7 +49,7 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
         RTechContent.MACHINES.forEach { registerMachine(it, blockModels) }
         RTechContent.CABLES.forEach { registerCable(it, blockModels) }
         registerPlainBlocks(blockModels)
-        listOf(RTechContent.RAW_TIN, RTechContent.TIN_INGOT, RTechContent.TIN_NUGGET)
+        listOf(RTechContent.RAW_TIN, RTechContent.TIN_INGOT, RTechContent.TIN_NUGGET, RTechContent.BRONZE_INGOT, RTechContent.BRONZE_NUGGET)
             .forEach { itemModels.generateFlatItem(it.get(), ModelTemplates.FLAT_ITEM) }
         // The Upgrade Kit and the Wrench borrow a casing texture until its own is drawn.
         listOf(
@@ -189,7 +189,7 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
             Stream.concat(RTechContent.MACHINES.stream().map { it.item }, RTechContent.CABLES.stream().map { it.item }),
             Stream.concat(
                 Stream.of(RTechContent.BRONZE_CASING, RTechContent.STEEL_CASING, RTechContent.STEEL_UPGRADE_KIT, RTechContent.WRENCH),
-                Stream.of(RTechContent.RAW_TIN, RTechContent.TIN_INGOT, RTechContent.TIN_NUGGET),
+                Stream.of(RTechContent.RAW_TIN, RTechContent.TIN_INGOT, RTechContent.TIN_NUGGET, RTechContent.BRONZE_INGOT, RTechContent.BRONZE_NUGGET),
             ),
         )
 
