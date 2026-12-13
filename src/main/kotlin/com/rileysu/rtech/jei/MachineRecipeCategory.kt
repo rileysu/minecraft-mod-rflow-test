@@ -44,7 +44,7 @@ class MachineRecipeCategory(
 
     override fun draw(recipe: MachineRecipe, slots: IRecipeSlotsView, graphics: GuiGraphicsExtractor, mouseX: Double, mouseY: Double) {
         val font = Minecraft.getInstance().font
-        val display = recipe.labels()
+        val display = RecipeDisplay.of(recipe)
         arrow.draw(graphics, ARROW_X, 0)
         display.outputs.forEachIndexed { row, label ->
             graphics.text(font, label, LABEL_X, row * SLOT + 5, TEXT_COLOR, false)

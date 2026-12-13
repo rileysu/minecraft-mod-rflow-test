@@ -76,14 +76,16 @@ class MachineRecipe(
     val kind: MachineRecipeKind,
     val inputs: List<SizedIngredient>,
     val outputs: List<MachineOutput>,
-    val minTier: Tier,
-    val ticks: Int,
-) : Recipe<MachineRecipeInput> {
+    override val minTier: Tier,
+    override val ticks: Int,
+) : Recipe<MachineRecipeInput>, RecipeSummary {
 
     init {
         require(inputs.isNotEmpty() && outputs.isNotEmpty()) { "a machine recipe has inputs and outputs" }
         require(ticks > 0) { "a machine recipe takes ticks" }
     }
+
+    override val amounts: List<Double> get() = outputs.map { it.amount }
 
     /** Whether a machine at [tier] may run this recipe: its tier is the [minTier] or above (ADR 0016). */
     fun runsAt(tier: Tier): Boolean = tier >= minTier

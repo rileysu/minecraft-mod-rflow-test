@@ -3,7 +3,6 @@ package com.rileysu.rtech.machine
 import com.rileysu.rtech.RTechContent
 import com.rileysu.rtech.RTechGameTest
 import com.rileysu.rtech.jei.RecipeDisplay
-import com.rileysu.rtech.jei.labels
 import com.rileysu.rtech.material.Tier
 import com.rileysu.rtech.recipe.MachineOutput
 import com.rileysu.rtech.recipe.MachineRecipe
@@ -51,7 +50,7 @@ object BloomeryGameTests {
         },
 
         RTechGameTest("the_blooming_recipe_shows_4x_bronze_at_tier_1_in_20_s", 20) { helper ->
-            helper.assertValueEqual(helper.blooming().single().labels(), RecipeDisplay(listOf("4×"), "Requires tier 1", "20 s"), "labels")
+            helper.assertValueEqual(RecipeDisplay.of(helper.blooming().single()), RecipeDisplay(listOf("4×"), "Requires tier 1", "20 s"), "labels")
             helper.succeed()
         },
 

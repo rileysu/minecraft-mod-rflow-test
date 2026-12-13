@@ -1,6 +1,7 @@
 package com.rileysu.rtech.jei
 
 import com.rileysu.rtech.material.Tier
+import com.rileysu.rtech.recipe.RecipeSummary
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -45,7 +46,10 @@ class RecipeDisplayTest {
     fun `a recipe has a label per output, its tier and its time`() {
         assertEquals(
             RecipeDisplay(listOf("1.5×", "10%"), "Requires tier 1", "10 s"),
-            RecipeDisplay.of(RecipeSummary(listOf(1.5, 0.1), Tier.ONE, 200)),
+            RecipeDisplay.of(FakeRecipe(listOf(1.5, 0.1), Tier.ONE, 200)),
         )
     }
 }
+
+/** A recipe with no Minecraft types, so the pure layer builds one. */
+private data class FakeRecipe(override val amounts: List<Double>, override val minTier: Tier, override val ticks: Int) : RecipeSummary

@@ -69,7 +69,7 @@ source set that only the `client` run starts from, so `runClient` loads JEI whil
 `runGameTestServer` and `runData` run without it. Both come from `maven.blamejared.com`, listed in
 `settings.gradle.kts`, and are in the strict lockfile (ADR 0003). `RTechJeiPlugin` in
 `com.rileysu.rtech.jei` loads only when JEI is installed.
-`RecipeDisplay` holds the labels the plugin draws and is tested in the pure layer. Drawing is checked by
+`RecipeDisplay` takes a `RecipeSummary`, which `MachineRecipe` implements, and holds the labels the plugin draws; it is tested in the pure layer with a fake recipe. Drawing is checked by
 hand in `runClient`.
 
 ## Textures
