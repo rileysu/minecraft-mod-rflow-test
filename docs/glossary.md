@@ -88,6 +88,11 @@ _Avoid_: steam generator, steam dynamo, small turbine
 **Steam Turbine**:
 The tier 4 generator that turns steam into energy at tier 4 output, raised to tier 5 output by an Endsteel upgrade.
 _Avoid_: large steam engine, turbine generator, dynamo
+
+**Bloomery**:
+The unpowered tier 1 machine that burns furnace fuel to make Bronze from copper, tin and an iron nugget, before the player has any energy.
+_Avoid_: alloy furnace, primitive smelter, Alloy Smelter
+
 **Crusher**:
 The tier 1 machine that grinds raw ore or an ore block into dust, the first stage of ore processing.
 _Avoid_: pulverizer, macerator, grinder, SAG mill
