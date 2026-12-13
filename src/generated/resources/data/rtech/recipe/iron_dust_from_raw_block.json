@@ -1,0 +1,21 @@
+{
+  "type": "rtech:crushing",
+  "inputs": [
+    {
+      "count": 1,
+      "ingredient": "#c:storage_blocks/raw_iron"
+    }
+  ],
+  "min_tier": 1,
+  "outputs": [
+    {
+      "amount": 13.5,
+      "item": "rtech:iron_dust"
+    },
+    {
+      "amount": 0.1,
+      "item": "rtech:tin_dust"
+    }
+  ],
+  "ticks": 200
+}

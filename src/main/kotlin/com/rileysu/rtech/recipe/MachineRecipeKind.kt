@@ -35,6 +35,9 @@ object MachineRecipeKinds {
     /** The Bloomery's recipes (Bloomery). */
     val BLOOMING: MachineRecipeKind = kind("blooming")
 
+    /** The Crusher's recipes (Crusher). */
+    val CRUSHING: MachineRecipeKind = kind("crushing")
+
     /** Every registered kind. */
     val ALL: List<MachineRecipeKind> get() = registered
 

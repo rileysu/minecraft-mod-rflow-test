@@ -24,6 +24,8 @@ import net.minecraft.data.recipes.SimpleCookingRecipeBuilder
 import net.minecraft.world.item.crafting.Recipe
 import net.minecraft.data.worldgen.BootstrapContext
 import net.neoforged.neoforge.common.Tags
+import net.neoforged.neoforge.common.crafting.DifferenceIngredient
+import net.minecraft.world.item.crafting.Ingredient
 
 /** Common tags RTech recipes take their ingots from, so another mod's copper or tin works too (ADR 0008). */
 object RTechTags {
@@ -40,6 +42,11 @@ object RTechTags {
     val TIN_NUGGETS: TagKey<Item> = commonItemTag("nuggets/tin")
     val TIN_BLOCKS: TagKey<Item> = commonItemTag("storage_blocks/tin")
     val RAW_TIN_BLOCKS: TagKey<Item> = commonItemTag("storage_blocks/raw_tin")
+
+    val IRON_DUST: TagKey<Item> = commonItemTag("dusts/iron")
+    val COPPER_DUST: TagKey<Item> = commonItemTag("dusts/copper")
+    val GOLD_DUST: TagKey<Item> = commonItemTag("dusts/gold")
+    val TIN_DUST: TagKey<Item> = commonItemTag("dusts/tin")
 
     private fun commonItemTag(path: String): TagKey<Item> =
         TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", path))
@@ -64,6 +71,7 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
         tinRecipes()
         bronzeRecipes()
         bloomery()
+        crusher()
 
         val casing = RTechContent.BRONZE_CASING.get()
         shaped(RecipeCategory.MISC, casing, CASINGS_PER_CRAFT)
@@ -172,6 +180,53 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
             .save(output, "bronze_ingot_from_blooming")
     }
 
+    /** What the Crusher makes of one metal: the dust it gives, its byproduct, and the ingot the dust smelts into. */
+    private class Metal(
+        val raw: TagKey<Item>,
+        val rawBlock: TagKey<Item>,
+        val ore: Ingredient,
+        val dustTag: TagKey<Item>,
+        val dust: ItemLike,
+        val ingot: ItemLike,
+    )
+
+    /** The Crusher is crafted from a Bronze Casing, 2 Flint and 1 Iron Ingot, and crushes ore into dust (ADR 0017). */
+    private fun crusher() {
+        shapeless(RecipeCategory.REDSTONE, RTechContent.CRUSHER.item.get())
+            .requires(RTechContent.BRONZE_CASING.get())
+            .requires(Items.FLINT, FLINT_PER_CRUSHER)
+            .requires(tag(Tags.Items.INGOTS_IRON))
+            .unlockedBy("has_bronze_casing", has(RTechContent.BRONZE_CASING.get()))
+            .save(output)
+
+        val iron = Metal(Tags.Items.RAW_MATERIALS_IRON, Tags.Items.STORAGE_BLOCKS_RAW_IRON, tag(Tags.Items.ORES_IRON), RTechTags.IRON_DUST, RTechContent.IRON_DUST.get(), Items.IRON_INGOT)
+        val copper = Metal(Tags.Items.RAW_MATERIALS_COPPER, Tags.Items.STORAGE_BLOCKS_RAW_COPPER, tag(Tags.Items.ORES_COPPER), RTechTags.COPPER_DUST, RTechContent.COPPER_DUST.get(), Items.COPPER_INGOT)
+        // Nether gold ore drops about 0.44 ingots of nuggets, so 2.25 dust from it would be about 5 times its worth.
+        val goldOre = DifferenceIngredient.of(tag(Tags.Items.ORES_GOLD), Ingredient.of(Items.NETHER_GOLD_ORE))
+        val gold = Metal(Tags.Items.RAW_MATERIALS_GOLD, Tags.Items.STORAGE_BLOCKS_RAW_GOLD, goldOre, RTechTags.GOLD_DUST, RTechContent.GOLD_DUST.get(), Items.GOLD_INGOT)
+        val tin = Metal(RTechTags.RAW_TIN, RTechTags.RAW_TIN_BLOCKS, tag(RTechTags.TIN_ORES), RTechTags.TIN_DUST, RTechContent.TIN_DUST.get(), RTechContent.TIN_INGOT.get())
+
+        // Each metal's byproduct is another metal's dust (#29).
+        mapOf(iron to tin, copper to gold, gold to copper, tin to iron).forEach { (metal, byproduct) ->
+            val name = getItemName(metal.dust).removeSuffix("_dust")
+            val oreAmount = if (metal === copper) COPPER_ORE_DUST else ORE_DUST
+            crush(tag(metal.raw), metal.dust, byproduct.dust, RAW_DUST, "${name}_dust_from_raw")
+            crush(tag(metal.rawBlock), metal.dust, byproduct.dust, RAW_BLOCK_DUST, "${name}_dust_from_raw_block")
+            crush(metal.ore, metal.dust, byproduct.dust, oreAmount, "${name}_dust_from_ore")
+            cook(::SmeltingRecipe, metal.dustTag, metal.ingot, SMELTING_TICKS, "from_smelting_dust", "${name}_ingot", IRON_XP)
+            cook(::BlastingRecipe, metal.dustTag, metal.ingot, BLASTING_TICKS, "from_blasting_dust", "${name}_ingot", IRON_XP)
+        }
+    }
+
+    /** One crushing recipe of [input] into [amount] of [dust] with a [BYPRODUCT_CHANCE] chance of one [byproduct]. */
+    private fun crush(input: Ingredient, dust: ItemLike, byproduct: ItemLike, amount: Double, name: String) {
+        MachineRecipeBuilder(MachineRecipeKinds.CRUSHING, Tier.ONE, CRUSHING_TICKS)
+            .requires(input)
+            .produces(dust, amount)
+            .produces(byproduct, BYPRODUCT_CHANCE)
+            .save(output, name)
+    }
+
     /** The 9 [small] to 1 [big] recipe named [packing] and its 1 to 9 reverse named [unpacking]. */
     private fun pack(small: ItemLike, big: ItemLike, packing: String, unpacking: String) =
         nineBlockStorageRecipes(
@@ -186,9 +241,11 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
         result: ItemLike,
         ticks: Int,
         name: String,
+        group: String = "tin_ingot",
+        xp: Float = TIN_XP,
     ) {
-        SimpleCookingRecipeBuilder.generic(tag(input), RecipeCategory.MISC, CookingBookCategory.MISC, result, TIN_XP, ticks, factory)
-            .group("tin_ingot")
+        SimpleCookingRecipeBuilder.generic(tag(input), RecipeCategory.MISC, CookingBookCategory.MISC, result, xp, ticks, factory)
+            .group(group)
             .unlockedBy("has_${input.location().path.replace('/', '_')}", has(input))
             .save(output, "${RTech.MOD_ID}:${getItemName(result)}_$name")
     }
@@ -198,6 +255,14 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
         const val COPPER_PER_BRONZE = 3
         const val BRONZE_PER_BLOOMING = 4.0
         const val TIN_XP = 0.7f
+        const val IRON_XP = 0.7f
+        const val CRUSHING_TICKS = 200
+        const val RAW_DUST = 1.5
+        const val RAW_BLOCK_DUST = 13.5
+        const val ORE_DUST = 2.25
+        const val COPPER_ORE_DUST = 7.875
+        const val BYPRODUCT_CHANCE = 0.1
+        const val FLINT_PER_CRUSHER = 2
         const val SMELTING_TICKS = 200
         const val BLASTING_TICKS = 100
         const val CABLES_PER_CRAFT = 6

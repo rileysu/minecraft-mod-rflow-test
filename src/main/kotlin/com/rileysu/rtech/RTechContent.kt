@@ -6,6 +6,7 @@ import com.rileysu.rtech.machine.BatteryBlockEntity
 import com.rileysu.rtech.machine.BatteryCraftUpRecipe
 import com.rileysu.rtech.machine.BloomeryBlockEntity
 import com.rileysu.rtech.machine.CombustionGeneratorBlockEntity
+import com.rileysu.rtech.machine.CrusherBlockEntity
 import com.rileysu.rtech.machine.ElectricFurnaceBlockEntity
 import com.rileysu.rtech.machine.Machine
 import com.rileysu.rtech.machine.MachineBlock
@@ -84,6 +85,9 @@ object RTechContent {
     /** Burns furnace fuel to make Bronze from copper, tin and an iron nugget, before there is any energy (Bloomery). */
     val BLOOMERY = machine(Machine.BLOOMERY, ::BloomeryBlockEntity)
 
+    /** Grinds raw ore, raw storage blocks and ore blocks into dust with a chance of a byproduct dust (Crusher). */
+    val CRUSHER = machine(Machine.CRUSHER, ::CrusherBlockEntity)
+
     /** `rtech:battery_craft_up`, which keeps a Battery's energy through its craft-up recipe. */
     val BATTERY_CRAFT_UP: DeferredHolder<RecipeSerializer<*>, RecipeSerializer<BatteryCraftUpRecipe>> =
         RECIPE_SERIALIZERS.register("battery_craft_up", Supplier { BatteryCraftUpRecipe.SERIALIZER })
@@ -111,6 +115,15 @@ object RTechContent {
     val BRONZE_INGOT: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.BRONZE.textureName(Form.INGOT))
     val BRONZE_NUGGET: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.BRONZE.textureName(Form.NUGGET))
     val BRONZE_BLOCK: DeferredBlock<Block> = ore(Material.BRONZE.textureName(Form.STORAGE_BLOCK), Blocks.IRON_BLOCK)
+
+    /** Dusts: the Crusher's main outputs and byproducts, which smelt into ingots (ADR 0018). */
+    val IRON_DUST: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.IRON.textureName(Form.DUST))
+    val COPPER_DUST: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.COPPER.textureName(Form.DUST))
+    val GOLD_DUST: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.GOLD.textureName(Form.DUST))
+    val TIN_DUST: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.TIN.textureName(Form.DUST))
+
+    /** Every dust. */
+    val DUSTS: List<DeferredItem<Item>> get() = listOf(IRON_DUST, COPPER_DUST, GOLD_DUST, TIN_DUST)
 
     /** Toggles one cable connection and rotates a machine. */
     val WRENCH: DeferredItem<WrenchItem> = ITEMS.registerItem("wrench", ::WrenchItem)
