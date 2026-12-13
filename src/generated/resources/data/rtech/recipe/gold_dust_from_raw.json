@@ -1,0 +1,21 @@
+{
+  "type": "rtech:crushing",
+  "inputs": [
+    {
+      "count": 1,
+      "ingredient": "#c:raw_materials/gold"
+    }
+  ],
+  "min_tier": 1,
+  "outputs": [
+    {
+      "amount": 1.5,
+      "item": "rtech:gold_dust"
+    },
+    {
+      "amount": 0.1,
+      "item": "rtech:copper_dust"
+    }
+  ],
+  "ticks": 200
+}

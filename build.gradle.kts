@@ -69,6 +69,16 @@ tasks.withType<NeoFormRuntimeTask>().configureEach {
     )
 }
 
+// The source set the development client runs from: RTech plus the optional mods only it loads (JEI, ADR 0029).
+val devClient: SourceSet = sourceSets.create("devClient") {
+    runtimeClasspath += sourceSets.main.get().output
+}
+
+// One resolution for main's libraries and JEI's, so each library appears once on the client run classpath.
+configurations.named(devClient.runtimeClasspathConfigurationName) {
+    extendsFrom(configurations.runtimeClasspath.get())
+}
+
 neoForge {
     version = neoVersion
 
@@ -88,6 +98,7 @@ neoForge {
     runs {
         create("client") {
             client()
+            sourceSet = devClient
             systemProperty("neoforge.enabledGameTestNamespaces", modId)
         }
 
@@ -143,6 +154,11 @@ tasks.named<Jar>("jar") {
 
 dependencies {
     implementation(libs.kotlinforforge)
+
+    // JEI is optional (ADR 0029): RTech compiles against its API, and development clients load it.
+    compileOnly(libs.jei.api)
+    // Only the client run loads JEI, through the `devClient` source set; the GameTest server and datagen run without it.
+    "devClientRuntimeOnly"(libs.jei.neoforge)
 
     // JUnit 5 (ADR 0007): Jupiter + kotlin.test on test classpath, platform launcher runtime-only.
     testImplementation(libs.kotlin.test.junit5)

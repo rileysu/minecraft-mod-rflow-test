@@ -1,0 +1,25 @@
+{
+  "type": "rtech:blooming",
+  "inputs": [
+    {
+      "count": 3,
+      "ingredient": "#c:ingots/copper"
+    },
+    {
+      "count": 1,
+      "ingredient": "#c:ingots/tin"
+    },
+    {
+      "count": 1,
+      "ingredient": "#c:nuggets/iron"
+    }
+  ],
+  "min_tier": 1,
+  "outputs": [
+    {
+      "amount": 4.0,
+      "item": "rtech:bronze_ingot"
+    }
+  ],
+  "ticks": 400
+}

@@ -1,0 +1,92 @@
+package com.rileysu.rtech.machine
+
+import com.rileysu.rtech.recipe.MachineRecipeKinds
+import com.rileysu.rtech.recipe.RecipeRunner
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+import net.minecraft.core.component.DataComponents
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.block.entity.BlockEntityType
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
+import net.neoforged.neoforge.transfer.energy.EnergyHandler
+import net.neoforged.neoforge.transfer.item.ItemResource
+
+/**
+ * Runs `rtech:blooming` recipes on furnace fuel with no energy (Bloomery). It burns 1 tick of fuel per tick, only
+ * while a recipe is working, so a coal of 1600 ticks makes 4 operations of 400 ticks. Input slot `n` takes only what
+ * input `n` of any blooming recipe takes, so a hopper cannot jam it, and an operation starts only when the output
+ * slot has room for the most the recipe can give.
+ */
+class BloomeryBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state: BlockState) :
+    MachineBlockEntity(type, pos, state, LAYOUT, ports = { EnergyPorts.None }) {
+
+    /** Ticks of fuel burn the burning fuel has left. */
+    var burnRemaining: Int = 0
+        private set
+
+    /** The burn time of the fuel that started the burn, which [burnRemaining] counts down from. */
+    private var burnTotal: Int = 0
+
+    private val runner = RecipeRunner(MachineRecipeKinds.BLOOMING, LAYOUT)
+
+    /** The flame shows the fuel left. */
+    override val progress: Progress get() = Progress(burnRemaining, burnTotal)
+
+    override fun energyHandler(side: Direction?): EnergyHandler? = null
+
+    override fun accepts(slot: Int, resource: ItemResource): Boolean {
+        val level = level ?: return false
+        val stack = resource.toStack(1)
+        return if (slot == FUEL) {
+            resource.getComponents().has(DataComponents.COOKING_FUEL)
+        } else {
+            runner.accepts(level, slot, stack)
+        }
+    }
+
+    override fun tick(level: ServerLevel) {
+        val changed = runner.tick(level, tier, inventory) {
+            if (burnRemaining == 0) startNextFuel(level)
+            if (burnRemaining == 0) 0 else { burnRemaining--; 1 }
+        }
+        if (changed) setChanged()
+    }
+
+    /** Burns the fuel item in the fuel slot; what it leaves behind, eg a bucket, takes its place. */
+    private fun startNextFuel(level: ServerLevel) {
+        val fuel = inventory.stack(FUEL)
+        if (fuel.isEmpty) return
+        val burnTime = burnTime(level, fuel)
+        val remainder = fuel.craftingRemainder?.create() ?: ItemStack.EMPTY
+        if (burnTime <= 0 || (!remainder.isEmpty && fuel.count > 1)) return
+        inventory[FUEL] = if (remainder.isEmpty) fuel.also { it.shrink(1) } else remainder
+        burnRemaining = burnTime
+        burnTotal = burnTime
+    }
+
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        burnRemaining = input.getIntOr(BURN_KEY, 0)
+        burnTotal = input.getIntOr(BURN_TOTAL_KEY, burnRemaining)
+        runner.load(input)
+    }
+
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        output.putInt(BURN_KEY, burnRemaining)
+        output.putInt(BURN_TOTAL_KEY, burnTotal)
+        runner.save(output)
+    }
+
+    companion object {
+        /** The 3 inputs of a blooming recipe, 1 fuel slot and 1 output slot. */
+        val LAYOUT = MachineRecipeKinds.BLOOMING.let { SlotLayout(inputs = it.inputSlots, outputs = it.outputSlots, fuel = 1) }
+        val FUEL = LAYOUT.fuel()
+        val OUTPUT = LAYOUT.output()
+        private const val BURN_KEY = "burn_remaining"
+        private const val BURN_TOTAL_KEY = "burn_total"
+    }
+}

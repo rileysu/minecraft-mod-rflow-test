@@ -4,14 +4,18 @@ import com.rileysu.rtech.energy.CableBlock
 import com.rileysu.rtech.energy.CableEnergyHandler
 import com.rileysu.rtech.machine.BatteryBlockEntity
 import com.rileysu.rtech.machine.BatteryCraftUpRecipe
+import com.rileysu.rtech.machine.BloomeryBlockEntity
 import com.rileysu.rtech.machine.CombustionGeneratorBlockEntity
+import com.rileysu.rtech.machine.CrusherBlockEntity
 import com.rileysu.rtech.machine.ElectricFurnaceBlockEntity
 import com.rileysu.rtech.machine.Machine
 import com.rileysu.rtech.machine.MachineBlock
 import com.rileysu.rtech.machine.MachineBlockEntity
 import com.rileysu.rtech.machine.MachineItem
 import com.rileysu.rtech.machine.UpgradeKitItem
+import com.rileysu.rtech.material.MaterialContent
 import com.rileysu.rtech.material.Tier
+import com.rileysu.rtech.recipe.MachineRecipeKinds
 import com.rileysu.rtech.tool.WrenchItem
 import java.util.function.Supplier
 import java.util.function.UnaryOperator
@@ -73,6 +77,12 @@ object RTechContent {
     /** Stores network energy at tier 1 (Bronze) and tier 2 (Steel) and charges items (ADR 0023). */
     val BATTERY = machine(Machine.BATTERY, ::BatteryBlockEntity)
 
+    /** Burns furnace fuel to make Bronze from copper, tin and an iron nugget, before there is any energy (Bloomery). */
+    val BLOOMERY = machine(Machine.BLOOMERY, ::BloomeryBlockEntity)
+
+    /** Grinds raw ore, raw storage blocks and ore blocks into dust with a chance of a byproduct dust (Crusher). */
+    val CRUSHER = machine(Machine.CRUSHER, ::CrusherBlockEntity)
+
     /** `rtech:battery_craft_up`, which keeps a Battery's energy through its craft-up recipe. */
     val BATTERY_CRAFT_UP: DeferredHolder<RecipeSerializer<*>, RecipeSerializer<BatteryCraftUpRecipe>> =
         RECIPE_SERIALIZERS.register("battery_craft_up", Supplier { BatteryCraftUpRecipe.SERIALIZER })
@@ -108,6 +118,8 @@ object RTechContent {
         ITEMS.register(bus)
         BLOCK_ENTITIES.register(bus)
         RECIPE_SERIALIZERS.register(bus)
+        MachineRecipeKinds.register(bus)
+        MaterialContent.register(bus)
     }
 
     private fun <BE : MachineBlockEntity> machine(

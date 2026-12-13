@@ -26,18 +26,18 @@ class MachineScreen(menu: MachineMenu, inventory: Inventory, title: Component) :
         menu.slots.forEach { slot ->
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT, leftPos + slot.x - 1, topPos + slot.y - 1, MachineGui.SLOT_SIZE, MachineGui.SLOT_SIZE)
         }
-        energyBar(graphics)
+        if (menu.machine.powered) energyBar(graphics)
         progress(graphics)
     }
 
     override fun extractLabels(graphics: GuiGraphicsExtractor, xm: Int, ym: Int) {
         super.extractLabels(graphics, xm, ym)
-        graphics.text(font, EnergyText.short(menu.status.energy), SHORT_LABEL_X, SHORT_LABEL_Y, LABEL_COLOR, false)
+        if (menu.machine.powered) graphics.text(font, EnergyText.short(menu.status.energy), SHORT_LABEL_X, SHORT_LABEL_Y, LABEL_COLOR, false)
     }
 
     override fun extractTooltip(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
         super.extractTooltip(graphics, mouseX, mouseY)
-        val overBar = mouseX - leftPos in MachineGui.BAR_X until MachineGui.BAR_X + MachineGui.BAR_WIDTH &&
+        val overBar = menu.machine.powered && mouseX - leftPos in MachineGui.BAR_X until MachineGui.BAR_X + MachineGui.BAR_WIDTH &&
             mouseY - topPos in MachineGui.BAR_Y until MachineGui.BAR_Y + MachineGui.BAR_HEIGHT
         if (overBar) {
             val status = menu.status

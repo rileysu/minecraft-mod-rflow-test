@@ -22,8 +22,19 @@ class MachineGuiTest {
     }
 
     @Test
+    fun `a fuel slot sits between the inputs and the outputs and overlaps neither`() {
+        val layout = SlotLayout(inputs = 3, outputs = 1, fuel = 1)
+        val slots = MachineGui.slots(layout)
+        assertEquals(5, slots.toSet().size)
+        assertEquals(slots[3], MachineGui.slots(layout)[layout.fuel()])
+        assertEquals(4, layout.output())
+        assertTrue(slots[3].x < slots[0].x && slots[0].x < slots[4].x)
+    }
+
+    @Test
     fun `machines show the progress they are meant to`() {
         assertEquals(ProgressStyle.FLAME, Machine.COMBUSTION_GENERATOR.progress)
         assertEquals(ProgressStyle.ARROW, Machine.ELECTRIC_FURNACE.progress)
+        assertEquals(ProgressStyle.FLAME, Machine.BLOOMERY.progress)
     }
 }

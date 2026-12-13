@@ -10,6 +10,8 @@ import com.rileysu.rtech.RegisteredMachine
 import com.rileysu.rtech.energy.CableBlock
 import com.rileysu.rtech.energy.CableConnection
 import com.rileysu.rtech.machine.MachineBlock
+import com.rileysu.rtech.material.Form
+import com.rileysu.rtech.material.MaterialContent
 import com.rileysu.rtech.material.Tier
 import java.util.stream.Stream
 import net.minecraft.client.data.models.BlockModelGenerators
@@ -20,6 +22,7 @@ import net.minecraft.client.data.models.blockstates.MultiPartGenerator
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator
 import net.minecraft.client.data.models.blockstates.PropertyDispatch
 import net.minecraft.client.data.models.model.ItemModelUtils
+import net.minecraft.client.data.models.model.ModelLocationUtils
 import net.minecraft.client.data.models.model.ModelInstance
 import net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.client.data.models.model.TextureMapping
@@ -45,6 +48,8 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
     override fun registerModels(blockModels: BlockModelGenerators, itemModels: ItemModelGenerators) {
         RTechContent.MACHINES.forEach { registerMachine(it, blockModels) }
         RTechContent.CABLES.forEach { registerCable(it, blockModels) }
+        registerPlainBlocks(blockModels)
+        MaterialContent.ITEM_PIECES.forEach { itemModels.generateFlatItem(it.item.get(), ModelTemplates.FLAT_ITEM) }
         // The Upgrade Kit and the Wrench borrow a casing texture until its own is drawn.
         listOf(
             FlatItem(RTechContent.BRONZE_CASING, "bronze_casing"),
@@ -54,6 +59,44 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
         ).forEach { (item, texture) ->
             val model = ModelTemplates.FLAT_ITEM.create(item.get(), TextureMapping.layer0(blockTexture(texture)), blockModels.modelOutput)
             blockModels.registerSimpleItemModel(item.get(), model)
+        }
+    }
+
+    /**
+     * An ore is the vanilla stone or deepslate cube with the ore overlay laid over it, and the other plain blocks
+     * are cubes of their own texture.
+     */
+    private fun registerPlainBlocks(blockModels: BlockModelGenerators) {
+        MaterialContent.BLOCK_PIECES.forEach { piece ->
+            if (piece.form == Form.ORE_OVERLAY) {
+                piece.blocks.zip(MaterialContent.OreBase.entries).forEach { (ore, base) ->
+                    val id = Identifier.fromNamespaceAndPath(RTech.MOD_ID, "block/${ore.id.path}")
+                    val overlay = "${RTech.MOD_ID}:block/${piece.material.textureName(Form.ORE_OVERLAY)}"
+                    blockModels.modelOutput.accept(id, ModelInstance { oreModel("minecraft:block/${base.texture}", overlay) })
+                    blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(ore.get(), BlockModelGenerators.plainVariant(id)))
+                    blockModels.registerSimpleItemModel(ore.get(), id)
+                }
+            } else {
+                piece.blocks.forEach {
+                    blockModels.createTrivialCube(it.get())
+                    blockModels.registerSimpleItemModel(it.get(), ModelLocationUtils.getModelLocation(it.get()))
+                }
+            }
+        }
+    }
+
+    /** A cube of [base] with a second cube of [overlay] on its faces. */
+    private fun oreModel(base: String, overlay: String): JsonObject {
+        fun cube(texture: String, from: Float, to: Float) = JsonObject().apply {
+            add("from", JsonArray().apply { repeat(3) { add(from) } })
+            add("to", JsonArray().apply { repeat(3) { add(to) } })
+            add("faces", JsonObject().apply {
+                Direction.entries.forEach { add(it.serializedName, JsonObject().apply { addProperty("texture", texture) }) }
+            })
+        }
+        return JsonObject().apply {
+            add("textures", JsonObject().apply { addProperty("base", base); addProperty("overlay", overlay); addProperty("particle", base) })
+            add("elements", JsonArray().apply { add(cube("#base", 0f, 16f)); add(cube("#overlay", -OVERLAY_INSET, 16f + OVERLAY_INSET)) })
         }
     }
 
@@ -138,15 +181,25 @@ class RTechModels(output: PackOutput) : ModelProvider(output, RTech.MOD_ID) {
     private fun blockTexture(name: String) = Material(Identifier.fromNamespaceAndPath(RTech.MOD_ID, "block/$name"))
 
     override fun getKnownBlocks(): Stream<out Holder<Block>> =
-        Stream.concat(RTechContent.MACHINES.stream().map { it.block }, RTechContent.CABLES.stream().map { it.block })
+        Stream.of(
+            RTechContent.MACHINES.stream().map { it.block },
+            RTechContent.CABLES.stream().map { it.block },
+            MaterialContent.BLOCK_PIECES.stream().flatMap { it.blocks.stream() },
+        ).flatMap { it }
 
     override fun getKnownItems(): Stream<out Holder<Item>> =
         Stream.concat(
             Stream.concat(RTechContent.MACHINES.stream().map { it.item }, RTechContent.CABLES.stream().map { it.item }),
-            Stream.of(RTechContent.BRONZE_CASING, RTechContent.STEEL_CASING, RTechContent.STEEL_UPGRADE_KIT, RTechContent.WRENCH),
+            Stream.concat(
+                Stream.of(RTechContent.BRONZE_CASING, RTechContent.STEEL_CASING, RTechContent.STEEL_UPGRADE_KIT, RTechContent.WRENCH),
+                MaterialContent.ITEM_PIECES.stream().map { it.item },
+            ),
         )
 
     private companion object {
+        /** How far the ore overlay sits outside its base, so the two never share a plane. */
+        const val OVERLAY_INSET = 0.01f
+
         /** Pixel corners of the centre cube and of the north arm, which reaches the block's north edge. */
         val CENTRE_FROM = listOf(6, 6, 6)
         val CENTRE_TO = listOf(10, 10, 10)

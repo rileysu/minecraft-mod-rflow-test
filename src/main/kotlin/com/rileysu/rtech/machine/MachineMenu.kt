@@ -41,7 +41,7 @@ class MachineMenu private constructor(
         val acceptsInput = host.inputFilter(playerInventory.player.level())
         MachineGui.slots(layout).forEachIndexed { index, spot ->
             addSlot(
-                if (index < layout.inputs) InputSlot(inventory, index, spot, acceptsInput)
+                if (index < layout.output()) InputSlot(inventory, index, spot, acceptsInput)
                 else OutputSlot(inventory, index, spot, playerInventory.player, host),
             )
         }
@@ -61,9 +61,9 @@ class MachineMenu private constructor(
         val mainEnd = machineEnd + MAIN_SLOTS
         val playerEnd = mainEnd + HOTBAR_SLOTS
         val moved = when {
-            slotIndex < layout.inputs -> moveItemStackTo(stack, machineEnd, playerEnd, false)
+            slotIndex < layout.output() -> moveItemStackTo(stack, machineEnd, playerEnd, false)
             slotIndex < machineEnd -> moveItemStackTo(stack, machineEnd, playerEnd, true)
-            else -> moveItemStackTo(stack, 0, layout.inputs, false) ||
+            else -> moveItemStackTo(stack, 0, layout.output(), false) ||
                 if (slotIndex < mainEnd) moveItemStackTo(stack, mainEnd, playerEnd, false)
                 else moveItemStackTo(stack, machineEnd, mainEnd, false)
         }

@@ -249,35 +249,4 @@ object MachineGameTests {
             helper.succeed()
         },
     )
-
-    private fun GameTestHelper.place(machine: RegisteredMachine<*>, pos: BlockPos, tier: Tier = Tier.ONE) =
-        setBlock(pos, machine.block.get().defaultBlockState().setValue(MachineBlock.TIER, tier.number))
-
-    private fun GameTestHelper.items(pos: BlockPos, side: Direction?): ResourceHandler<ItemResource>? =
-        getLevel().getCapability(Capabilities.Item.BLOCK, absolutePos(pos), side)
-
-    private fun GameTestHelper.energy(pos: BlockPos, side: Direction?) =
-        requireNotNull(getLevel().getCapability(Capabilities.Energy.BLOCK, absolutePos(pos), side)) { "no energy handler at $pos" }
-
-    private fun GameTestHelper.insert(pos: BlockPos, side: Direction, item: Item, count: Int): Int {
-        val handler = items(pos, side) ?: return 0
-        return Transaction.openRoot().use { tx -> handler.insert(ItemResource.of(item), count, tx).also { tx.commit() } }
-    }
-
-    private fun GameTestHelper.extract(pos: BlockPos, side: Direction, item: Item, count: Int): Int {
-        val handler = items(pos, side) ?: return 0
-        return Transaction.openRoot().use { tx -> handler.extract(ItemResource.of(item), count, tx).also { tx.commit() } }
-    }
-
-    /** Whether a slot of the handler on [side] of [pos] holds [item]. */
-    private fun GameTestHelper.contains(pos: BlockPos, side: Direction, item: Item): Boolean {
-        val handler = items(pos, side) ?: return false
-        return (0 until handler.size()).any { handler.getResource(it).`is`(item) && handler.getAmountAsInt(it) > 0 }
-    }
-
-    private fun GameTestHelper.insertEnergy(pos: BlockPos, side: Direction?, amount: Int): Int =
-        Transaction.openRoot().use { tx -> energy(pos, side).insert(amount, tx).also { tx.commit() } }
-
-    private fun GameTestHelper.extractEnergy(pos: BlockPos, side: Direction?, amount: Int): Int =
-        Transaction.openRoot().use { tx -> energy(pos, side).extract(amount, tx).also { tx.commit() } }
 }

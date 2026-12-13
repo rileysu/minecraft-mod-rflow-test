@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": "#c:bricks/normal",
+    "C": "#c:ingots/copper",
+    "F": "#c:player_workstations/furnaces"
+  },
+  "pattern": [
+    "BCB",
+    "CFC",
+    "BCB"
+  ],
+  "result": {
+    "id": "rtech:bloomery"
+  }
+}

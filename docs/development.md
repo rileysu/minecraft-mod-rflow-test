@@ -52,14 +52,26 @@ Notes:
   `--tests rtech:*`, `minecraft:empty` template) run in-world on a GameTest server and print
   `All N required tests passed :)`, with N the number of `rtech` GameTests; separate from `check`. `net.neoforged:testframework` is not added.
   A GameTest runs only when its feature's `*GameTests.ALL` list holds it and `RTechGameTests.ALL` includes that list.
-- **Client** (`runClient`, `client` run, `neoforge.enabledGameTestNamespaces=rtech`) launches a
-  development Minecraft client; it needs a display and a full asset download; it is not run in CI and is
+- **Client** (`runClient`, `client` run from the `devClient` source set, `neoforge.enabledGameTestNamespaces=rtech`)
+  launches a development Minecraft client with JEI; it needs a display and a full asset download; it is not run in CI and is
   not part of `check`.
 - **Placeholder templates** (`drawPlaceholderTemplates`, `art` source set under `src/art/kotlin`)
   write a placeholder PNG for each Texture template missing from `src/art/templates` and keep every
   existing file (ADR 0021). To replace a placeholder, save the hand-drawn 16x16 PNG over it at the same
   path. To redraw a placeholder after changing its shapes, delete its PNG and run the task. The `art`
   source set is not in the jar; it joins the `rtech` mod in dev runs so the NeoForge-loaded tests see it.
+
+## JEI
+
+JEI is an optional dependency (ADR 0029). `mezz.jei:jei-26.3-neoforge-api` is `compileOnly`, so the jar
+needs no JEI. `mezz.jei:jei-26.3-neoforge` is `devClientRuntimeOnly`, a dependency of the `devClient`
+source set that only the `client` run starts from, so `runClient` loads JEI while `check`,
+`runGameTestServer` and `runData` run without it. Both come from `maven.blamejared.com`, listed in
+`settings.gradle.kts`, and are in the strict lockfile (ADR 0003). `RTechJeiPlugin` in
+`com.rileysu.rtech.jei` loads only when JEI is installed.
+`RecipeDisplay` takes a `RecipeSummary`, which `MachineRecipe` implements, and holds the labels the
+plugin draws; it is tested in the pure layer with a fake recipe. Drawing is checked by hand in
+`runClient`.
 
 ## Textures
 
@@ -84,10 +96,13 @@ ADR 0021 holds the template rules. The 5 template grays map to Palette shades as
   `src/art/kotlin/com/rileysu/rtech/art/PlaceholderTemplates.kt`, which `drawPlaceholderTemplates` and
   the `TexturesTest` fixtures read, then run `drawPlaceholderTemplates` or draw it at
   `src/art/templates/<template>.png`. Add a `Form` entry in `com.rileysu.rtech.material.Material.kt`
-  with that template, its item or block kind and its texture name pattern, add the form to each
-  `Material` that has it, then run `runData`.
+  with that template, its item or block kind, its texture name pattern, its `c:` tag path and its English
+  name, add the form to each `Material` that has it, then run `runData`. `MaterialContent` registers an item
+  or block for each form, and names, tags, models, loot and recipes follow from it.
 - **Add a Palette:** add a `Material` entry with its 5 shades, darkest to lightest, and its forms, then
-  run `runData`. A material with no forms, such as Invar, colours only its `Tier`'s textures.
+  run `runData`. A material with no forms, such as Invar, colours only its `Tier`'s textures. A material
+  registers its items and blocks (`MaterialContent[material, form]`) unless it sets `hasContent = false`,
+  as Steel and Coke do until their tier ships.
 - **Add a machine front:** add a `Machine` with its id and tier range to `Machine.ALL`, then run
   `runData`. It gets `textures/block/<signature material>_<machine>_front.png` for each tier in its range,
   from `src/art/templates/fronts/<machine>.png` laid over the tier casing, or from
@@ -113,7 +128,8 @@ Strict dependency locking is on: `dependencyLocking { lockAllConfigurations(); l
 versions live in `gradle/libs.versions.toml`, resolved lock state is committed `gradle.lockfile`
 (plus settings-plugin `settings-gradle.lockfile`), no dynamic versions / `-SNAPSHOT` / `mavenLocal`,
 project repositories are forbidden (`RepositoriesMode.FAIL_ON_PROJECT_REPOS`; repositories in
-`settings.gradle.kts`, `net.neoforged.moddev.repositories`, `mavenCentral`, KotlinForForge repo),
+`settings.gradle.kts`, `net.neoforged.moddev.repositories`, `mavenCentral`, KotlinForForge repo,
+`maven.blamejared.com` for JEI),
 and no `gradle.lockfile` means **strict locking fails the build** (ADR-0003). Netty's
 platform-specific native transports (`netty-transport-native-epoll` on Linux,
 `netty-transport-native-kqueue` on macOS) are in `ignoredDependencies`, because locking one OS's

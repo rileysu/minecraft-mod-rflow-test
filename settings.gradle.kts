@@ -19,6 +19,8 @@ dependencyResolutionManagement {
         mavenCentral()
         // KotlinForForge publishes its own Gradle module repository.
         maven("https://thedarkcolour.github.io/KotlinForForge/")
+        // JEI's API and runtime (ADR 0029).
+        maven("https://maven.blamejared.com/")
     }
 }
 
