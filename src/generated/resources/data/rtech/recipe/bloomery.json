@@ -4,7 +4,7 @@
   "key": {
     "B": "#c:bricks/normal",
     "C": "#c:ingots/copper",
-    "F": "minecraft:furnace"
+    "F": "#c:player_workstations/furnaces"
   },
   "pattern": [
     "BCB",

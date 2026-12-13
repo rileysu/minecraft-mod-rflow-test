@@ -165,7 +165,7 @@ class RTechRecipes(recipes: BootstrapContext<Recipe<*>>, advancements: Bootstrap
         shaped(RecipeCategory.REDSTONE, RTechContent.BLOOMERY.item.get())
             .define('B', RTechTags.BRICKS)
             .define('C', RTechTags.COPPER_INGOTS)
-            .define('F', Items.FURNACE)
+            .define('F', Tags.Items.PLAYER_WORKSTATIONS_FURNACES)
             .pattern("BCB")
             .pattern("CFC")
             .pattern("BCB")
