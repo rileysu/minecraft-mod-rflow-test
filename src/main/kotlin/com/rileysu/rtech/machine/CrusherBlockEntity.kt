@@ -7,8 +7,6 @@ import com.rileysu.rtech.recipe.MachineRecipes
 import com.rileysu.rtech.recipe.asKotlinRandom
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerLevel
-import net.minecraft.world.item.ItemStack
-import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.storage.ValueInput
@@ -37,9 +35,6 @@ class CrusherBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state: BlockSt
         val stack = resource.toStack(1)
         return MachineRecipes.of(level, MachineRecipeKinds.CRUSHING).any { it.accepts(slot, stack) }
     }
-
-    override fun inputFilter(level: Level): (ItemStack) -> Boolean =
-        MachineRecipes.of(level, MachineRecipeKinds.CRUSHING).let { all -> { stack -> all.any { it.accepts(INPUT, stack) } } }
 
     override fun tick(level: ServerLevel) {
         val recipe = workable(level)
