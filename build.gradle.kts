@@ -141,8 +141,16 @@ tasks.named<Jar>("jar") {
     exclude("**/.cache", "**/.cache/**", "src/generated/**/.cache", "src/generated/**/.cache/**")
 }
 
+// Dependencies that development runs load and the jar does not publish, as in the NeoForge MDK.
+val localRuntime: Configuration by configurations.creating
+configurations.runtimeClasspath.get().extendsFrom(localRuntime)
+
 dependencies {
     implementation(libs.kotlinforforge)
+
+    // JEI is optional (ADR 0029): RTech compiles against its API, and development clients load it.
+    compileOnly(libs.jei.api)
+    localRuntime(libs.jei.neoforge)
 
     // JUnit 5 (ADR 0007): Jupiter + kotlin.test on test classpath, platform launcher runtime-only.
     testImplementation(libs.kotlin.test.junit5)
