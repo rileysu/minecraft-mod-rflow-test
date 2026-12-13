@@ -2,7 +2,18 @@ package com.rileysu.rtech.machine
 
 import com.rileysu.rtech.RTechComponents
 import com.rileysu.rtech.material.Tier
+import java.util.Optional
 import net.minecraft.core.BlockPos
+import net.minecraft.core.component.DataComponents
+import net.minecraft.world.SimpleContainer
+import net.minecraft.world.item.component.CookingFuel
+import net.minecraft.world.level.storage.loot.LootContext
+import net.minecraft.world.level.storage.loot.LootParams
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt
+import net.minecraft.world.phys.Vec3
+import net.neoforged.neoforge.common.loot.NeoForgeLootContextParams
 import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponentGetter
 import net.minecraft.core.component.DataComponentMap
@@ -42,7 +53,6 @@ abstract class MachineBlockEntity(
     state: BlockState,
     val layout: SlotLayout,
     private val ports: (Tier) -> EnergyPorts,
-    private val accepts: (slot: Int, ItemResource) -> Boolean = { _, _ -> true },
 ) : BlockEntity(type, pos, state), MenuProvider {
 
     /** The tier the block's `tier` blockstate holds. */
@@ -50,7 +60,7 @@ abstract class MachineBlockEntity(
 
     val energy: MachineEnergy = MachineEnergy(ports(Tier.of(state.getValue(MachineBlock.TIER)))) { setChanged() }
 
-    val inventory: MachineInventory = MachineInventory(layout, accepts) { setChanged() }
+    val inventory: MachineInventory = MachineInventory(layout, ::accepts) { setChanged() }
 
     /** Runs once per server tick. */
     abstract fun tick(level: ServerLevel)
@@ -61,6 +71,12 @@ abstract class MachineBlockEntity(
     /** What the machine's screen shows now. */
     val status: MachineStatus get() = MachineStatus(energy.stored, energy.capacityAsInt, progress)
 
+    /**
+     * Whether input or fuel [slot] takes [resource], for hoppers and for hands alike; a machine narrows this to what it
+     * uses. [level] is the server's or the client's, so a machine with recipes reads them where they are synced.
+     */
+    open fun accepts(slot: Int, resource: ItemResource): Boolean = true
+
     /** Whether a stack may be put in an input slot by hand in [level]; a machine with recipes narrows this to them. */
     open fun inputFilter(level: Level): (ItemStack) -> Boolean = { true }
 
@@ -68,7 +84,7 @@ abstract class MachineBlockEntity(
     open fun onOutputTaken(player: ServerPlayer) {}
 
     /** An empty inventory shaped like this machine's, for the client side of its screen to mirror the server's slots. */
-    fun detachedInventory(): MachineInventory = MachineInventory(layout, accepts) {}
+    fun detachedInventory(): MachineInventory = MachineInventory(layout, ::accepts) {}
 
     /** The machine's name with its tier, eg `Bronze Combustion Generator`. */
     override fun getDisplayName(): Component = Component.translatable((blockState.block as MachineBlock).nameKey(tier))
@@ -78,14 +94,31 @@ abstract class MachineBlockEntity(
 
     /** The `EnergyHandler` on [side]: the same buffer on every face, `null` meaning no face. */
     @Suppress("UNUSED_PARAMETER")
-    open fun energyHandler(side: Direction?): EnergyHandler = energy
+    open fun energyHandler(side: Direction?): EnergyHandler? = energy
 
-    /** The item handler on [side]: the input slots on top, the output slots on the bottom, none on the sides. */
+    /**
+     * The item handler on [side]: the input slots on top, the output slots on the bottom, and the fuel slots on the
+     * sides for a machine that burns fuel, none for a machine that does not.
+     */
     fun itemHandler(side: Direction?): ResourceHandler<ItemResource>? = when (side) {
         Direction.UP -> inventory.inputView
         Direction.DOWN -> inventory.outputView
         null -> inventory
-        else -> null
+        else -> inventory.fuelView
+    }
+
+    /** How many ticks [fuel] burns for in this machine, read like a furnace does, `0` for what is not fuel. */
+    protected fun burnTime(level: ServerLevel, fuel: ItemStack): Int {
+        val context = LootContext.Builder(
+            LootParams.Builder(level)
+                .withParameter(LootContextParams.BLOCK_STATE, blockState)
+                .withParameter(LootContextParams.BLOCK_ENTITY, this)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos))
+                .withParameter(LootContextParams.CONTAINER, SimpleContainer(fuel))
+                .withOptionalParameter(NeoForgeLootContextParams.QUERIED_STACK, fuel)
+                .create(LootContextParamSets.CONTAINER_PROCESS),
+        ).create(Optional.empty())
+        return ResolvableInt.getFromItem(fuel, DataComponents.COOKING_FUEL, CookingFuel::burnTime, context, 0)
     }
 
     /**

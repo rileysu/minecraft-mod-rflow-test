@@ -1,6 +1,5 @@
 package com.rileysu.rtech
 
-import com.mojang.serialization.Codec
 import com.rileysu.rtech.material.Tier
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.registries.Registries
@@ -16,8 +15,7 @@ object RTechComponents {
 
     /** `rtech:tier`: the [Tier] a machine item places at, and the tier a dropped machine had (ADR 0014). */
     val TIER: DeferredHolder<DataComponentType<*>, DataComponentType<Tier>> = REGISTER.registerComponentType("tier") {
-        it.persistent(Codec.intRange(Tier.ONE.number, Tier.FIVE.number).xmap(Tier::of, Tier::number))
-            .networkSynchronized(ByteBufCodecs.VAR_INT.map(Tier::of, Tier::number))
+        it.persistent(Tier.CODEC).networkSynchronized(Tier.STREAM_CODEC)
     }
 
     /** `rtech:energy`: the FE a dropped machine stored, which it holds again when placed. */

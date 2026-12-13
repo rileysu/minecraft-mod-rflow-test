@@ -2,8 +2,10 @@ package com.rileysu.rtech
 
 import com.rileysu.rtech.energy.CableGameTests
 import com.rileysu.rtech.machine.BatteryGameTests
+import com.rileysu.rtech.machine.BloomeryGameTests
 import com.rileysu.rtech.machine.MachineGameTests
 import com.rileysu.rtech.machine.MachineMenuGameTests
+import com.rileysu.rtech.material.BronzeGameTests
 import com.rileysu.rtech.material.TinGameTests
 import com.rileysu.rtech.tool.WrenchGameTests
 import java.util.function.Consumer
@@ -54,7 +56,7 @@ class RTechGameTests {
         }
 
         /** Every RTech GameTest. Each feature adds its tests here. */
-        private val ALL: List<RTechGameTest> = listOf(SMOKE) + MachineGameTests.ALL + BatteryGameTests.ALL + MachineMenuGameTests.ALL + CableGameTests.ALL + WrenchGameTests.ALL + TinGameTests.ALL
+        private val ALL: List<RTechGameTest> = listOf(SMOKE) + MachineGameTests.ALL + BatteryGameTests.ALL + MachineMenuGameTests.ALL + CableGameTests.ALL + WrenchGameTests.ALL + TinGameTests.ALL + BronzeGameTests.ALL + BloomeryGameTests.ALL
 
         /** Registers each test function in the game test function registry. */
         @JvmStatic

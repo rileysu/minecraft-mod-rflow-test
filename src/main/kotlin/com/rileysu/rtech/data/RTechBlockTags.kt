@@ -26,7 +26,9 @@ class RTechBlockTags(output: net.minecraft.data.PackOutput, lookup: CompletableF
         tag(BlockTags.NEEDS_STONE_TOOL, *ores, RTechContent.TIN_BLOCK.get(), RTechContent.RAW_TIN_BLOCK.get())
         tag(RTechBlockTagKeys.TIN_BLOCKS, RTechContent.TIN_BLOCK.get())
         tag(RTechBlockTagKeys.RAW_TIN_BLOCKS, RTechContent.RAW_TIN_BLOCK.get())
-        tag(BlockTags.BEACON_BASE_BLOCKS, RTechContent.TIN_BLOCK.get())
+        tag(BlockTags.BEACON_BASE_BLOCKS, RTechContent.TIN_BLOCK.get(), RTechContent.BRONZE_BLOCK.get())
+        tag(BlockTags.NEEDS_STONE_TOOL, RTechContent.BRONZE_BLOCK.get())
+        tag(RTechBlockTagKeys.BRONZE_BLOCKS, RTechContent.BRONZE_BLOCK.get())
     }
 
     private fun tag(tag: TagKey<Block>, vararg blocks: Block) {

@@ -3,11 +3,13 @@
     "rtech:combustion_generator",
     "rtech:electric_furnace",
     "rtech:battery",
+    "rtech:bloomery",
     "rtech:bronze_cable",
     "rtech:steel_cable",
     "rtech:tin_ore",
     "rtech:deepslate_tin_ore",
     "rtech:raw_tin_block",
-    "rtech:tin_block"
+    "rtech:tin_block",
+    "rtech:bronze_block"
   ]
 }

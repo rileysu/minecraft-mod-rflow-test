@@ -11,6 +11,7 @@ import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.transfer.access.ItemAccess
 import net.neoforged.neoforge.transfer.energy.EnergyHandler
 import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil
+import net.neoforged.neoforge.transfer.item.ItemResource
 
 /**
  * Stores energy: 100,000 FE at tier 1 and 4× per tier, taken and given at its tier's cable limit on every face
@@ -21,8 +22,9 @@ class BatteryBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state: BlockSt
     MachineBlockEntity(
         type, pos, state, LAYOUT,
         ports = { tier -> BatteryStats.of(tier).let { EnergyPorts.Storage(it.capacity, it.perTick) } },
-        accepts = { _, resource -> resource.toStack().isChargeable() },
     ) {
+
+    override fun accepts(slot: Int, resource: ItemResource): Boolean = resource.toStack().isChargeable()
 
     private val budgets = TickBudgets<EnergyPort> { level?.gameTime ?: 0 }
     private val faces = (Direction.entries + null).associateWith { side ->

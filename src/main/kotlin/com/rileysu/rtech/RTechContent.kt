@@ -4,6 +4,7 @@ import com.rileysu.rtech.energy.CableBlock
 import com.rileysu.rtech.energy.CableEnergyHandler
 import com.rileysu.rtech.machine.BatteryBlockEntity
 import com.rileysu.rtech.machine.BatteryCraftUpRecipe
+import com.rileysu.rtech.machine.BloomeryBlockEntity
 import com.rileysu.rtech.machine.CombustionGeneratorBlockEntity
 import com.rileysu.rtech.machine.ElectricFurnaceBlockEntity
 import com.rileysu.rtech.machine.Machine
@@ -14,6 +15,7 @@ import com.rileysu.rtech.machine.UpgradeKitItem
 import com.rileysu.rtech.material.Form
 import com.rileysu.rtech.material.Material
 import com.rileysu.rtech.material.Tier
+import com.rileysu.rtech.recipe.MachineRecipeKinds
 import com.rileysu.rtech.tool.WrenchItem
 import java.util.function.Supplier
 import java.util.function.UnaryOperator
@@ -79,6 +81,9 @@ object RTechContent {
     /** Stores network energy at tier 1 (Bronze) and tier 2 (Steel) and charges items (ADR 0023). */
     val BATTERY = machine(Machine.BATTERY, ::BatteryBlockEntity)
 
+    /** Burns furnace fuel to make Bronze from copper, tin and an iron nugget, before there is any energy (Bloomery). */
+    val BLOOMERY = machine(Machine.BLOOMERY, ::BloomeryBlockEntity)
+
     /** `rtech:battery_craft_up`, which keeps a Battery's energy through its craft-up recipe. */
     val BATTERY_CRAFT_UP: DeferredHolder<RecipeSerializer<*>, RecipeSerializer<BatteryCraftUpRecipe>> =
         RECIPE_SERIALIZERS.register("battery_craft_up", Supplier { BatteryCraftUpRecipe.SERIALIZER })
@@ -101,6 +106,11 @@ object RTechContent {
     val RAW_TIN: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.TIN.textureName(Form.RAW))
     val TIN_INGOT: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.TIN.textureName(Form.INGOT))
     val TIN_NUGGET: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.TIN.textureName(Form.NUGGET))
+
+    /** Bronze, the tier 1 signature material: its ingot, nugget and storage block (ADR 0018). */
+    val BRONZE_INGOT: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.BRONZE.textureName(Form.INGOT))
+    val BRONZE_NUGGET: DeferredItem<Item> = ITEMS.registerSimpleItem(Material.BRONZE.textureName(Form.NUGGET))
+    val BRONZE_BLOCK: DeferredBlock<Block> = ore(Material.BRONZE.textureName(Form.STORAGE_BLOCK), Blocks.IRON_BLOCK)
 
     /** Toggles one cable connection and rotates a machine. */
     val WRENCH: DeferredItem<WrenchItem> = ITEMS.registerItem("wrench", ::WrenchItem)
@@ -126,6 +136,7 @@ object RTechContent {
         ITEMS.register(bus)
         BLOCK_ENTITIES.register(bus)
         RECIPE_SERIALIZERS.register(bus)
+        MachineRecipeKinds.register(bus)
     }
 
     private fun <BE : MachineBlockEntity> machine(

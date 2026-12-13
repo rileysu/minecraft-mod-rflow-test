@@ -1,5 +1,8 @@
 package com.rileysu.rtech.machine
 
+import com.rileysu.rtech.recipe.MachineRecipe
+import com.rileysu.rtech.recipe.rollAmount
+import kotlin.random.Random
 import net.minecraft.world.item.ItemStack
 import net.neoforged.neoforge.transfer.DelegatingResourceHandler
 import net.neoforged.neoforge.transfer.EmptyResourceHandler
@@ -9,12 +12,18 @@ import net.neoforged.neoforge.transfer.item.ItemResource
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler
 import net.neoforged.neoforge.transfer.transaction.TransactionContext
 
-/** How many item slots a machine has: [inputs] first, then [outputs] (ADR 0015). */
-data class SlotLayout(val inputs: Int, val outputs: Int) {
-    val size: Int get() = inputs + outputs
+/**
+ * How many item slots a machine has: [inputs] first, then [fuel] slots a machine burns for its work, then [outputs]
+ * (ADR 0015). The inputs go in the top, the fuel in the sides and the outputs come out the bottom.
+ */
+data class SlotLayout(val inputs: Int, val outputs: Int, val fuel: Int = 0) {
+    val size: Int get() = inputs + fuel + outputs
+
+    /** Slot [n] of the fuel, as an index into the whole inventory. */
+    fun fuel(n: Int = 0): Int = inputs + n
 
     /** Slot [n] of the outputs, as an index into the whole inventory. */
-    fun output(n: Int = 0): Int = inputs + n
+    fun output(n: Int = 0): Int = inputs + fuel + n
 }
 
 /**
@@ -30,12 +39,16 @@ class MachineInventory(
     /** What a hopper above the machine sees: the input slots, insert only. */
     val inputView: ResourceHandler<ItemResource> = InsertOnly(RangedResourceHandler.of(this, 0, layout.inputs))
 
+    /** What a hopper beside the machine sees: the fuel slots, insert only, and nothing when there are none. */
+    val fuelView: ResourceHandler<ItemResource>? =
+        if (layout.fuel == 0) null else InsertOnly(RangedResourceHandler.of(this, layout.inputs, layout.output()))
+
     /** What a hopper below the machine sees: the output slots, extract only, and nothing when there are none. */
     val outputView: ResourceHandler<ItemResource> =
         if (layout.outputs == 0) EmptyResourceHandler.instance()
-        else ExtractOnly(RangedResourceHandler.of(this, layout.inputs, layout.size))
+        else ExtractOnly(RangedResourceHandler.of(this, layout.output(), layout.size))
 
-    override fun isValid(index: Int, resource: ItemResource): Boolean = index < layout.inputs && accepts(index, resource)
+    override fun isValid(index: Int, resource: ItemResource): Boolean = index < layout.output() && accepts(index, resource)
 
     override fun onContentsChanged(index: Int, previousContents: ItemStack) = changed()
 
@@ -57,9 +70,22 @@ class MachineInventory(
         this[slot] = if (held.isEmpty) stack.copy() else held.also { it.grow(stack.count) }
     }
 
-    /** Takes one item out of [slot]. */
-    fun shrink(slot: Int) {
-        this[slot] = stack(slot).also { it.shrink(1) }
+    /** Takes [count] items out of [slot]. */
+    fun shrink(slot: Int, count: Int = 1) {
+        this[slot] = stack(slot).also { it.shrink(count) }
+    }
+
+    /** Whether each output slot of [recipe] has room for the most its output can give, so nothing is voided. */
+    fun hasRoomFor(recipe: MachineRecipe): Boolean =
+        recipe.outputs.withIndex().all { (n, output) -> fits(layout.output(n), ItemStack(output.item, output.ceiling)) }
+
+    /** Takes each input of [recipe] out of its input slot. */
+    fun consume(recipe: MachineRecipe) = recipe.inputs.forEachIndexed { slot, input -> shrink(slot, input.count()) }
+
+    /** Rolls each output of [recipe] and adds it to its output slot; [hasRoomFor] must hold. */
+    fun produce(recipe: MachineRecipe, random: Random) = recipe.outputs.forEachIndexed { n, output ->
+        val count = rollAmount(output.amount, random)
+        if (count > 0) add(layout.output(n), ItemStack(output.item, count))
     }
 
     private class InsertOnly(delegate: ResourceHandler<ItemResource>) : DelegatingResourceHandler<ItemResource>(delegate) {

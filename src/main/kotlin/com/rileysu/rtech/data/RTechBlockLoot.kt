@@ -32,6 +32,7 @@ class RTechBlockLoot(context: LootTableSubProvider.Context) :
         cables.forEach(::dropSelf)
         listOf(RTechContent.TIN_ORE, RTechContent.DEEPSLATE_TIN_ORE).forEach { add(it.get(), createOreDrop(it.get(), RTechContent.RAW_TIN.get())) }
         dropSelf(RTechContent.TIN_BLOCK.get())
+        dropSelf(RTechContent.BRONZE_BLOCK.get())
         dropSelf(RTechContent.RAW_TIN_BLOCK.get())
         machines.forEach { block ->
             add(
