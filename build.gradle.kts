@@ -71,7 +71,12 @@ tasks.withType<NeoFormRuntimeTask>().configureEach {
 
 // The source set the development client runs from: RTech plus the optional mods only it loads (JEI, ADR 0029).
 val devClient: SourceSet = sourceSets.create("devClient") {
-    runtimeClasspath += sourceSets.main.get().output + sourceSets.main.get().runtimeClasspath
+    runtimeClasspath += sourceSets.main.get().output
+}
+
+// One resolution for main's libraries and JEI's, so each library appears once on the client run classpath.
+configurations.named(devClient.runtimeClasspathConfigurationName) {
+    extendsFrom(configurations.runtimeClasspath.get())
 }
 
 neoForge {
