@@ -1,10 +1,7 @@
 package com.rileysu.rtech.machine
 
-import com.rileysu.rtech.recipe.MachineRecipe
 import com.rileysu.rtech.recipe.MachineRecipeKinds
-import com.rileysu.rtech.recipe.MachineRecipeInput
-import com.rileysu.rtech.recipe.MachineRecipes
-import com.rileysu.rtech.recipe.asKotlinRandom
+import com.rileysu.rtech.recipe.RecipeRunner
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponents
@@ -33,8 +30,7 @@ class BloomeryBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state: BlockS
     /** The burn time of the fuel that started the burn, which [burnRemaining] counts down from. */
     private var burnTotal: Int = 0
 
-    /** Ticks the working recipe has run. */
-    private var done = 0
+    private val runner = RecipeRunner(MachineRecipeKinds.BLOOMING, LAYOUT)
 
     /** The flame shows the fuel left. */
     override val progress: Progress get() = Progress(burnRemaining, burnTotal)
@@ -47,33 +43,16 @@ class BloomeryBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state: BlockS
         return if (slot == FUEL) {
             resource.getComponents().has(DataComponents.COOKING_FUEL)
         } else {
-            MachineRecipes.of(level, MachineRecipeKinds.BLOOMING).any { it.accepts(slot, stack) }
+            runner.accepts(level, slot, stack)
         }
     }
 
     override fun tick(level: ServerLevel) {
-        val recipe = workable(level)
-        if (recipe == null) {
-            done = 0
-            return
+        val changed = runner.tick(level, tier, inventory) {
+            if (burnRemaining == 0) startNextFuel(level)
+            if (burnRemaining == 0) 0 else { burnRemaining--; 1 }
         }
-        if (burnRemaining == 0) startNextFuel(level)
-        if (burnRemaining == 0) return
-        burnRemaining--
-        done++
-        if (done >= recipe.ticks) {
-            done = 0
-            inventory.consume(recipe)
-            inventory.produce(recipe, level.random.asKotlinRandom())
-        }
-        setChanged()
-    }
-
-    /** The recipe the inputs match, this tier may run and the output has room for. */
-    private fun workable(level: ServerLevel): MachineRecipe? {
-        val input = MachineRecipeInput(List(LAYOUT.inputs) { inventory.stack(it) })
-        return MachineRecipes.of(level, MachineRecipeKinds.BLOOMING)
-            .firstOrNull { it.runsAt(tier) && it.matches(input, level) && inventory.hasRoomFor(it) }
+        if (changed) setChanged()
     }
 
     /** Burns the fuel item in the fuel slot; what it leaves behind, eg a bucket, takes its place. */
@@ -92,14 +71,14 @@ class BloomeryBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state: BlockS
         super.loadAdditional(input)
         burnRemaining = input.getIntOr(BURN_KEY, 0)
         burnTotal = input.getIntOr(BURN_TOTAL_KEY, burnRemaining)
-        done = input.getIntOr(DONE_KEY, 0)
+        runner.load(input)
     }
 
     override fun saveAdditional(output: ValueOutput) {
         super.saveAdditional(output)
         output.putInt(BURN_KEY, burnRemaining)
         output.putInt(BURN_TOTAL_KEY, burnTotal)
-        output.putInt(DONE_KEY, done)
+        runner.save(output)
     }
 
     companion object {
@@ -109,6 +88,5 @@ class BloomeryBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state: BlockS
         val OUTPUT = LAYOUT.output()
         private const val BURN_KEY = "burn_remaining"
         private const val BURN_TOTAL_KEY = "burn_total"
-        private const val DONE_KEY = "done"
     }
 }

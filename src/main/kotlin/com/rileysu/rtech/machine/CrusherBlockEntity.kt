@@ -1,12 +1,11 @@
 package com.rileysu.rtech.machine
 
 import com.rileysu.rtech.recipe.MachineRecipe
-import com.rileysu.rtech.recipe.MachineRecipeInput
 import com.rileysu.rtech.recipe.MachineRecipeKinds
-import com.rileysu.rtech.recipe.MachineRecipes
-import com.rileysu.rtech.recipe.asKotlinRandom
+import com.rileysu.rtech.recipe.RecipeRunner
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.storage.ValueInput
@@ -22,52 +21,35 @@ import net.neoforged.neoforge.transfer.item.ItemResource
 class CrusherBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state: BlockState) :
     MachineBlockEntity(type, pos, state, LAYOUT, ports = { tier -> EnergyPorts.Consumer(ProcessorStats.of(tier).buffer) }) {
 
+    private val runner = RecipeRunner(MachineRecipeKinds.CRUSHING, LAYOUT)
+
     /** The crushing recipes a level knows; a test swaps it to try recipes the data pack does not have. */
-    internal var recipes: (ServerLevel) -> List<MachineRecipe> = { MachineRecipes.of(it, MachineRecipeKinds.CRUSHING) }
+    internal var recipes: (Level) -> List<MachineRecipe>
+        get() = runner.recipes
+        set(value) { runner.recipes = value }
 
-    private var done = 0
-    private var total = ProcessorStats.PROGRESS_PER_OPERATION
-
-    override val progress: Progress get() = Progress(done, total)
+    override val progress: Progress
+        get() = Progress(runner.done, runner.total.takeIf { it > 0 } ?: ProcessorStats.PROGRESS_PER_OPERATION)
 
     override fun accepts(slot: Int, resource: ItemResource): Boolean {
         val level = level ?: return false
-        val stack = resource.toStack(1)
-        return MachineRecipes.of(level, MachineRecipeKinds.CRUSHING).any { it.accepts(slot, stack) }
+        return runner.accepts(level, slot, resource.toStack(1))
     }
 
     override fun tick(level: ServerLevel) {
-        val recipe = workable(level)
-        if (recipe == null) {
-            done = 0
-            return
-        }
         val stats = ProcessorStats.of(tier)
-        if (!energy.spend(stats.fePerTick)) return
-        total = recipe.ticks
-        done += stats.progressPerTick
-        if (done >= recipe.ticks) {
-            done = 0
-            inventory.consume(recipe)
-            inventory.produce(recipe, level.random.asKotlinRandom())
-        }
-        setChanged()
-    }
-
-    /** The recipe the input matches, this tier may run and the outputs have room for. */
-    private fun workable(level: ServerLevel): MachineRecipe? {
-        val input = MachineRecipeInput(List(LAYOUT.inputs) { inventory.stack(it) })
-        return recipes(level).firstOrNull { it.runsAt(tier) && it.matches(input, level) && inventory.hasRoomFor(it) }
+        val changed = runner.tick(level, tier, inventory) { if (energy.spend(stats.fePerTick)) stats.progressPerTick else 0 }
+        if (changed) setChanged()
     }
 
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
-        done = input.getIntOr(PROGRESS_KEY, 0)
+        runner.load(input)
     }
 
     override fun saveAdditional(output: ValueOutput) {
         super.saveAdditional(output)
-        output.putInt(PROGRESS_KEY, done)
+        runner.save(output)
     }
 
     companion object {
@@ -76,6 +58,5 @@ class CrusherBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state: BlockSt
         const val INPUT = 0
         val MAIN = LAYOUT.output(0)
         val BYPRODUCT = LAYOUT.output(1)
-        private const val PROGRESS_KEY = "progress"
     }
 }
