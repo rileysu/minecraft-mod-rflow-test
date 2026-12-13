@@ -52,8 +52,8 @@ Notes:
   `--tests rtech:*`, `minecraft:empty` template) run in-world on a GameTest server and print
   `All N required tests passed :)`, with N the number of `rtech` GameTests; separate from `check`. `net.neoforged:testframework` is not added.
   A GameTest runs only when its feature's `*GameTests.ALL` list holds it and `RTechGameTests.ALL` includes that list.
-- **Client** (`runClient`, `client` run, `neoforge.enabledGameTestNamespaces=rtech`) launches a
-  development Minecraft client; it needs a display and a full asset download; it is not run in CI and is
+- **Client** (`runClient`, `client` run from the `devClient` source set, `neoforge.enabledGameTestNamespaces=rtech`)
+  launches a development Minecraft client with JEI; it needs a display and a full asset download; it is not run in CI and is
   not part of `check`.
 - **Placeholder templates** (`drawPlaceholderTemplates`, `art` source set under `src/art/kotlin`)
   write a placeholder PNG for each Texture template missing from `src/art/templates` and keep every
@@ -69,8 +69,9 @@ source set that only the `client` run starts from, so `runClient` loads JEI whil
 `runGameTestServer` and `runData` run without it. Both come from `maven.blamejared.com`, listed in
 `settings.gradle.kts`, and are in the strict lockfile (ADR 0003). `RTechJeiPlugin` in
 `com.rileysu.rtech.jei` loads only when JEI is installed.
-`RecipeDisplay` takes a `RecipeSummary`, which `MachineRecipe` implements, and holds the labels the plugin draws; it is tested in the pure layer with a fake recipe. Drawing is checked by
-hand in `runClient`.
+`RecipeDisplay` takes a `RecipeSummary`, which `MachineRecipe` implements, and holds the labels the
+plugin draws; it is tested in the pure layer with a fake recipe. Drawing is checked by hand in
+`runClient`.
 
 ## Textures
 
@@ -127,7 +128,8 @@ Strict dependency locking is on: `dependencyLocking { lockAllConfigurations(); l
 versions live in `gradle/libs.versions.toml`, resolved lock state is committed `gradle.lockfile`
 (plus settings-plugin `settings-gradle.lockfile`), no dynamic versions / `-SNAPSHOT` / `mavenLocal`,
 project repositories are forbidden (`RepositoriesMode.FAIL_ON_PROJECT_REPOS`; repositories in
-`settings.gradle.kts`, `net.neoforged.moddev.repositories`, `mavenCentral`, KotlinForForge repo),
+`settings.gradle.kts`, `net.neoforged.moddev.repositories`, `mavenCentral`, KotlinForForge repo,
+`maven.blamejared.com` for JEI),
 and no `gradle.lockfile` means **strict locking fails the build** (ADR-0003). Netty's
 platform-specific native transports (`netty-transport-native-epoll` on Linux,
 `netty-transport-native-kqueue` on macOS) are in `ignoredDependencies`, because locking one OS's
