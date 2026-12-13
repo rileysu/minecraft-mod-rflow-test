@@ -30,9 +30,10 @@ data class Machine(
         val COMBUSTION_GENERATOR = Machine("combustion_generator", Tier.ONE..Tier.TWO, ProgressStyle.FLAME)
         val ELECTRIC_FURNACE = Machine("electric_furnace", Tier.ONE..Tier.FIVE)
         val BATTERY = Machine("battery", Tier.ONE..Tier.TWO, kitUpgradable = false)
+        val CRUSHER = Machine("crusher", Tier.ONE..Tier.FIVE)
         val BLOOMERY = Machine("bloomery", Tier.ONE..Tier.ONE, ProgressStyle.FLAME, powered = false, tierPrefixed = false)
 
         /** Every RTech machine. Tier content adds each machine here, and datagen makes its front textures. */
-        val ALL: List<Machine> = listOf(COMBUSTION_GENERATOR, ELECTRIC_FURNACE, BATTERY, BLOOMERY)
+        val ALL: List<Machine> = listOf(COMBUSTION_GENERATOR, ELECTRIC_FURNACE, BATTERY, BLOOMERY, CRUSHER)
     }
 }

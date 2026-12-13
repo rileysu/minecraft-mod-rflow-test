@@ -1,0 +1,21 @@
+{
+  "type": "rtech:crushing",
+  "inputs": [
+    {
+      "count": 1,
+      "ingredient": "#c:ores/copper"
+    }
+  ],
+  "min_tier": 1,
+  "outputs": [
+    {
+      "amount": 7.875,
+      "item": "rtech:copper_dust"
+    },
+    {
+      "amount": 0.1,
+      "item": "rtech:gold_dust"
+    }
+  ],
+  "ticks": 200
+}

@@ -1,0 +1,21 @@
+{
+  "type": "rtech:crushing",
+  "inputs": [
+    {
+      "count": 1,
+      "ingredient": "#c:ores/tin"
+    }
+  ],
+  "min_tier": 1,
+  "outputs": [
+    {
+      "amount": 2.25,
+      "item": "rtech:tin_dust"
+    },
+    {
+      "amount": 0.1,
+      "item": "rtech:iron_dust"
+    }
+  ],
+  "ticks": 200
+}

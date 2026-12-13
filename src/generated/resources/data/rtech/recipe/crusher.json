@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "rtech:bronze_casing",
+    "minecraft:flint",
+    "minecraft:flint",
+    "#c:ingots/iron"
+  ],
+  "result": {
+    "id": "rtech:crusher"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "rtech:block/bronze_crusher"
+        },
+        "when": 1
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "rtech:block/steel_crusher"
+        },
+        "when": 2
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "rtech:block/invar_crusher"
+        },
+        "when": 3
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "rtech:block/titanium_crusher"
+        },
+        "when": 4
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "rtech:block/endsteel_crusher"
+        },
+        "when": 5
+      }
+    ],
+    "component": "rtech:tier",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "rtech:block/bronze_crusher"
+    },
+    "property": "minecraft:component"
+  }
+}

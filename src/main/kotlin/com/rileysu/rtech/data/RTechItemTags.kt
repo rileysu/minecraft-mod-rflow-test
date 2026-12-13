@@ -28,6 +28,10 @@ class RTechItemTags(output: PackOutput, lookup: CompletableFuture<HolderLookup.P
         tag(RTechTags.TIN_INGOTS, RTechContent.TIN_INGOT.get())
         tag(RTechTags.TIN_NUGGETS, RTechContent.TIN_NUGGET.get())
         tag(RTechTags.TIN_BLOCKS, RTechContent.TIN_BLOCK.asItem())
+        tag(RTechTags.IRON_DUST, RTechContent.IRON_DUST.get())
+        tag(RTechTags.COPPER_DUST, RTechContent.COPPER_DUST.get())
+        tag(RTechTags.GOLD_DUST, RTechContent.GOLD_DUST.get())
+        tag(RTechTags.TIN_DUST, RTechContent.TIN_DUST.get())
         tag(RTechTags.RAW_TIN_BLOCKS, RTechContent.RAW_TIN_BLOCK.asItem())
     }
 
