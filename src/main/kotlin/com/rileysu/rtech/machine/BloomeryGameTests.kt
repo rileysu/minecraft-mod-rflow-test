@@ -144,6 +144,22 @@ object BloomeryGameTests {
             helper.succeed()
         },
 
+        RTechGameTest("the_bottom_gives_an_empty_fuel_container_but_not_fuel", 40) { helper ->
+            helper.place(RTechContent.BLOOMERY, POS)
+            val bloomery = helper.getBlockEntity(POS, BloomeryBlockEntity::class.java)
+            helper.fillRecipe(operations = 1)
+            helper.assertValueEqual(helper.insert(POS, Direction.EAST, Items.LAVA_BUCKET, 1), 1, "lava bucket from the side")
+            helper.assertValueEqual(helper.extract(POS, Direction.DOWN, Items.LAVA_BUCKET, 1), 0, "unburnt lava bucket from the bottom")
+
+            bloomery.tick(helper.getLevel())
+
+            helper.assertValueEqual(helper.count(POS, Direction.DOWN, Items.BUCKET), 1, "empty bucket seen from the bottom")
+            helper.assertValueEqual(helper.extract(POS, Direction.DOWN, Items.BUCKET, 1), 1, "empty bucket taken from the bottom")
+            helper.assertValueEqual(helper.insert(POS, Direction.EAST, Items.COAL, 1), 1, "coal once the slot is free")
+            helper.assertValueEqual(helper.extract(POS, Direction.DOWN, Items.COAL, 1), 0, "coal from the bottom")
+            helper.succeed()
+        },
+
         RTechGameTest("bloomery_stalls_while_its_output_cannot_hold_4_more", 60) { helper ->
             helper.place(RTechContent.BLOOMERY, POS)
             val bloomery = helper.getBlockEntity(POS, BloomeryBlockEntity::class.java)

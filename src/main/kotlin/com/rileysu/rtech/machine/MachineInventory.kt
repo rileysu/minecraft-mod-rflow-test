@@ -43,10 +43,13 @@ class MachineInventory(
     val fuelView: ResourceHandler<ItemResource>? =
         if (layout.fuel == 0) null else InsertOnly(RangedResourceHandler.of(this, layout.inputs, layout.output()))
 
-    /** What a hopper below the machine sees: the output slots, extract only, and nothing when there are none. */
+    /**
+     * What a hopper below the machine sees: the output slots and the fuel slots, extract only. A fuel slot gives only
+     * what is not fuel, eg the empty bucket a lava bucket leaves, like the bottom of a vanilla furnace.
+     */
     val outputView: ResourceHandler<ItemResource> =
-        if (layout.outputs == 0) EmptyResourceHandler.instance()
-        else ExtractOnly(RangedResourceHandler.of(this, layout.output(), layout.size))
+        if (layout.outputs == 0 && layout.fuel == 0) EmptyResourceHandler.instance()
+        else ExtractOnly(RangedResourceHandler.of(this, layout.inputs, layout.size), layout.fuel) { slot, resource -> accepts(layout.inputs + slot, resource) }
 
     override fun isValid(index: Int, resource: ItemResource): Boolean = index < layout.output() && accepts(index, resource)
 
@@ -94,11 +97,31 @@ class MachineInventory(
         override fun extract(resource: ItemResource, amount: Int, transaction: TransactionContext) = 0
     }
 
-    private class ExtractOnly(delegate: ResourceHandler<ItemResource>) : DelegatingResourceHandler<ItemResource>(delegate) {
+    /**
+     * Gives out what is in its slots, takes nothing in, and keeps what [keeps] says it does in the first [kept]
+     * slots, eg fuel a machine still needs to burn.
+     */
+    private class ExtractOnly(
+        private val range: ResourceHandler<ItemResource>,
+        private val kept: Int,
+        private val keeps: (slot: Int, ItemResource) -> Boolean,
+    ) : DelegatingResourceHandler<ItemResource>(range) {
         override fun isValid(index: Int, resource: ItemResource) = false
 
         override fun insert(index: Int, resource: ItemResource, amount: Int, transaction: TransactionContext) = 0
 
         override fun insert(resource: ItemResource, amount: Int, transaction: TransactionContext) = 0
+
+        override fun extract(index: Int, resource: ItemResource, amount: Int, transaction: TransactionContext): Int =
+            if (index < kept && keeps(index, resource)) 0 else range.extract(index, resource, amount, transaction)
+
+        override fun extract(resource: ItemResource, amount: Int, transaction: TransactionContext): Int {
+            var taken = 0
+            for (index in 0 until size()) {
+                if (taken >= amount) break
+                taken += extract(index, resource, amount - taken, transaction)
+            }
+            return taken
+        }
     }
 }

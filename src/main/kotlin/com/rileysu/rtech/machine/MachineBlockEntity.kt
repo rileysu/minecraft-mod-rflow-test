@@ -97,7 +97,7 @@ abstract class MachineBlockEntity(
     open fun energyHandler(side: Direction?): EnergyHandler? = energy
 
     /**
-     * The item handler on [side]: the input slots on top, the output slots on the bottom, and the fuel slots on the
+     * The item handler on [side]: the input slots on top, the output slots (and any empty fuel container) on the bottom, and the fuel slots on the
      * sides for a machine that burns fuel, none for a machine that does not.
      */
     fun itemHandler(side: Direction?): ResourceHandler<ItemResource>? = when (side) {
